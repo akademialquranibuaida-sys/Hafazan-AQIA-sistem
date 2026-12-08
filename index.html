@@ -95,7 +95,7 @@ const setting=st=>`<label>Berapa ayat sehari?<select id="perDay">${opts([1,2,3,4
 <label>Hari khas ulangan<select id="reviewDay">${opts([[-1,"Tiada"],...HARI.map((h,i)=>[i,h])],st.reviewDay)}</select></label>`;
 
 const BUKU=["Al-Quran","Iqra' 1","Iqra' 2","Iqra' 3","Iqra' 4","Iqra' 5","Iqra' 6"];
-const ngajiText=n=>BUKU[n.book]+(n.book===0?" juz "+juzPage(n.page):"")+", muka surat "+n.page+" – "+LBL[n.result]+(n.note?" · "+n.note:"");
+const ngajiText=n=>BUKU[n.book]+(n.book===0?" juz "+juzPage(n.page):"")+", muka surat "+n.page+" – "+LBL[n.result]+(n.note?" · "+n.note:"")+byTxt(n);
 const jam=t=>{const[h,m]=t.split(":").map(Number);return(h%12||12)+"."+String(m).padStart(2,"0")+(h<12?" pagi":h<14?" tengah hari":h<19?" petang":" malam")};
 const hasCls=st=>st.cls&&st.cls.days.length&&st.cls.time;
 const clsText=st=>"Setiap "+st.cls.days.map(d=>HARI[d]).join(", ")+", "+jam(st.cls.time)+(st.cls.place?" · "+st.cls.place:"");
@@ -118,15 +118,18 @@ function mengaji(st){
  const date=view.date||today(),all=st.ngaji||{},r=all[date],last=Object.keys(all).filter(k=>k<=date).sort().pop(),p=r||all[last]||{book:1,page:1},pick=view.result||(r&&r.result);
  const hist=Object.keys(all).sort().reverse().slice(0,10).map(k=>`<div class="day"><span>${nice(k)}</span><span>${esc(ngajiText(all[k]))}</span></div>`).join("");
  return `<section class="card"><h2>Mengaji</h2><label>Tarikh<input type="date" id="ndate" max="${today()}" value="${date}"></label><label>Bacaan<select id="book">${opts(BUKU.map((b,i)=>[i,b]),p.book)}</select></label><label>Muka surat<input id="page" inputmode="numeric" maxlength="3" value="${esc(p.page)}"></label>
- <div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div><label>Catatan (tak wajib)<input id="note" maxlength="120" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveNgaji">Simpan mengaji</button></section>
+ <div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div>${byField(st,r)}<label>Catatan (tak wajib)<input id="note" maxlength="120" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveNgaji">Simpan mengaji</button></section>
  <section class="card"><h3>Rekod mengaji terkini</h3><div>${hist||"Belum ada rekod."}</div></section>${send(st)}`;
 }
 function keepForm(){
  const v=[...document.querySelectorAll("#app input[id],#app select[id]")].map(e=>[e.id,e.type==="checkbox"?e.checked:e.value]);
  render();v.forEach(([id,x])=>{const e=document.getElementById(id);if(e)e[e.type==="checkbox"?"checked":"value"]=x});
 }
+const byTxt=r=>r.by?" · Guru: "+r.by:"";
+const byField=(st,r)=>`<label>Nama guru<input id="by" maxlength="40" autocomplete="off" value="${esc(r?r.by||"":st.lastBy||data.teacher||st.teacher||"")}"></label>`;
+const byNames=list=>[...new Set(list.map(r=>r.by).filter(Boolean))].join(", ");
 const resButtons=pick=>`<div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div>`;
-const hText=r=>text(r)+" – "+LBL[r.result]+(r.note?" · "+r.note:"");
+const hText=r=>text(r)+" – "+LBL[r.result]+(r.note?" · "+r.note:"")+byTxt(r);
 const guruBox=t=>`<div class="msg">🔒 Rekod guru: ${t}</div>`;
 const listCard=(title,obj,fmt)=>`<section class="card"><h3>${title}</h3><div>${Object.keys(obj||{}).sort().reverse().slice(0,14).map(k=>`<div class="day"><span>${nice(k)}</span><span>${esc(fmt(obj[k]))}</span></div>`).join("")||"Belum ada rekod."}</div></section>`;
 function hariRumah(st){
@@ -156,7 +159,7 @@ function pdfRows(st,days){
  const rows=[],short=k=>{const d=parse(k);return d.getDate()+" "+BLN[d.getMonth()].slice(0,3)+" "+d.getFullYear()};
  days.forEach(k=>[["records","Hafazan (kelas)"],["ngaji","Mengaji (kelas)"],["home","Hafazan (rumah)"],["homeNgaji","Mengaji (rumah)"]].forEach(([key,jenis])=>{const r=(st[key]||{})[k];if(!r)return;
   const ng=key==="ngaji"||key==="homeNgaji";
-  rows.push([short(k),jenis,ng?BUKU[r.book]+(r.book===0?" juz "+juzPage(r.page):"")+", m/s "+r.page:text(r),LBL[r.result]+(r.parent?" (didengar)":""),r.note||"-"])}));
+  rows.push([short(k),jenis,ng?BUKU[r.book]+(r.book===0?" juz "+juzPage(r.page):"")+", m/s "+r.page:text(r),LBL[r.result]+(r.parent?" (didengar)":""),r.by||"-",r.note||"-"])}));
  return rows;
 }
 function wrap(x,t,w){
@@ -171,9 +174,9 @@ async function pdfPages(st,kind){
  try{await Promise.all(['700 40px Cinzel','500 22px Nunito','800 22px Nunito'].map(f=>document.fonts.load(f)))}catch(e){}
  const logo=document.querySelector("header img");try{await logo.decode()}catch(e){}
  const{list,label}=pdfDays(kind),rows=pdfRows(st,list),pages=[],W=1240,H=1754,navy="#18293a",gold="#b8923f",ink="#1d2b36";
- const cols=[170,190,300,200,220],L=80;let c,x,y;
+ const cols=[150,170,260,160,170,170],L=80;let c,x,y;
  const T=(t,px,py,font,color,align)=>{x.font=font;x.fillStyle=color;x.textAlign=align||"left";x.fillText(t,px,py)};
- const head=()=>{x.fillStyle=navy;x.fillRect(L,y,1080,52);let cx=L;["Tarikh","Jenis","Bacaan","Tahap","Catatan"].forEach((h,i)=>{T(h,cx+12,y+34,"800 22px Nunito, sans-serif","#f6dc98");cx+=cols[i]});y+=52};
+ const head=()=>{x.fillStyle=navy;x.fillRect(L,y,1080,52);let cx=L;["Tarikh","Jenis","Bacaan","Tahap","Guru","Catatan"].forEach((h,i)=>{T(h,cx+12,y+34,"800 22px Nunito, sans-serif","#f6dc98");cx+=cols[i]});y+=52};
  const page=first=>{
   c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");pages.push(c);
   x.fillStyle="#fffdf7";x.fillRect(0,0,W,H);
@@ -185,7 +188,7 @@ async function pdfPages(st,kind){
   T("LAPORAN RASMI",730,215,"700 52px Cinzel, Georgia, serif","#fff6dc","center");
   T("HAFAZAN & MENGAJI",730,270,"700 34px Cinzel, Georgia, serif","#fff6dc","center");
   y=385;
-  const info=[["Nama Pelajar",st.name],["Umur",st.age?st.age+" tahun":"-"],["Nama Guru",data.teacher||st.teacher||"-"],["Tempoh",label]];
+  const info=[["Nama Pelajar",st.name],["Umur",st.age?st.age+" tahun":"-"],["Nama Guru",[...new Set(rows.map(r=>r[4]).filter(v=>v!=="-"))].join(", ")||data.teacher||st.teacher||"-"],["Tempoh",label]];
   info.forEach(([k,v])=>{T(k,L,y,"800 25px Nunito, sans-serif",navy);T(":",290,y,"800 25px Nunito, sans-serif",navy);x.font="500 25px Nunito, sans-serif";T(wrap(x,v,820)[0]||"-",315,y,"500 25px Nunito, sans-serif",ink);y+=44});
   const n=k=>rows.filter(r=>r[3].startsWith(LBL[k])).length;
   const stats=[["Rekod",rows.length],["Lancar",n("lancar")],["Kurang lancar",n("kurang")],["Perlu ulang",n("ulang")],["Jumlah ayat dihafal",doneList(st).size]];
@@ -267,7 +270,7 @@ function hari(st){
  return `<section class="card today"><span class="muted">${date===today()?"Hari ini · ":""}${nice(date)}</span>${head}</section>
  <section class="card today"><div class="step"><b>1</b>Baca ${st.repeat} kali. Tekan bulatan setiap kali habis baca.</div><button class="count" data-act="tap" aria-label="Tambah kiraan bacaan">${tap}</button><span class="muted">${tap>=st.repeat?"Cukup! Teruskan ke langkah 2.":"daripada "+st.repeat}</span></section>
  <section class="card"><div class="step"><b>2</b>Tutup mushaf, baca tanpa tengok.</div><div class="step"><b>3</b>Macam mana bacaan tadi?</div><div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div>
- <label class="chk"><input type="checkbox" id="parent"${r&&r.parent?" checked":""}>Ibu bapa / guru sudah dengar</label><label>Catatan (tak wajib)<input id="note" maxlength="120" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveDay">Simpan hafazan</button>${r?`<span class="muted">Sudah disimpan. Boleh tukar dan simpan semula.</span><button class="alt" data-act="delDay">Padam rekod hari ini</button>`:""}</section>${r&&date===today()?send(st):""}`;
+ <label class="chk"><input type="checkbox" id="parent"${r&&r.parent?" checked":""}>Ibu bapa / guru sudah dengar</label>${byField(st,r)}<label>Catatan (tak wajib)<input id="note" maxlength="120" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveDay">Simpan hafazan</button>${r?`<span class="muted">Sudah disimpan. Boleh tukar dan simpan semula.</span><button class="alt" data-act="delDay">Padam rekod hari ini</button>`:""}</section>${r&&date===today()?send(st):""}`;
 }
 function jadual(st){
  let p=posBefore(st,today()),rows="",d=new Date();
@@ -287,8 +290,9 @@ function monthSum(st,ym){
  const ng="\nMengaji: "+(nk.length?nk.length+" hari, terakhir "+ngajiText(st.ngaji[nk[nk.length-1]]):"tiada rekod");
  const rd=new Set([...Object.keys(st.home||{}),...Object.keys(st.homeNgaji||{})].filter(k=>k.startsWith(ym))).size;
  const rm=rd?"\nLatihan di rumah: "+rd+" hari":"";
- if(!keys.length)return "Hafazan: tiada rekod"+ng+rm;
- return "Hari hafazan: "+keys.length+"\nLancar "+n("lancar")+" · Kurang lancar "+n("kurang")+" · Perlu ulang "+n("ulang")+"\nAyat dihafal bulan ini: "+ayat.size+(surah.length?" ("+surah.join(", ")+")":"")+"\nTerakhir: "+text(rs[rs.length-1])+ng+rm;
+ const gn=byNames([...rs,...nk.map(k=>st.ngaji[k])]),gl=gn?"\nGuru: "+gn:"";
+ if(!keys.length)return "Hafazan: tiada rekod"+ng+rm+gl;
+ return "Hari hafazan: "+keys.length+"\nLancar "+n("lancar")+" · Kurang lancar "+n("kurang")+" · Perlu ulang "+n("ulang")+"\nAyat dihafal bulan ini: "+ayat.size+(surah.length?" ("+surah.join(", ")+")":"")+"\nTerakhir: "+text(rs[rs.length-1])+ng+rm+gl;
 }
 const ymOf=back=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth()-back,1)).slice(0,7)};
 const ymName=ym=>BLN[+ym.slice(5)-1]+" "+ym.slice(0,4);
@@ -307,7 +311,7 @@ function classCard(){
 function report(st,span){
  if(span===31)return "Laporan Hafazan AQIA ("+ymName(ymOf(0))+")\nNama: "+st.name+(st.age?" ("+st.age+" tahun)":"")+"\n\n"+monthSum(st,ymOf(0));
  const days=[];for(let i=(span===1?0:6);i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(iso(d))}
- const lines=days.map(k=>{const r=st.records[k];return nice(k)+": "+(r?text(r)+" – "+LBL[r.result]+(r.parent?" (sudah didengar)":"")+(r.note?" · "+r.note:""):"tiada rekod")});
+ const lines=days.map(k=>{const r=st.records[k];return nice(k)+": "+(r?text(r)+" – "+LBL[r.result]+(r.parent?" (sudah didengar)":"")+(r.note?" · "+r.note:"")+byTxt(r):"tiada rekod")});
  const ng=days.filter(k=>st.ngaji&&st.ngaji[k]).map(k=>nice(k)+": "+ngajiText(st.ngaji[k]));
  const rumah=days.flatMap(k=>[(st.home||{})[k]&&nice(k)+": "+hText(st.home[k]),(st.homeNgaji||{})[k]&&nice(k)+": "+ngajiText(st.homeNgaji[k])]).filter(Boolean);
  return "Laporan Hafazan AQIA ("+(span===1?"hari ini":"7 hari")+")\nNama: "+st.name+(st.age?" ("+st.age+" tahun)":"")+"\n\n"+lines.join("\n")+"\n\nMengaji:\n"+(ng.join("\n")||"tiada rekod")+(rumah.length?"\n\nLatihan di rumah:\n"+rumah.join("\n"):"")+"\n\nJumlah ayat dihafal: "+doneList(st).size;
@@ -334,7 +338,7 @@ function rekod(st){
  for(let i=1;i<=new Date(y,mo+1,0).getDate();i++){const k=iso(new Date(y,mo,i)),r=st.records[k];c+=`<button class="${r?r.result:""} ${k===today()?"now":""}" data-date="${k}"${k>today()?" disabled":""} aria-label="${nice(k)}${r?", "+LBL[r.result]:""}">${i}${r?"<br>"+mark[r.result]:""}</button>`}
  return `<section class="card"><div class="stats"><div><b>${streak(st)}</b>hari berturut</div><div><b>${doneList(st).size}</b>ayat dihafal</div><div><b>${Object.keys(st.records).length}</b>hari direkod</div></div></section>
  ${juzCard(st)}
- ${view.role==="parent"?listCard("🔒 Rekod hafazan dengan guru",st.records,hText):""}${listCard("Latihan hafazan di rumah",st.home,hText)}
+ ${listCard((view.role==="parent"?"🔒 ":"")+"Rekod hafazan dengan guru",st.records,hText)}${listCard("Latihan hafazan di rumah",st.home,hText)}
  ${view.role==="parent"?`<section class="card"><h3>Hantar latihan rumah ke apps guru</h3><button class="gold" data-act="shareHome">Salin kod latihan rumah</button><textarea id="code" rows="3" readonly aria-label="Kod latihan rumah"></textarea><span class="muted">Tampal dalam WhatsApp guru. Guru masukkan di “Masukkan kod anak”.</span></section>`:""}
  <section class="card"><div class="row" style="align-items:center;flex-wrap:nowrap"><button class="alt" data-month="-1" style="flex:0 0 54px" aria-label="Bulan sebelum">‹</button><h3 style="text-align:center">${BLN[mo]} ${y}</h3><button class="alt" data-month="1" style="flex:0 0 54px" aria-label="Bulan depan">›</button></div><div class="cal">${c}</div><span class="muted">✓ lancar · ~ kurang lancar · ↻ perlu ulang. Tekan tarikh untuk semak atau isi.</span></section>${send(st)}`;
 }
@@ -376,9 +380,9 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="delHome"||a==="delHomeNgaji"){delete st[a==="delHome"?"home":"homeNgaji"][view.date||today()];save();view.result=null;toast="Latihan rumah dipadam.";return render()}
  if(a==="saveCls"){const days=[...document.querySelectorAll("[data-day]:checked")].map(e=>+e.dataset.day),time=val("ctime");if(!days.length||!time){b.textContent="Pilih hari dan masa dahulu";return}st.cls={days,time,place:val("cplace")};save();toast="Jadual kelas disimpan.";render();window.scrollTo(0,0);return}
  if(a==="saveNgaji"){const date=view.date||today(),old=(st.ngaji||{})[date],res=view.result||(old&&old.result),page=parseInt(val("page"));if(!res){b.textContent="Pilih dahulu: Lancar / Kurang / Ulang";return}if(!(page>0)){b.textContent="Isi muka surat";return}if(+val("book")===0&&page>604){b.textContent="Muka surat Al-Quran: 1 hingga 604";return}
-  (st.ngaji=st.ngaji||{})[date]={book:+val("book"),page,result:res,note:val("note"),up:Date.now()};save();view.saved=true;pdfOut=null;view.result=null;toast="Rekod mengaji disimpan.";render();window.scrollTo(0,0);return}
+  (st.ngaji=st.ngaji||{})[date]={book:+val("book"),page,result:res,note:val("note"),by:val("by"),up:Date.now()};st.lastBy=val("by");save();view.saved=true;pdfOut=null;view.result=null;toast="Rekod mengaji disimpan.";render();window.scrollTo(0,0);return}
  if(a==="saveDay"){const date=view.date||today(),old=st.records[date],res=view.result||(old&&old.result);if(!res){b.textContent="Pilih dahulu: Lancar / Kurang / Ulang";return}
-  const l=lesson(st,date);st.records[date]={type:l.type,s:l.s,from:l.from,to:l.to,result:res,parent:document.getElementById("parent").checked,note:val("note"),at:old?old.at:Date.now(),up:Date.now()};
+  const l=lesson(st,date);st.records[date]={type:l.type,s:l.s,from:l.from,to:l.to,result:res,parent:document.getElementById("parent").checked,note:val("note"),by:val("by"),at:old?old.at:Date.now(),up:Date.now()};st.lastBy=val("by");
   save();view.saved=true;pdfOut=null;view.result=null;toast="Alhamdulillah, sudah disimpan.";render();window.scrollTo(0,0);return}
  if(a==="delDay"){delete st.records[view.date||today()];save();view.result=null;toast="Rekod dipadam.";return render()}
  if(a==="saveSet"){const s=+val("start"),ay=Math.min(S[s][3],Math.max(1,parseInt(val("ayah"))||1));st.perDay=+val("perDay");st.repeat=+val("repeat");st.reviewDay=+val("reviewDay");st.dir=val("dir");
