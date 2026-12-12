@@ -720,6 +720,7 @@ function alignOne(exp,spoken,final){const loose=G.loose!==false||G.mode!=="semak
    const np=q>0?q:Math.min(str.length,p+m);st[i]=3;heard[i]=str.slice(p,np);p=np;ptr=i+1}
   else break}
  return{st,heard,ptr}}
+function dedupe(ws){const o=[];ws.forEach(w=>{const n=arNorm(w);if(!n)return;const l=o.length?arNorm(o[o.length-1]):"";if(n===l)return;o.push(w)});return o}
 function alignOld(exp,spoken){const st=exp.map(()=>0);let i=0;
  spoken.forEach(w=>{if(i>=exp.length)return;for(let k=0;k<3&&i+k<exp.length;k++){if(sim(w,exp[i+k])>=0.66){for(let j=i;j<i+k;j++)st[j]=1;st[i+k]=1;i=i+k+1;break}}});
  return{st,heard:exp.map(()=>""),ptr:i}}
@@ -774,8 +775,9 @@ function gApply(spoken,fin){const r=alignWords(G.plain,spoken,fin);G.st=r.st;G.h
 function gFinish(){gStop();const ok=G.st.filter(x=>x===1).length,n=G.plain.length;const pend=G.mode!=="semak";G.st=G.st.map(x=>pend?1:x===1?1:x===3?3:2);G.res=pend?{ok:n,n,pct:null,pend:true}:{ok,n,pct:Math.round(ok/n*100),self:false};
  const st=G.o;st.games=st.games||[];st.games.push({d:today(),s:S[G.s][2],a:G.a,pct:G.res.pct,m:pend?"p":"s"});if(st.games.length>200)st.games.splice(0,st.games.length-200);G.res.ref=st.games[st.games.length-1];save();gView()}
 function gMic(){if(G.listen)return gStop(),gView();const SR=SRX();if(!SR){document.getElementById("gst").textContent="Pelayar tidak sokong pengecam suara. Sentuh perkataan untuk maju.";return}
- const rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;G.rec=rec;G.listen=true;G.base=[];G.heardTxt="";
- const run=()=>{G.cur=[];rec.onresult=ev=>{const K=3,cands=[];for(let k=0;k<K;k++){let t="";for(let i=0;i<ev.results.length;i++){const r=ev.results[i];t+=" "+(r[Math.min(k,r.length-1)]||r[0]).transcript}cands.push(G.base.concat(t.trim().split(/\s+/).filter(Boolean)))}G.cur=cands[0].slice(G.base.length);G.heardTxt=cands[0].join(" ");gApply(cands,ev.results[ev.results.length-1].isFinal)};};
+ const rec=new SR();rec.lang="ar-SA";rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;G.rec=rec;G.listen=true;G.base=[];G.heardTxt="";
+ const run=()=>{G.cur=[];rec.onresult=ev=>{const K=3,cands=[];for(let k=0;k<K;k++){let tx=[];for(let i=0;i<ev.results.length;i++){const r=ev.results[i];tx.push(String((r[Math.min(k,r.length-1)]||r[0]).transcript).trim())}
+  tx=tx.filter((x,i)=>!(i+1<tx.length&&arNorm(tx[i+1]).startsWith(arNorm(x))));const t=tx.join(" ");cands.push(G.base.concat(dedupe(t.trim().split(/\s+/).filter(Boolean))))}G.cur=cands[0].slice(G.base.length);G.heardTxt=cands[0].join(" ");gApply(cands,ev.results[ev.results.length-1].isFinal)};};
  run();rec.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){G.listen=false;G.msg="";const s=document.getElementById("gst");gView();const s2=document.getElementById("gst");if(s2)s2.textContent="Mikrofon tidak dibenarkan. Benarkan akses mikrofon pada tetapan pelayar."}else if(ev.error==="network"){G.listen=false;gView();const s2=document.getElementById("gst");if(s2)s2.textContent="Pengecam suara perlu internet."}};
  rec.onend=()=>{if(G.listen&&G.rec===rec){G.base=G.base.concat(G.cur);try{rec.start()}catch(e){G.listen=false;gView()}}};
  try{rec.start()}catch(e){G.listen=false}gView()}
