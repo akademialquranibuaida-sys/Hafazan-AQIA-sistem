@@ -121,6 +121,14 @@ body.in .atabs{display:none}body.in header p{margin-top:0}header p{line-height:1
 .tj.bd{position:relative}.tj.bd::before{content:attr(data-b);position:absolute;top:-1.3em;left:50%;transform:translateX(-50%);font:800 11px/1 Nunito,sans-serif;background:var(--c);color:#fff;padding:2px 5px;border-radius:8px;white-space:nowrap}.gw.hid .tj.bd::before{display:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.leg span{display:flex;align-items:center;gap:5px}.leg i{width:12px;height:12px;border-radius:4px;display:inline-block}.grl{font:700 24px Amiri,serif}
 body.gopen{overflow:hidden}
+
+#tajov{position:fixed;inset:0;z-index:60;overflow:auto;background:linear-gradient(180deg,#0e2d29,#18483f);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+#tajov .gbar{display:flex;align-items:center;justify-content:space-between;color:#f4ead0;font-size:18px;gap:12px}#tajov .gbar button{min-height:40px;padding:0 16px}
+#tajov>.muted{color:#cfe0d8}#tajov .door{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px}#tajov .door .ic{font-size:28px}#tajov .door small{display:block;font-weight:600;opacity:.7;margin-top:2px}
+.tq{font-size:18px;line-height:1.7;font-weight:700}.tq.big{font-size:22px;text-align:center;padding:8px 0}.tar{font-family:Amiri,serif;font-size:1.25em}.tar.big{font-size:30px}.tar.huge{font-size:72px;line-height:1.4}
+.tqo{width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #d5c9a2;box-shadow:none;margin-top:8px}.tqo.good{background:#dff2e4;border-color:#3a9a00}.tqo.bad{background:#fde0dc;border-color:#dd0008}.tqo.sel{background:#ffe9a8;border-color:#d9b25f}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tcols .tqo{margin-top:0;margin-bottom:8px;font-size:14px;padding:8px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tcard{min-height:84px;padding:4px;font-size:13px;background:#1d4a45;color:#fff;border:0;border-radius:12px;word-break:break-word}.tcard.up{background:#fff;color:var(--ink);border:1px solid #d5c9a2}.tcard.ok{background:#dff2e4}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -746,7 +754,7 @@ function gView(){
  const sx=SRX(),sn=S[G.s];let h=`<div class="gbar"><b>🎮 Game Hafazan</b><button class="alt" data-g="close">Tutup</button></div>`;
  if(G.stage==="pick"){
   const hist=(st.games||[]).slice(-6).reverse().map(g=>`<div class="day"><span>${esc(S[IDX[g.s]]?S[IDX[g.s]][0]:"")} ayat ${g.a}<small>${esc(g.d)}${g.self?" · mad dinilai sendiri ✓":""}</small></span><b>${g.gred||(g.pct==null?"—":g.pct+"%")}</b></div>`).join("");
-  h+=`<section class="card"><h3>Pilih bacaan</h3><label>Surah<select id="gs">${S.map((x,i)=>`<option value="${i}"${i===G.s?" selected":""}>${x[2]}. ${esc(x[0])}</option>`).join("")}</select></label><label>Mula dari ayat<input id="ga" type="number" inputmode="numeric" min="1" max="${sn[3]}" value="${G.a}"></label><button class="gold" data-g="start">Mula baca</button><button class="alt" data-g="rand">🎲 Soalan rawak</button>${G.msg?`<div class="msg">${esc(G.msg)}</div>`:""}${sx?"":`<div class="msg">Pelayar ini tidak sokong pengecam suara. Guna Chrome (Android atau komputer). Anda masih boleh latih dengan menyentuh perkataan.</div>`}<span class="muted">Ayat dimuat turun sekali (perlu internet) dan disimpan dalam telefon.</span></section>${hist?`<section class="card"><h3>Terkini</h3>${hist}</section>`:""}`}
+  h+=`<section class="card"><h3>Pilih bacaan</h3><label>Surah<select id="gs">${S.map((x,i)=>`<option value="${i}"${i===G.s?" selected":""}>${x[2]}. ${esc(x[0])}</option>`).join("")}</select></label><label>Mula dari ayat<input id="ga" type="number" inputmode="numeric" min="1" max="${sn[3]}" value="${G.a}"></label><button class="gold" data-g="start">Mula baca</button><button class="alt" data-g="rand">🎲 Soalan rawak</button>${G.msg?`<div class="msg">${esc(G.msg)}</div>`:""}${sx?"":`<div class="msg">Pelayar ini tidak sokong pengecam suara. Guna Chrome (Android atau komputer). Anda masih boleh latih dengan menyentuh perkataan.</div>`}<span class="muted">Ayat dimuat turun sekali (perlu internet) dan disimpan dalam telefon.</span><span class="muted">Sumber teks ayat dan kod hukum: alquran.cloud (Islamic Network), teks bersumber daripada Tanzil.net dan lain-lain. Belum disemak guru AQIA.</span></section>${hist?`<section class="card"><h3>Terkini</h3>${hist}</section>`:""}`}
  else{
   const words=G.words,done=G.res;
   h+=`<section class="card"><h3>${esc(sn[0])} · ayat ${G.a}/${sn[3]}</h3>${G.a>1&&!done?`<span class="muted">Sambung selepas: ${`<span lang="ar" dir="rtl" class="grl">${esc((G.prev||[]).map(wTxt).join(" "))}</span>`}</span>`:""}<div class="ay" lang="ar" dir="rtl">${words.map(gWordHtml).join(" ")}</div>
@@ -795,6 +803,159 @@ function gOpen(st){G.o=st;const i=st.pos&&S[st.pos.s]?st.pos.s:0;G.s=i;G.a=st.po
  document.body.classList.add("gopen");gView()}
 const gameCard=st=>`<section class="card"><h3>🎮 Game hafazan (suara)</h3><span class="muted">Baca ayat dengan suara. Perkataan disorot mengikut bacaan, dengan warna tajwid dan panjang mad. Guru menilai tajwid.</span><button class="gold" data-act="game">Main game hafazan</button></section>`;
 
+/* ===== GAME TAJWID ===== */
+const TP={m:"Mad",n:"Nun Sakinah & Tanwin",l:"Mim Sakinah & Lain-lain",t:"Tanda-tanda Al-Quran",w:"Waqaf"};
+const TQ=[
+["m","Mad Asli juga dikenali sebagai?","Mad Tabii",["Mad Lazim","Mad Wajib","Mad Silah"],"Mad Asli atau Mad Tabii ialah mad asal yang tiada sebab hamzah atau sukun."],
+["m","Berapakah panjang bacaan Mad Asli?","2 harakat",["4 harakat","6 harakat","1 harakat"],"Mad Asli dibaca 2 harakat."],
+["m","Berapakah huruf mad?","3 (alif, waw, ya)",["2","4","5"],"Alif, waw sakinah dan ya sakinah dengan syarat baris huruf sebelumnya sepadan."],
+["m","Alif menjadi huruf mad apabila huruf sebelumnya berbaris?","Fathah",["Kasrah","Dhammah","Sukun"],"Alif didahului fathah."],
+["m","Waw sakinah menjadi huruf mad apabila huruf sebelumnya berbaris?","Dhammah",["Fathah","Kasrah","Fathatain"],"Waw sakinah didahului dhammah."],
+["m","Ya sakinah menjadi huruf mad apabila huruf sebelumnya berbaris?","Kasrah",["Fathah","Dhammah","Dhammatain"],"Ya sakinah didahului kasrah."],
+["m","Mad Wajib Muttasil berlaku apabila huruf mad bertemu hamzah dalam?","Satu perkataan",["Dua perkataan yang berbeza","Hujung ayat sahaja","Selepas huruf bertasydid"],"Huruf mad dan hamzah dalam satu perkataan."],
+["m","Mad Jaiz Munfasil berlaku apabila huruf mad bertemu hamzah dalam?","Dua perkataan yang berasingan",["Satu perkataan","Huruf muqattaah","Selepas tanwin"],"Huruf mad di hujung perkataan, hamzah di permulaan perkataan seterusnya."],
+["m","Mad Wajib Muttasil dibaca sepanjang?","4 atau 5 harakat",["2 harakat sahaja","6 harakat","1 harakat"],"Dibaca 4 atau 5 harakat."],
+["m","Mad Jaiz Munfasil dibaca sepanjang?","4 atau 5 harakat",["Hanya 2 harakat","Hanya 6 harakat","3 harakat"],"Dalam bacaan Hafs yang diajar umum di Malaysia: 4 atau 5 harakat. Sahkan dengan guru."],
+["m","Mad Lazim dibaca sepanjang?","6 harakat",["2 harakat","4 harakat","5 harakat sahaja"],"Mad Lazim dibaca 6 harakat."],
+["m","Mad Lazim berlaku apabila huruf mad bertemu?","Sukun asli (huruf mati yang tetap)",["Hamzah dalam satu perkataan","Hamzah dalam dua perkataan","Tanwin"],"Contoh: الضَّالِّينَ, huruf mad bertemu huruf bertasydid."],
+["m","Yang manakah contoh Mad Wajib Muttasil?","السَّمَاءِ",["بِمَا أُنزِلَ","الضَّالِّينَ","قَالَ"],"Alif bertemu hamzah dalam satu perkataan."],
+["m","Yang manakah contoh Mad Jaiz Munfasil?","بِمَا أُنزِلَ",["السَّمَاءِ","الضَّالِّينَ","قَالَ"],"Alif di hujung perkataan, hamzah di permulaan perkataan seterusnya."],
+["m","Yang manakah contoh Mad Lazim?","الضَّالِّينَ",["السَّمَاءِ","بِمَا أُنزِلَ","قَالَ"],"Alif bertemu lam bertasydid."],
+["m","Mad ‘Arid Lissukun berlaku apabila?","Huruf selepas huruf mad disukunkan kerana waqaf",["Huruf mad bertemu hamzah","Huruf mad bertemu tasydid","Terdapat tanwin fathah"],"Sukun yang datang sementara kerana berhenti."],
+["m","Mad ‘Arid Lissukun boleh dibaca dengan?","2, 4 atau 6 harakat",["Hanya 2 harakat","Hanya 4 harakat","Hanya 6 harakat"],"Dibaca 2, 4 atau 6 harakat."],
+["m","Mad Liin berlaku apabila?","Waw atau ya sakinah selepas fathah dan huruf akhir diwaqafkan",["Alif selepas fathah bertemu hamzah","Mim sakinah bertemu ba","Nun sakinah bertemu ra"],"Contoh ketika waqaf: قُرَيْشٍ."],
+["m","Yang manakah contoh Mad Liin ketika waqaf?","قُرَيْشٍ",["الرَّحِيمِ","الْحَمْدُ","السَّمَاءِ"],"Ya sakinah selepas fathah."],
+["m","Mad Iwad berlaku apabila?","Waqaf pada tanwin fathah (selain ta marbutah)",["Waqaf pada tanwin dhammah","Waqaf pada tanwin kasrah","Hamzah bertemu alif"],"Tanwin fathah diganti alif dan dibaca 2 harakat. Contoh: عَلِيمًا dibaca عَلِيمَا."],
+["m","Mad Badal berlaku apabila?","Hamzah di hadapan huruf mad dalam satu perkataan",["Huruf mad di hadapan hamzah","Huruf mad bertemu sukun","Huruf mad bertemu tanwin"],"Contoh: آمَنُوا. Dibaca 2 harakat."],
+["m","Mad Silah Sughra dibaca sepanjang?","2 harakat",["4 harakat","6 harakat","1 harakat"],"Ha dhamir di antara dua huruf berbaris dan tidak diikuti hamzah."],
+["m","Mad Silah Kubra berlaku apabila ha dhamir diikuti?","Hamzah",["Sukun","Tasydid","Tanwin"],"Dibaca 4 atau 5 harakat."],
+["m","Mad pada huruf muqattaah seperti الٓمٓ dinamakan?","Mad Lazim Harfi",["Mad Asli","Mad Iwad","Mad Badal"],"Huruf pada awal surah yang dibaca 6 harakat."],
+["m","Satu harakat diukur sekadar?","Masa melipat atau membuka satu jari",["Masa menarik nafas panjang","Satu saat penuh","Masa menyebut satu perkataan"],"Ukuran masa yang lazim diajar."],
+["n","Berapakah hukum nun sakinah dan tanwin?","4",["3","5","6"],"Izhar, Idgham, Iqlab dan Ikhfa."],
+["n","Antara berikut, hukum nun sakinah dan tanwin ialah?","Izhar, Idgham, Iqlab, Ikhfa",["Izhar, Idgham, Qalqalah, Ikhfa","Izhar, Mad, Iqlab, Ikhfa","Idgham, Iqlab, Waqaf, Ghunnah"],"Empat hukum."],
+["n","Berapakah huruf Izhar Halqi?","6",["4","15","14"],"ء ه ع ح غ خ"],
+["n","Huruf Izhar Halqi ialah?","ء ه ع ح غ خ",["ي ن م و","ل ر","ب"],"Dipanggil halqi kerana makhrajnya di halq (kerongkong)."],
+["n","Izhar bermaksud?","Menyebut dengan jelas tanpa dengung",["Memasukkan satu huruf ke dalam huruf lain","Menukar nun menjadi mim","Menyamarkan bunyi dengan dengung"],"Izhar ialah jelas."],
+["n","Idgham bermaksud?","Memasukkan satu huruf ke dalam huruf selepasnya",["Menyebut dengan jelas","Menukar nun menjadi mim","Berhenti seketika"],"Idgham ialah memasukkan."],
+["n","Berapakah huruf Idgham?","6",["4","1","15"],"ي ر م ل و ن (يرملون)."],
+["n","Huruf Idgham Bighunnah ialah?","ي ن م و",["ل ر","ء ه ع ح غ خ","ب"],"Dihimpun dalam ينمو."],
+["n","Huruf Idgham Bilaghunnah ialah?","ل ر",["ي ن م و","ب","ق ط ب ج د"],"Lam dan ra."],
+["n","Idgham Bighunnah dibaca dengan dengung sepanjang?","2 harakat",["4 harakat","6 harakat","Tanpa dengung"],"Bighunnah bermaksud dengan dengung."],
+["n","Idgham Bilaghunnah dibaca?","Tanpa dengung",["Dengan dengung 2 harakat","Dengan dengung 4 harakat","Dengan mad 6 harakat"],"Bilaghunnah bermaksud tanpa dengung."],
+["n","Huruf Iqlab ialah?","ب",["م","ن","ف"],"Hanya satu huruf: ba."],
+["n","Iqlab bermaksud?","Menukar nun sakinah atau tanwin kepada mim, dibaca dengan dengung",["Memasukkan nun ke dalam huruf selepasnya","Menyebut nun dengan jelas","Menahan nafas"],"Nun atau tanwin bertukar bunyi mim sebelum ba."],
+["n","Berapakah huruf Ikhfa Haqiqi?","15",["6","4","14"],"ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك"],
+["n","Ikhfa bermaksud?","Menyamarkan bunyi nun atau tanwin dengan dengung",["Menyebut dengan jelas","Menukar kepada mim","Memasukkan sepenuhnya"],"Ikhfa ialah menyembunyikan atau menyamarkan."],
+["n","Ikhfa dibaca dengan dengung sepanjang?","2 harakat",["4 harakat","6 harakat","Tanpa dengung"],"Dengung 2 harakat."],
+["n","Yang manakah contoh Izhar Halqi?","مَنْ آمَنَ",["مِن بَعْدِ","مَن يَقُولُ","مِن رَّبِّهِمْ"],"Nun sakinah bertemu hamzah."],
+["n","Yang manakah contoh Iqlab?","مِن بَعْدِ",["مَنْ آمَنَ","مِن رَّبِّهِمْ","مَن يَقُولُ"],"Nun sakinah bertemu ba."],
+["n","Yang manakah contoh Idgham Bilaghunnah?","مِن رَّبِّهِمْ",["مَن يَقُولُ","مِن بَعْدِ","مَنْ آمَنَ"],"Nun sakinah bertemu ra."],
+["n","Yang manakah contoh Idgham Bighunnah?","مَن يَقُولُ",["مِن رَّبِّهِمْ","مِن بَعْدِ","مَنْ آمَنَ"],"Nun sakinah bertemu ya, dalam dua perkataan."],
+["n","Yang manakah contoh Ikhfa?","مِن قَبْلُ",["مِن رَّبِّهِمْ","مَن يَقُولُ","مَنْ آمَنَ"],"Nun sakinah bertemu qaf."],
+["n","Tanwin ialah?","Bunyi nun sakinah di hujung perkataan yang tidak ditulis sebagai huruf",["Huruf mad di hujung perkataan","Tasydid di hujung perkataan","Hamzah di hujung perkataan"],"Ditulis dengan dua baris."],
+["n","Tiga jenis tanwin ialah?","Fathatain, Kasratain, Dhammatain",["Fathah, Kasrah, Dhammah","Sukun, Tasydid, Mad","Alif, Waw, Ya"],"Dua baris atas, dua baris bawah dan dua dhammah."],
+["n","Nun sakinah dan huruf idgham dalam satu perkataan seperti دُنْيَا dipanggil?","Izhar Mutlaq",["Idgham Mutlaq","Ikhfa Haqiqi","Iqlab"],"Dibaca jelas kerana dalam satu perkataan."],
+["n","Berapakah perkataan Izhar Mutlaq dalam Al-Quran?","4",["2","6","10"],"دُنْيَا, صِنْوَانٌ, قِنْوَانٌ, بُنْيَانٌ."],
+["n","Idgham Bighunnah berlaku apabila nun sakinah dan huruf idgham berada dalam?","Dua perkataan berbeza",["Satu perkataan yang sama","Dua surah berbeza","Selepas tasydid"],"Jika dalam satu perkataan, ia Izhar Mutlaq."],
+["l","Berapakah hukum mim sakinah?","3",["2","4","6"],"Ikhfa Syafawi, Idgham Mimi dan Izhar Syafawi."],
+["l","Hukum mim sakinah ialah?","Ikhfa Syafawi, Idgham Mimi, Izhar Syafawi",["Izhar, Iqlab, Ikhfa","Qalqalah, Idgham, Ikhfa","Mad, Waqaf, Ghunnah"],"Tiga hukum."],
+["l","Huruf Ikhfa Syafawi ialah?","ب",["م","و","ف"],"Mim sakinah bertemu ba."],
+["l","Idgham Mimi berlaku apabila mim sakinah bertemu?","Mim",["Ba","Waw","Ya"],"Mim bertemu mim."],
+["l","Izhar Syafawi berlaku apabila mim sakinah bertemu?","Huruf selain ba dan mim",["Huruf ba","Huruf mim","Huruf halqi sahaja"],"Dibaca jelas."],
+["l","Berapakah huruf Qalqalah?","5",["4","6","7"],"ق ط ب ج د (قطب جد)."],
+["l","Huruf Qalqalah ialah?","ق ط ب ج د",["ق ط ب ج ر","ء ه ع ح غ خ","ي ن م و"],"Dihimpun dalam قطب جد."],
+["l","Qalqalah bermaksud?","Bunyi memantul apabila huruf itu bersukun",["Dengung di hidung","Memanjangkan bunyi","Menyamarkan bunyi"],"Qalqalah ialah goncangan atau pantulan bunyi."],
+["l","Qalqalah paling kuat apabila?","Huruf qalqalah diwaqafkan",["Huruf qalqalah di tengah perkataan","Huruf qalqalah bertanwin","Huruf qalqalah berbaris fathah"],"Dipanggil Qalqalah Kubra."],
+["l","Berapakah huruf Lam Syamsiah?","14",["6","15","5"],"Lam ta’rif yang diidghamkan."],
+["l","Lam Syamsiah ialah lam ta’rif yang?","Tidak dibaca dan diidghamkan kepada huruf selepasnya",["Dibaca jelas","Dibaca dengan mad","Dibaca dengan dengung"],"Huruf selepasnya bertasydid."],
+["l","Lam Qamariah ialah lam ta’rif yang?","Dibaca jelas",["Tidak dibaca","Dibaca dengan dengung","Dibaca dengan mad"],"Contoh: الْقَمَرُ."],
+["l","Yang manakah contoh Lam Syamsiah?","الشَّمْسُ",["الْقَمَرُ","الْكِتَابُ","الْحَمْدُ"],"Lam tidak dibaca, sin bertasydid."],
+["l","Ghunnah Musyaddadah berlaku pada?","Nun dan mim bertasydid",["Alif dan waw","Ba dan ta","Lam dan ra"],"Dengung 2 harakat."],
+["l","Lafzul Jalalah (اللَّه) dibaca tebal selepas?","Fathah atau dhammah",["Kasrah","Sukun sahaja","Tanwin kasrah"],"Selepas kasrah ia dibaca nipis."],
+["t","Tanda ّ ialah?","Tasydid",["Sukun","Fathah","Mad"],"Huruf digandakan."],
+["t","Tanda ْ ialah?","Sukun",["Tasydid","Fathah","Kasrah"],"Huruf mati."],
+["t","Tanda ٰ (alif kecil) menandakan?","Bunyi alif, dibaca panjang 2 harakat",["Huruf tidak dibaca","Berhenti wajib","Sujud tilawah"],"Contoh: ٱلرَّحْمَٰنِ."],
+["t","Tanda ٱ di atas alif ialah?","Hamzah Wasal",["Hamzah Qatha","Mad","Tasydid"],"Hamzah ini dibaca ketika memulakan bacaan, gugur ketika disambung."],
+["t","Tanda ٓ menandakan?","Bacaan mad (dipanjangkan)",["Waqaf lazim","Huruf tidak dibaca","Tasydid"],"Tanda mad."],
+["t","Tanda ۩ ialah?","Tempat sujud tilawah",["Waqaf lazim","Hujung juzuk","Mad Lazim"],"Sujud ketika membaca ayat sajdah."],
+["t","Tanda ۝ ialah?","Hujung ayat",["Sujud tilawah","Waqaf lazim","Mad"],"Nombor ayat berada di dalamnya."],
+["t","Tanda ۞ ialah?","Tanda suku hizb (rub‘ al-hizb)",["Sujud tilawah","Waqaf lazim","Hujung surah"],"Penanda pembahagian bacaan."],
+["t","Tanda ۟ (sifir bulat kecil) menandakan?","Huruf itu tidak dibaca, sama ada disambung atau waqaf",["Huruf itu dibaca panjang","Tempat sujud","Berhenti wajib"],"Contoh huruf alif yang ditulis tetapi tidak dibaca."],
+["t","Tanda ۠ (sifir bujur) menandakan huruf yang?","Tidak dibaca ketika disambung, dibaca ketika waqaf",["Tidak dibaca langsung","Selalu dibaca panjang","Dibaca dengan dengung"],"Contoh: أَنَا۠. Sahkan dengan guru."],
+["t","Tanda س kecil atau ۜ menandakan?","Saktah (berhenti sebentar tanpa bernafas)",["Waqaf lazim","Sujud tilawah","Mad"],"Berhenti seketika dan terus sambung."],
+["t","Mim kecil ۢ di atas tanwin menandakan?","Iqlab",["Ikhfa","Izhar","Idgham"],"Tanwin bertukar kepada bunyi mim."],
+["t","Waw kecil ۥ di atas ha dhamir menandakan?","Mad Silah",["Iqlab","Waqaf","Qalqalah"],"Ha dibaca dengan waw, dipanjangkan."],
+["t","Tanda dua baris atas ً ialah?","Fathatain",["Kasratain","Dhammatain","Sukun"],"Tanwin fathah."],
+["t","Tanda ُ ialah?","Dhammah",["Fathah","Kasrah","Sukun"],"Baris di hadapan."],
+["t","Tanda ِ ialah?","Kasrah",["Fathah","Dhammah","Sukun"],"Baris di bawah."],
+["w","Apakah waqaf?","Berhenti seketika dengan bernafas untuk menyambung bacaan",["Berhenti tanpa bernafas","Menamatkan bacaan Quran","Memanjangkan bacaan"],"Waqaf ialah berhenti dengan niat menyambung."],
+["w","Saktah ialah?","Berhenti seketika tanpa bernafas",["Berhenti dengan bernafas","Menamatkan bacaan","Mad 6 harakat"],"Tanpa mengambil nafas."],
+["w","Ibtida’ ialah?","Memulakan bacaan selepas berhenti",["Berhenti dengan bernafas","Menamatkan surah","Memanjangkan mad"],"Mulakan semula bacaan."],
+["w","Tanda ۘ atau م menandakan waqaf?","Lazim (mesti berhenti)",["Jaiz","Mutlaq","Mujawwaz"],"Waqaf Lazim."],
+["w","Tanda ط ialah waqaf?","Mutlaq (berhenti lebih baik)",["Lazim","Jaiz","Murakhkhas"],"Waqaf Mutlaq."],
+["w","Tanda ج ialah waqaf?","Jaiz (boleh berhenti atau menyambung)",["Lazim","Mutlaq","Mujawwaz"],"Waqaf Jaiz."],
+["w","Tanda ز ialah waqaf?","Mujawwaz (boleh berhenti, tetapi menyambung lebih baik)",["Lazim","Mutlaq","Jaiz"],"Waqaf Mujawwaz."],
+["w","Tanda ص ialah waqaf?","Murakhkhas (diberi kelonggaran berhenti, menyambung lebih baik)",["Lazim","Mutlaq","Jaiz"],"Waqaf Murakhkhas."],
+["w","Tanda ۖ bermaksud?","Menyambung lebih baik daripada berhenti",["Berhenti lebih baik","Wajib berhenti","Berhenti dengan saktah"],"Tanda صلى."],
+["w","Tanda ۗ bermaksud?","Berhenti lebih baik daripada menyambung",["Menyambung lebih baik","Wajib berhenti","Tidak dibaca"],"Tanda قلى."],
+["w","Tanda لا bermaksud?","Jangan berhenti di situ",["Wajib berhenti","Berhenti lebih baik","Sujud tilawah"],"Elakkan berhenti."],
+["w","Tiga titik ∴ (mu‘anaqah) bermaksud?","Berhenti di salah satu daripada dua tempat bertanda, tidak kedua-duanya",["Berhenti di kedua-duanya","Tidak boleh berhenti","Wajib berhenti"],"Dipanggil waqaf mu‘anaqah."],
+["w","Waqaf yang paling sempurna kerana lafaz dan makna sudah selesai ialah?","Waqaf Tam",["Waqaf Kafi","Waqaf Hasan","Waqaf Qabih"],"Tam bermaksud sempurna."],
+["w","Waqaf Qabih ialah?","Berhenti yang merosakkan makna",["Berhenti yang sempurna","Berhenti di hujung ayat sahaja","Berhenti dengan bernafas"],"Qabih bermaksud buruk."],
+["w","Boleh berhenti di tengah-tengah satu perkataan?","Tidak boleh",["Boleh pada bila-bila masa","Hanya pada huruf mad","Hanya pada mim sakinah"],"Waqaf dibuat pada hujung perkataan."],
+["w","Ketika waqaf pada ta marbutah (ة), ia dibaca?","Ha sakinah",["Ta yang jelas","Alif","Nun"],"Contoh: رَحْمَةٌ dibaca رَحْمَهْ."],
+["w","Ketika waqaf pada huruf akhir yang berbaris, ia dibaca?","Sukun",["Dengan baris asal","Dengan tasydid","Dengan tanwin"],"Huruf akhir disukunkan."],
+["w","Berhenti digalakkan pada?","Hujung ayat",["Tengah-tengah ayat","Setiap perkataan","Hanya di hujung surah"],"Nabi ﷺ berhenti pada setiap hujung ayat."]
+];
+const TPAIR=[["Mad Asli","2 harakat"],["Mad Lazim","6 harakat"],["Mad Wajib Muttasil","Hamzah dalam satu perkataan"],["Mad Jaiz Munfasil","Hamzah dalam dua perkataan"],["Mad Iwad","Waqaf pada tanwin fathah"],["Mad Badal","Hamzah sebelum huruf mad"],["Qalqalah","ق ط ب ج د"],["Iqlab","ب"],["Izhar Halqi","ء ه ع ح غ خ"],["Idgham Bighunnah","ي ن م و"],["Idgham Bilaghunnah","ل ر"],["Tasydid","ّ"],["Sukun","ْ"],["Hamzah Wasal","ٱ"],["Sujud Tilawah","۩"],["Hujung ayat","۝"],["Waqaf Lazim","ۘ"],["Waqaf Jaiz","ج"],["Waqaf Mutlaq","ط"],["Saktah","س"]];
+const TL={izhar:"ء ه ع ح غ خ".split(" "),idgham:"ي ن م و ل ر".split(" "),iqlab:["ب"],ikhfa:"ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك".split(" ")};
+const TLN={izhar:"Izhar",idgham:"Idgham",iqlab:"Iqlab",ikhfa:"Ikhfa"};
+const tShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T={o:null,g:"menu",top:"all",timer:null};
+const TGAMES=[["kuiz","🎯","Kuiz Pantas","10 soalan, 3 nyawa"],["bs","⚡","Betul atau Salah","60 saat, jawab sebanyak mungkin"],["padan","🔗","Padankan","Sambung istilah dengan maksudnya"],["kelas","🧩","Kelaskan Huruf","Izhar, Idgham, Iqlab atau Ikhfa?"],["ingat","🃏","Kad Ingatan","Cari pasangan kad"]];
+const tPool=()=>TQ.filter(q=>T.top==="all"||q[0]===T.top);
+function tBest(g){const a=(T.o.taj||[]).filter(x=>x.g===g);return a.length?Math.max(...a.map(x=>x.s)):null}
+function tSave(g,s,m){const st=T.o;st.taj=st.taj||[];st.taj.push({d:today(),g,s,m});if(st.taj.length>100)st.taj.splice(0,st.taj.length-100);save()}
+function tStop(){if(T.timer){clearInterval(T.timer);T.timer=null}}
+const tAr=x=>/[؀-ۿ]/.test(x)?`<span lang="ar" dir="auto" class="tar">${esc(x)}</span>`:esc(x);
+function tShell(body,back){return `<div class="gbar"><b>📚 Game Tajwid</b><button class="alt" data-t="${back?"menu":"close"}">${back?"Menu":"Tutup"}</button></div>${body}`}
+function tView(){const el=document.getElementById("tajov");if(!el)return;let h="";
+ if(T.g==="menu"){h=tShell(`<section class="card"><h3>Pilih topik</h3><select id="ttop">${[["all","Semua topik (100 soalan)"],...Object.entries(TP)].map(([k,v])=>`<option value="${k}"${T.top===k?" selected":""}>${esc(v)}</option>`).join("")}</select><span class="muted">Topik terpakai untuk Kuiz, Betul atau Salah dan Kad Ingatan.</span></section>${TGAMES.map(([k,ic,n,d])=>`<button class="door" data-t="go:${k}"><span class="ic">${ic}</span><span><b>${n}</b><small>${d}${tBest(k)!=null?" · Terbaik "+tBest(k):""}</small></span></button>`).join("")}<span class="muted">Soalan disediakan oleh Claude dan belum disemak guru AQIA. Guru patut semak sebelum digunakan. Hukum tajwid yang betul ikut guru.</span>`)}
+ else if(T.g==="kuiz"){const q=T.qs[T.i];if(!q){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc} mata</div><span class="muted">${T.ok} betul daripada ${T.i}. ${T.lives<=0?"Nyawa habis.":"Semua soalan selesai."}</span><button class="gold" data-t="go:kuiz">Main lagi</button></section>`,1)}
+  else h=tShell(`<section class="card"><h3>Soalan ${T.i+1}/${T.qs.length} · ${"❤️".repeat(T.lives)||"—"} · ${T.sc} mata</h3><div class="tq">${tAr(q[1])}</div>${T.opts.map((o,k)=>`<button class="tqo${T.pick!=null?(o===q[2]?" good":k===T.pick?" bad":""):""}" data-t="a:${k}"${T.pick!=null?" disabled":""}>${tAr(o)}</button>`).join("")}${T.pick!=null?`<div class="msg">${esc(q[4])}</div><button class="gold" data-t="nx">${T.i+1>=T.qs.length||T.lives<=0?"Lihat hasil":"Seterusnya ›"}</button>`:""}</section>`,1)}
+ else if(T.g==="bs"){if(T.left<=0){h=tShell(`<section class="card"><h3>Masa tamat</h3><div class="surah">${T.sc} betul</div><span class="muted">${T.bad.length} salah.</span>${T.bad.slice(0,5).map(b=>`<div class="day"><span>${tAr(b.q)}<small>Jawapan betul: ${esc(b.a)}</small></span></div>`).join("")}<button class="gold" data-t="go:bs">Main lagi</button></section>`,1)}
+  else h=tShell(`<section class="card"><h3>⏱ ${T.left}s · ${T.sc} betul</h3><div class="tq">${tAr(T.cur.q)}</div><div class="tq big">${tAr(T.cur.a)}</div>${T.fb?`<div class="msg">${T.fb}</div>`:""}<div class="row"><button class="gold" data-t="b:1">✔ Betul</button><button class="alt" data-t="b:0">✘ Salah</button></div></section>`,1)}
+ else if(T.g==="padan"){h=tShell(`<section class="card"><h3>Padankan · Salah ${T.mis}</h3><span class="muted">Sentuh istilah, kemudian maksudnya.</span><div class="tcols"><div>${T.L.map(p=>`<button class="tqo${T.done.has(p)?" good":T.selL===p?" sel":""}" data-t="pl:${p}"${T.done.has(p)?" disabled":""}>${tAr(TPAIR[p][0])}</button>`).join("")}</div><div>${T.R.map(p=>`<button class="tqo${T.done.has(p)?" good":""}" data-t="pr:${p}"${T.done.has(p)?" disabled":""}>${tAr(TPAIR[p][1])}</button>`).join("")}</div></div>${T.done.size===T.L.length?`<div class="surah">Siap! ${T.mis} salah</div><button class="gold" data-t="go:padan">Main lagi</button>`:""}</section>`,1)}
+ else if(T.g==="kelas"){const c=T.items[T.i];if(!c){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc}/${T.items.length}</div>${T.bad.map(b=>`<div class="day"><span class="tar big">${esc(b.l)}</span><b>${TLN[b.k]}</b></div>`).join("")}<span class="muted">Ingat: Izhar (ء ه ع ح غ خ), Idgham (يرملون), Iqlab (ب), Ikhfa (15 huruf selebihnya).</span><button class="gold" data-t="go:kelas">Main lagi</button></section>`,1)}
+  else h=tShell(`<section class="card"><h3>Huruf selepas nun sakinah ${T.i+1}/${T.items.length} · ${T.sc}</h3><div class="tq big"><span class="tar huge">${esc(c.l)}</span></div>${T.fb?`<div class="msg">${T.fb}</div>`:""}<div class="row">${Object.keys(TLN).map(k=>`<button class="alt" data-t="k:${k}"${T.fb?" disabled":""}>${TLN[k]}</button>`).join("")}</div>${T.fb?`<button class="gold" data-t="nx">Seterusnya ›</button>`:""}</section>`,1)}
+ else if(T.g==="ingat"){h=tShell(`<section class="card"><h3>Kad Ingatan · ${T.mv} langkah</h3><div class="tgrid">${T.cards.map((c,i)=>`<button class="tcard${T.open.includes(i)||T.found.has(c.p)?" up":""}${T.found.has(c.p)?" ok":""}" data-t="c:${i}">${T.open.includes(i)||T.found.has(c.p)?tAr(c.t):"?"}</button>`).join("")}</div>${T.found.size===T.n?`<div class="surah">Siap dalam ${T.mv} langkah</div><button class="gold" data-t="go:ingat">Main lagi</button>`:""}</section>`,1)}
+ el.innerHTML=h}
+function tStart(g){tStop();T.g=g;T.sc=0;T.fb="";
+ if(g==="kuiz"){const p=tPool();T.qs=tShuf(p).slice(0,10);T.i=0;T.lives=3;T.ok=0;T.pick=null;tOpts()}
+ else if(g==="bs"){T.left=60;T.bad=[];tNextBS();T.timer=setInterval(()=>{T.left--;if(T.left<=0){tStop();tSave("bs",T.sc,T.sc+T.bad.length)}tView()},1000)}
+ else if(g==="padan"){const ids=tShuf(TPAIR.map((_,i)=>i)).slice(0,6);T.L=ids;T.R=tShuf(ids);T.done=new Set();T.selL=null;T.mis=0}
+ else if(g==="kelas"){const pick=(k,n)=>tShuf(TL[k]).slice(0,n).map(l=>({l,k}));T.items=tShuf([...pick("izhar",3),...pick("idgham",3),...pick("iqlab",1),...pick("ikhfa",5)]);T.i=0;T.bad=[]}
+ else if(g==="ingat"){const ids=tShuf(TPAIR.map((_,i)=>i)).slice(0,8);T.n=8;T.cards=tShuf(ids.flatMap(p=>[{p,t:TPAIR[p][0]},{p,t:TPAIR[p][1]}]));T.open=[];T.found=new Set();T.mv=0;T.lock=false}
+ tView()}
+function tOpts(){const q=T.qs[T.i];if(q)T.opts=tShuf([q[2],...q[3]]);T.pick=null}
+function tNextBS(){const q=tShuf(tPool())[0],t=Math.random()<.5;T.cur={q:q[1],a:t?q[2]:tShuf(q[3])[0],ok:t,right:q[2]}}
+function tOpen(st){T.o=st;T.g="menu";let el=document.getElementById("tajov");if(!el){el=document.createElement("div");el.id="tajov";document.body.appendChild(el);
+ el.addEventListener("change",ev=>{if(ev.target.id==="ttop"){T.top=ev.target.value;tView()}});
+ el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!b.dataset.t)return;const a=b.dataset.t;
+  if(a==="close"){tStop();el.remove();document.body.classList.remove("gopen");return}
+  if(a==="menu"){tStop();T.g="menu";return tView()}
+  if(a.startsWith("go:"))return tStart(a.slice(3));
+  if(T.g==="kuiz"){if(a.startsWith("a:")&&T.pick==null){const q=T.qs[T.i];T.pick=+a.slice(2);if(T.opts[T.pick]===q[2]){T.sc+=10;T.ok++}else T.lives--;return tView()}
+   if(a==="nx"){T.i++;if(T.i>=T.qs.length||T.lives<=0){T.qs=T.qs.slice(0,T.i);tSave("kuiz",T.sc,T.i*10)}else tOpts();return tView()}}
+  if(T.g==="bs"&&a.startsWith("b:")&&T.left>0){const v=a==="b:1";if(v===T.cur.ok){T.sc++;T.fb=""}else{T.bad.push({q:T.cur.q,a:T.cur.right});T.fb="Salah. Jawapan betul: "+esc(T.cur.right)}tNextBS();return tView()}
+  if(T.g==="padan"){if(a.startsWith("pl:")){T.selL=+a.slice(3);return tView()}if(a.startsWith("pr:")&&T.selL!=null){const p=+a.slice(3);if(p===T.selL){T.done.add(p);T.selL=null;if(T.done.size===T.L.length)tSave("padan",Math.max(0,6-T.mis),6)}else T.mis++;return tView()}}
+  if(T.g==="kelas"){if(a.startsWith("k:")&&!T.fb){const c=T.items[T.i],k=a.slice(2);if(k===c.k){T.sc++;T.fb="Betul ✔"}else{T.bad.push(c);T.fb="Salah. Jawapan: "+TLN[c.k]}return tView()}
+   if(a==="nx"){T.i++;T.fb="";if(T.i>=T.items.length)tSave("kelas",T.sc,T.items.length);return tView()}}
+  if(T.g==="ingat"&&a.startsWith("c:")&&!T.lock){const i=+a.slice(2),c=T.cards[i];if(T.open.includes(i)||T.found.has(c.p))return;T.open.push(i);if(T.open.length===2){T.mv++;const[x,y]=T.open.map(k=>T.cards[k]);if(x.p===y.p){T.found.add(x.p);T.open=[];if(T.found.size===T.n)tSave("ingat",Math.max(0,40-T.mv),40)}else{T.lock=true;tView();setTimeout(()=>{T.open=[];T.lock=false;tView()},800);return}}return tView()}
+ })}
+ document.body.classList.add("gopen");tView()}
+const tajCard=st=>`<section class="card"><h3>📚 Game tajwid</h3><span class="muted">100 soalan tentang mad, nun sakinah, mim sakinah, tanda-tanda Al-Quran dan waqaf, dalam 5 jenis game.</span><button class="gold" data-act="taj">Main game tajwid</button></section>`;
+
 function render(){
  const A=document.getElementById("app"),st=me();let h="";
  if(!storeOk)h+=`<div class="msg">Telefon ini tidak membenarkan simpanan. Rekod akan hilang bila ditutup. Cuba buka dalam Chrome atau Safari biasa, bukan mod peribadi.</div>`;
@@ -833,7 +994,7 @@ function render(){
   h+=`<button class="gold" data-act="home">${view.role==="parent"?"Log keluar":"← Keluar bilik"}</button><nav>${[["hari","Hafazan"],["ngaji","Mengaji"],["jadual","Jadual"],["rekod","Rekod"],...(view.role==="parent"?[["yuran","Yuran"]]:[])].map(([k,t])=>`<button data-tab="${k}" aria-current="${view.tab===k}">${t}</button>`).join("")}</nav>`;
   const par=view.role==="parent";
   if(view.saved&&view.tab!=="rekod"){h+=pdfCard(st)}
-  if(view.tab==="ngaji")h+=latihanCard();
+  if(view.tab==="ngaji")h+=latihanCard()+tajCard(st);
   if(view.tab==="hari")h+=(par?hariRumah(st):hari(st))+gameCard(st)+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+photoCard(st);else if(view.tab==="jadual")h+=kelas(st)+jadual(st);else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
  }
  if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined){const zs=me(),zl=zs&&(zs.photos||{})[view.date||today()];if(zl&&zl[view.zoom])h+=`<div class="zoomov"><img src="${zl[view.zoom]}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
@@ -950,6 +1111,7 @@ document.getElementById("app").addEventListener("keydown",e=>{const q=e.target.d
 const a0=d=>d.act==="copyClass";
 document.getElementById("app").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset,st=me();
+ if(d.act==="taj"){const ts=me();if(ts)tOpen(ts);return}
  if(d.act==="game"){const gs=me();if(gs)gOpen(gs);return}
  if(d.bn){const k=d.bn;if(k==="out")return logout();if(k==="home")return go({page:"home",id:null,role:null});if(k==="myatt"){if(view.page!=="home")go({page:"home",id:null,role:null});const e=document.getElementById("myatt");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});return}if(!isAdmin())return;go({page:"admin",at:k,id:null,role:null});if(k==="hadir")pullAtt();return}
  if(d.gk){view.gk=d.gk;return render()}
