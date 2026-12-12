@@ -28,6 +28,7 @@ nav button{padding-left:2px;padding-right:2px}
 .okt{color:var(--ok)}.nok{color:var(--bad)}
 .arow{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}.arow button{min-height:40px;padding:4px 8px}.arow small{color:var(--soft);font-weight:600;font-size:13px;text-align:right}
 .cyc.sH{background:var(--ok);border-color:var(--ok);color:#fff}.cyc.sC{background:#f0c35c;border-color:var(--mid);color:var(--ink)}.cyc.sT{background:var(--bad);border-color:var(--bad);color:#fff}
+.amx{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.amx table{border-collapse:collapse;font-size:12px;min-width:100%}.amx th,.amx td{border:1px solid var(--line);padding:4px 5px;text-align:center;min-width:24px}.amx th:first-child,.amx td:first-child{position:sticky;left:0;background:#fffdf6;text-align:left;min-width:96px;font-weight:700;z-index:1}.amx td.mH{background:var(--ok);color:#fff;font-weight:800}.amx td.mC{background:#f0c35c;font-weight:800}.amx td.mT{background:var(--bad);color:#fff;font-weight:800}
 .asum{display:flex;gap:14px;flex-wrap:wrap;font-weight:700}.alist{display:flex;flex-direction:column}.gpick button{flex:1 1 40%}
 .attwrap{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:#fffdf6}.atttbl{border-collapse:collapse;width:100%;font-size:14px;min-width:100%}.atttbl th,.atttbl td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;font-weight:700}.atttbl th:first-child{text-align:left;position:sticky;left:0;background:#fffdf6}.atttbl thead th{background:var(--navy);color:var(--gold);font-size:13px}.atttbl thead th:first-child{background:var(--navy)}.atttbl tr.wk th,.atttbl tr.wk td{background:#f3e9c9}.atttbl td.aH{color:var(--ok)}.atttbl td.aC{color:var(--mid)}.atttbl td.aT{color:var(--bad)}.atttbl tr.tt th,.atttbl tr.tt td{background:#f6dc98}
 .atabs{display:flex;gap:8px}.atabs button{flex:1;padding:10px 4px}
@@ -128,6 +129,42 @@ body.gopen{overflow:hidden}
 .tq{font-size:18px;line-height:1.7;font-weight:700}.tq.big{font-size:22px;text-align:center;padding:8px 0}.tar{font-family:Amiri,serif;font-size:1.25em}.tar.big{font-size:30px}.tar.huge{font-size:72px;line-height:1.4}
 .tqo{width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #d5c9a2;box-shadow:none;margin-top:8px}.tqo.good{background:#dff2e4;border-color:#3a9a00}.tqo.bad{background:#fde0dc;border-color:#dd0008}.tqo.sel{background:#ffe9a8;border-color:#d9b25f}
 .tcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tcols .tqo{margin-top:0;margin-bottom:8px;font-size:14px;padding:8px}
+/* ===== TAB KELAS CERIA ===== */
+nav{gap:7px;padding:2px 0 6px}
+nav button[data-tab]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:13px;font-weight:800;border-radius:18px;border:2px solid #fff;border-bottom-width:5px;color:var(--tc2);background:var(--tbg);box-shadow:0 3px 8px rgba(0,0,0,.18);transition:transform .15s,background .2s}
+nav button[data-tab] i{font-style:normal;font-size:22px;line-height:1}
+nav button[data-tab]:active{transform:translateY(3px)}
+nav button[data-tab][aria-current=true]{background:linear-gradient(160deg,var(--tc1),var(--tc2));color:#fff;border-color:#fff;transform:translateY(-3px);box-shadow:0 8px 14px rgba(0,0,0,.28);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+nav button[data-tab][aria-current=true] i{animation:tabbob 1.4s ease-in-out infinite}
+@keyframes tabbob{0%,100%{transform:translateY(0) rotate(-6deg) scale(1.1)}50%{transform:translateY(-4px) rotate(6deg) scale(1.2)}}
+nav button[data-tab=hari]{--tc1:#ffb300;--tc2:#ff6d00;--tbg:#fff1c9}
+nav button[data-tab=ngaji]{--tc1:#29c7ff;--tc2:#1565ff;--tbg:#d8f1ff}
+nav button[data-tab=jadual]{--tc1:#5be37a;--tc2:#00a152;--tbg:#dcf8e2}
+nav button[data-tab=rekod]{--tc1:#ff7eb6;--tc2:#e0268f;--tbg:#ffdcec}
+nav button[data-tab=yuran]{--tc1:#b388ff;--tc2:#6a2fe0;--tbg:#ebdfff}
+@media (prefers-reduced-motion:reduce){nav button[data-tab] i{animation:none!important}}
+/* ===== RUANG BERWARNA MENGIKUT TAB ===== */
+body[data-tab=hari]{--t1:#ffb300;--t2:#ff6d00;--cb:linear-gradient(180deg,#fffdf2,#ffefc2);--navy:#ff6d00;--golddk:#ff6d00;--gold:#ffb300;--line:#ffb30066;background:linear-gradient(180deg,#ff7a2f,#ffb300 40%,#ffe58a) fixed}
+body[data-tab=ngaji]{--t1:#29c7ff;--t2:#1565ff;--cb:linear-gradient(180deg,#fbfeff,#d6f0ff);--navy:#1565ff;--golddk:#1565ff;--gold:#29c7ff;--line:#29c7ff66;background:linear-gradient(180deg,#1565ff,#29c7ff 45%,#a5f1ff) fixed}
+body[data-tab=jadual]{--t1:#5be37a;--t2:#00a152;--cb:linear-gradient(180deg,#fbfffc,#d9f7e0);--navy:#00a152;--golddk:#00a152;--gold:#5be37a;--line:#5be37a66;background:linear-gradient(180deg,#00a152,#5be37a 45%,#c6f7d0) fixed}
+body[data-tab=rekod]{--t1:#ff7eb6;--t2:#e0268f;--cb:linear-gradient(180deg,#fffbfd,#ffe0ee);--navy:#e0268f;--golddk:#e0268f;--gold:#ff7eb6;--line:#ff7eb666;background:linear-gradient(180deg,#e0268f,#ff7eb6 45%,#ffd0e6) fixed}
+body[data-tab=yuran]{--t1:#b388ff;--t2:#6a2fe0;--cb:linear-gradient(180deg,#fdfbff,#ebe0ff);--navy:#6a2fe0;--golddk:#6a2fe0;--gold:#b388ff;--line:#b388ff66;background:linear-gradient(180deg,#6a2fe0,#b388ff 45%,#e4d6ff) fixed}
+body[data-tab] header,body[data-tab] main{position:relative;z-index:1}
+body[data-tab] header h1,body[data-tab] header p{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+body[data-tab] main .card{background:var(--cb);border:3px solid #fff;border-radius:26px;box-shadow:0 7px 0 rgba(0,0,0,.12),0 14px 22px rgba(0,0,0,.12)}
+body[data-tab] main .card h3{align-self:flex-start;color:#fff;background:linear-gradient(90deg,var(--t1),var(--t2));padding:6px 16px;border:0;border-radius:999px;letter-spacing:.05em;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+body[data-tab] main .card button:not(.alt):not(.count):not(.door):not(.phb):not(.phx):not(.splash){background:linear-gradient(180deg,var(--t1),var(--t2));color:#fff;border:2px solid #fff;border-bottom:5px solid rgba(0,0,0,.2);border-radius:18px;text-shadow:0 1px 2px rgba(0,0,0,.3);box-shadow:0 4px 8px rgba(0,0,0,.15)}
+body[data-tab] main .card button.alt{border-color:var(--t2);color:var(--t2);background:#fff;border-radius:18px}
+body[data-tab] main .card input,body[data-tab] main .card select,body[data-tab] main .card textarea{border:2px solid var(--t1);border-radius:14px;background:#fff}
+body[data-tab] main .card .muted,body[data-tab] main .card small{color:#5a5a6e}
+#tdeco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#tdeco span{position:absolute;bottom:-60px;animation:tfloat linear infinite;opacity:.55}
+body:not([data-tab]) #tdeco{display:none}
+@media (prefers-reduced-motion:reduce){#tdeco span{animation:none!important}}
+#langb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:55;display:flex;background:#ffffffe6;border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#langb button{min-height:30px;padding:0 12px;font-size:13px;font-weight:800;border:0;border-radius:999px;background:transparent;color:#17292a;box-shadow:none;display:block}
+#langb button[aria-pressed=true]{background:linear-gradient(180deg,#e8c677,#dcb86a);color:#2a1f08}
+body.gopen #langb{display:none}
 /* ===== TEMA GAME CERIA ===== */
 #tajov{background:linear-gradient(160deg,var(--c1,#ffcf6b),var(--c2,#ff7eb3) 55%,var(--c3,#7a8cff));background-size:200% 200%;animation:tbgmove 14s ease-in-out infinite}
 @keyframes tbgmove{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
@@ -286,12 +323,14 @@ function adminPage(){
   `<section class="card"><h3>Tambah guru</h3><label>Nama guru<input id="gn" maxlength="40"></label><label>Nama pengguna<input id="gu" autocapitalize="none" maxlength="30"></label><label>Kata laluan (sekurang-kurangnya 4)<input id="gp" type="password" maxlength="40"></label><button class="gold" data-act="addGuru">Tambah guru</button><span class="muted">Beri nama pengguna dan kata laluan ini kepada guru berkenaan.</span></section>`;
  }else if(at==="hadir"){
   const sel=users().find(u=>u.user===view.ag),us=users();
-  const stat=`<section class="card"><h3>Status kehadiran diterima ${ymName(ym)}</h3>${us.filter(u=>u.role!=="admin").map(u=>{const r=((data.attRecv||{})[ym]||{})[u.user],t=r?new Date(r.at):null;return `<div class="day"><span>${esc(u.name)}<small>${r?"Diterima "+t.getDate()+" "+BLN[t.getMonth()].slice(0,3)+" "+pad2(t.getHours())+":"+pad2(t.getMinutes()):"Belum hantar"}</small></span><span class="${r?"okt":"nok"}">${r?"✓ "+r.n+" hari":"✗ Belum"}</span></div>`}).join("")||`<span class="muted">Belum ada guru lain.</span>`}<span class="muted">✓ bermakna kod kehadiran guru itu sudah dimasukkan. ${cloudOn()?`Kehadiran guru masuk sendiri. Terakhir disemak: ${data.attPull?new Date(data.attPull).toTimeString().slice(0,5):"belum"}${data.attPullFail?" (ada guru gagal disemak, cuba lagi)":""}.`:"Kalau ✗, minta guru tekan Hantar kehadiran kepada admin."}</span>${cloudOn()?`<button class="gold" data-act="pullAtt">Segerak sekarang</button>`:""}</section>`;
-  const pick=`<section class="card"><h3>Jadual kehadiran guru</h3><div class="row gpick">${us.map(u=>`<button class="${view.ag===u.user?"gold":"alt"}" data-ag="${esc(u.user)}">${esc(u.name)}</button>`).join("")}</div><span class="muted">${sel?"Tekan nama sekali lagi untuk tutup.":"Tekan nama guru untuk lihat jadual kehadiran bulanannya."}</span></section>`;
+  const stat=`<section class="card"><h3>Status kehadiran diterima ${ymName(ym)}</h3>${us.filter(u=>u.role!=="admin").map(u=>{const r=((data.attRecv||{})[ym]||{})[u.user],t=r?new Date(r.at):null;return `<div class="day"><span>${esc(u.name)}<small>${r?"Diterima "+t.getDate()+" "+BLN[t.getMonth()].slice(0,3)+" "+pad2(t.getHours())+":"+pad2(t.getMinutes()):"Belum hantar"}</small></span><span class="${r?"okt":"nok"}">${r?"✓ "+r.n+" hari":"✗ Belum"}</span></div>`}).join("")||`<span class="muted">Belum ada guru lain.</span>`}<span class="muted">✓ bermakna kod kehadiran guru itu sudah dimasukkan. ${cloudOn()?`Kehadiran guru masuk sendiri. Terakhir disemak: ${data.attPull?new Date(data.attPull).toTimeString().slice(0,5):"belum"}${data.attPullFail?" (ada guru gagal disemak, cuba lagi)":""}.`:"Kalau ✗, minta guru tekan Hantar kehadiran kepada admin."}</span>${cloudOn()?`<button class="gold" data-act="pullAtt">Muat semula kehadiran guru</button>`:""}</section>`;
+  const nd=dimOf(ym),mx=`<section class="card"><h3>Jadual kehadiran bulanan · ${ymName(ym)}</h3>${monthNav("am",ym)}<div class="amx"><table><thead><tr><th>Guru</th>${Array.from({length:nd},(_,i)=>`<th>${i+1}</th>`).join("")}<th>H</th><th>C</th><th>T</th></tr></thead><tbody>${us.map(u=>{const c=attCount(u.user,ym);return `<tr><td>${esc(u.name)}</td>${Array.from({length:nd},(_,i)=>{const k=ym+"-"+pad2(i+1),v=(att()[k]||{})[u.user];return `<td class="${v?"m"+v:""}">${v||""}</td>`}).join("")}<td><b>${c.H}</b></td><td><b>${c.C}</b></td><td><b>${c.T}</b></td></tr>`}).join("")}</tbody></table></div><span class="muted">H = Hadir, C = Cuti, T = Tidak hadir. Skrol ke kanan untuk lihat semua hari.</span><button class="gold" data-attall="1">Muat turun ringkasan semua guru (PDF)</button></section>`;
+  const pick=`<section class="card"><h3>Ubah kehadiran seorang guru</h3><div class="row gpick">${us.map(u=>`<button class="${view.ag===u.user?"gold":"alt"}" data-ag="${esc(u.user)}">${esc(u.name)}</button>`).join("")}</div><span class="muted">${sel?"Tekan nama sekali lagi untuk tutup.":"Tekan nama guru untuk ubah atau muat turun PDF seorang guru."}</span></section>`;
   let one="";
   if(sel){const c=attCount(sel.user,ym),t=waNum(sel.tel),txt=`Salam ${sel.name}. Ringkasan kehadiran ${ymName(ym)} di AQIA: hadir ${c.H} hari, cuti ${c.C} hari, tidak hadir ${c.T} hari. Terima kasih.`;
    one=`<section class="card"><h3>${esc(sel.name)}</h3>${monthNav("am",ym)}${attMonth(sel,ym,"cyc")}<button class="gold" data-attpdf="${esc(sel.user)}">Muat turun ringkasan ${esc(sel.name)} (PDF)</button>${t?`<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(txt)}">Hantar ringkasan melalui WhatsApp</a>`:""}</section>`}
-  body=stat+`<section class="card"><h3>Terima kehadiran daripada guru</h3><textarea id="attin" rows="3" placeholder="Tampal mesej atau kod kehadiran daripada guru"></textarea><button class="gold" data-act="getAtt">Masukkan kehadiran</button></section>`+pick+one;
+  const manual=`<textarea id="attin" rows="3" placeholder="Tampal mesej atau kod kehadiran daripada guru"></textarea><button class="gold" data-act="getAtt">Masukkan kehadiran</button>`,oldT=data.users.some(x=>x.role!=="admin"&&!x.fbKey);
+  body=stat+(cloudOn()?(oldT?`<section class="card"><details><summary>Ada guru belum guna kod baharu?</summary><p class="muted">Beri guru itu kod akaun guru yang baharu. Sementara itu, kehadirannya boleh dimasukkan secara manual di sini.</p>${manual}</details></section>`:""):`<section class="card"><h3>Terima kehadiran daripada guru</h3>${manual}</section>`)+mx+pick+one;
  }else{
   const st=data.students,F=fin(wm),tot=F.tot,paid=F.paid;
   body=`<section class="card"><div class="row"><button class="alt" data-ym="-1">←</button><h3 style="flex:3;text-align:center;margin:0;align-self:center">${ymName(wm)}</h3><button class="alt" data-ym="1">→</button></div>
@@ -423,17 +462,17 @@ async function pdfPages(st,kind){
  pages.forEach((p,i)=>{x=p.getContext("2d");T("Academy Al Quran Ibu Aida (AQIA) · Dijana "+nice(today())+" · Muka "+(i+1)+"/"+pages.length,W/2,H-70,"500 19px Nunito, sans-serif","#5a6570","center")});
  return{pages,label};
 }
-function makePdf(jpgs){
+function makePdf(jpgs,land){const PW=land?842:595,PH=land?595:842,IW=land?1754:1240,IH=land?1240:1754;
  const enc=new TextEncoder(),parts=[],off=[];let len=0;
  const put=v=>{const u=typeof v==="string"?enc.encode(v):v;parts.push(u);len+=u.length};
  const obj=(id,dict,stream)=>{off[id]=len;put(id+" 0 obj\n"+dict+"\n");if(stream){put("stream\n");put(stream);put("\nendstream\n")}put("endobj\n")};
  put("%PDF-1.4\n");
  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
  obj(2,"<< /Type /Pages /Count "+jpgs.length+" /Kids ["+jpgs.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>");
- jpgs.forEach((j,i)=>{const p=3+i*3,draw="q 595 0 0 842 0 0 cm /I Do Q";
-  obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents "+(p+1)+" 0 R /Resources << /XObject << /I "+(p+2)+" 0 R >> >> >>");
+ jpgs.forEach((j,i)=>{const p=3+i*3,draw="q "+PW+" 0 0 "+PH+" 0 0 cm /I Do Q";
+  obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Contents "+(p+1)+" 0 R /Resources << /XObject << /I "+(p+2)+" 0 R >> >> >>");
   obj(p+1,"<< /Length "+draw.length+" >>",draw);
-  obj(p+2,"<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+j.length+" >>",j)});
+  obj(p+2,"<< /Type /XObject /Subtype /Image /Width "+IW+" /Height "+IH+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+j.length+" >>",j)});
  const x=len,n=off.length;
  put("xref\n0 "+n+"\n0000000000 65535 f \n"+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+n+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF");
  return new Blob(parts,{type:"application/pdf"});
@@ -455,7 +494,7 @@ async function pushAtt(u,ym){
  if(!cloudOn()||!u||!u.fbKey)return;const days={};Object.keys(att()).filter(d=>d.slice(0,7)===ym).forEach(d=>{const v=att()[d][u.user];if(v)days[d]=[v,((data.attT||{})[d]||{})[u.user]||""]});
  const dk=u.user+"|"+ym;data.attDirty=data.attDirty||{};
  try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/"+ym+".json",{method:"PUT",body:JSON.stringify(Object.keys(days).length?days:null)});if(!r.ok)throw 0;delete data.attDirty[dk];data.attSync=data.attSync||{};data.attSync[u.user]=Date.now()}catch(e){data.attDirty[dk]=1}
- save();const el=document.getElementById("syncst");if(el){const dd=data.attDirty&&Object.keys(data.attDirty).length;el.className="muted "+(dd?"nok":"okt");el.textContent=dd?"Belum tersegerak. Akan dicuba lagi apabila ada internet.":"Kehadiran anda dihantar kepada admin secara automatik ✓ ("+new Date().toTimeString().slice(0,5)+")"}
+ save();const el=document.getElementById("syncst");if(el){const dd=data.attDirty&&Object.keys(data.attDirty).length;el.className="muted "+(dd?"nok":"okt");el.textContent=dd?"Belum dihantar. Akan dihantar semula apabila ada internet.":"Kehadiran anda dihantar kepada admin secara automatik ✓ ("+new Date().toTimeString().slice(0,5)+")"}
 }
 function retryAtt(){if(!cloudOn()||!data.attDirty)return;Object.keys(data.attDirty).forEach(k=>{const[us,ym]=k.split("|"),u=users().find(x=>x.user===us);if(u)pushAtt(u,ym)})}
 async function pullAtt(){
@@ -509,6 +548,37 @@ async function buildAttPdf(ym,u){
  const url=c.toDataURL("image/jpeg",.9),blob=makePdf([Uint8Array.from(atob(url.split(",")[1]),ch=>ch.charCodeAt(0))]),safe=t=>t.replace(/[^\p{L}\p{N} ]+/gu,"").trim().slice(0,50);
  return{title:"Ringkasan kehadiran siap",urls:[url],blob,name:"Kehadiran "+safe(u.name)+" "+safe(ymName(ym))+".pdf"};
 }
+async function buildAttAllPdf(ym){
+ try{await Promise.all(['700 40px Cinzel','500 22px Nunito','800 22px Nunito'].map(f=>document.fonts.load(f)))}catch(e){}
+ const logo=document.querySelector("header img");try{await logo.decode()}catch(e){}
+ const W=1754,H=1240,navy="#18293a",gold="#b8923f",ink="#1d2b36",L=60,n=dimOf(ym),us=users(),per=14,pages=Math.max(1,Math.ceil(us.length/per)),urls=[],adm=us.find(a=>a.role==="admin");
+ const nameW=250,dw=Math.floor((W-2*L-nameW-3*62)/n),tw=62,tabW=nameW+dw*n+tw*3;
+ for(let p=0;p<pages;p++){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const T=(t,px,py,font,color,align)=>{x.font=font;x.fillStyle=color;x.textAlign=align||"left";x.fillText(t,px,py)};
+  x.fillStyle="#fffdf7";x.fillRect(0,0,W,H);x.strokeStyle=gold;x.lineWidth=5;x.strokeRect(24,24,W-48,H-48);
+  x.fillStyle=navy;x.fillRect(40,40,W-80,150);x.fillStyle=gold;x.fillRect(40,190,W-80,6);
+  if(logo.naturalWidth){const h=126,w=h*logo.naturalWidth/logo.naturalHeight;x.drawImage(logo,56,52,w,h)}
+  T("ACADEMY AL QURAN IBU AIDA",W/2,96,"700 34px Cinzel, Georgia, serif","#f6dc98","center");T("RINGKASAN KEHADIRAN GURU · "+ymName(ym).toUpperCase(),W/2,150,"700 36px Cinzel, Georgia, serif","#fff6dc","center");
+  let y=230;x.fillStyle=navy;x.fillRect(L,y,tabW,44);
+  T("Guru",L+10,y+30,"800 21px Nunito, sans-serif","#f6dc98");
+  for(let d=1;d<=n;d++)T(String(d),L+nameW+dw*(d-1)+dw/2,y+30,"800 18px Nunito, sans-serif","#f6dc98","center");
+  ["H","C","T"].forEach((h,i)=>T(h,L+nameW+dw*n+tw*i+tw/2,y+30,"800 21px Nunito, sans-serif","#f6dc98","center"));
+  y+=44;const RH=58;
+  us.slice(p*per,(p+1)*per).forEach((u,ri)=>{if(ri%2){x.fillStyle="#faf4e2";x.fillRect(L,y,tabW,RH)}
+   T(u.name.slice(0,22),L+10,y+36,"700 21px Nunito, sans-serif",ink);
+   for(let d=1;d<=n;d++){const k=ym+"-"+pad2(d),v=(att()[k]||{})[u.user],cx=L+nameW+dw*(d-1);
+    if(v){x.fillStyle=v==="H"?"#2f6f4e":v==="C"?"#f0c35c":"#9b3d2e";x.fillRect(cx+1,y+1,dw-2,RH-2);T(v,cx+dw/2,y+36,"800 19px Nunito, sans-serif",v==="C"?ink:"#fff","center")}}
+   const c2=attCount(u.user,ym);[c2.H,c2.C,c2.T].forEach((v,i)=>T(String(v),L+nameW+dw*n+tw*i+tw/2,y+36,"800 21px Nunito, sans-serif",navy,"center"));
+   x.fillStyle="#e4d8b0";x.fillRect(L,y+RH-1,tabW,1);y+=RH});
+  x.strokeStyle="#cdbf8b";x.lineWidth=1;for(let d=0;d<=n;d++){const cx=L+nameW+dw*d;x.beginPath();x.moveTo(cx,230);x.lineTo(cx,y);x.stroke()}
+  x.strokeStyle=gold;x.lineWidth=2;x.strokeRect(L,230,tabW,y-230);
+  T("H = Hadir · C = Cuti · T = Tidak hadir",L,H-110,"500 20px Nunito, sans-serif","#5a6570");
+  x.fillStyle=ink;x.fillRect(W-L-440,H-100,440,2);T(adm?adm.name:"Pentadbir",W-L-220,H-68,"800 21px Nunito, sans-serif",navy,"center");T("Disemak oleh",W-L-220,H-44,"500 19px Nunito, sans-serif","#5a6570","center");
+  T("Academy Al Quran Ibu Aida (AQIA) · Dijana "+nice(today())+(pages>1?" · Muka "+(p+1)+"/"+pages:""),W/2,H-50,"500 19px Nunito, sans-serif","#5a6570","center");
+  urls.push(c.toDataURL("image/jpeg",.9))}
+ const blob=makePdf(urls.map(u=>Uint8Array.from(atob(u.split(",")[1]),ch=>ch.charCodeAt(0))),true);
+ return{title:"Ringkasan kehadiran semua guru siap",urls,blob,name:"Kehadiran semua guru "+ymName(ym).replace(/[^\p{L}\p{N} ]+/gu,"")+".pdf"};
+}
 const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function attMsg(u){
  const ym=today().slice(0,7),days={};Object.keys(att()).filter(d=>d.slice(0,7)===ym).forEach(d=>{const v=att()[d][u.user];if(v)days[d]=[v,((data.attT||{})[d]||{})[u.user]||""]});
@@ -522,8 +592,8 @@ function myAtt(){
  return `<section class="card" id="myatt"><h3>Kehadiran saya</h3><div class="day"><span>Hari ini<small>${nice(d)}</small></span><span>${st}</span></div>
  <div class="row">${[["H","Hadir"],["C","Cuti"],["T","Tidak"]].map(([k,x])=>`<button class="${r===k?"gold":"alt"}" data-myatt="${k}">${x}</button>`).join("")}</div>
  <span class="muted">${ymName(ym)}: hadir ${c.H} hari · cuti ${c.C} · tidak ${c.T}</span>${last}
- <details${view.openMy?" open":""}><summary>Jadual kehadiran saya</summary>${monthNav("mm",(view.mm||d).slice(0,7))}${attMonth(u,(view.mm||d).slice(0,7),"mycyc")}<button class="gold" data-mypdf="1">Muat turun ringkasan saya (PDF)</button></details>
- ${isAdmin()?"":cloudOn()&&u.fbKey?`<span id="syncst" class="muted ${(data.attDirty&&Object.keys(data.attDirty).length)?"nok":"okt"}">${(data.attDirty&&Object.keys(data.attDirty).length)?"Belum tersegerak. Akan dicuba lagi apabila ada internet.":((data.attSync||{})[u.user]?"Kehadiran anda dihantar kepada admin secara automatik ✓":"Kehadiran anda akan dihantar kepada admin secara automatik.")+((data.attSync||{})[u.user]?" ("+new Date(data.attSync[u.user]).toTimeString().slice(0,5)+")":"")}</span>`:`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${waNum(data.adminTel)}?text=${encodeURIComponent(attMsg(u))}">Hantar kehadiran kepada admin</a><span class="muted">Admin akan semak dan masukkan kehadiran anda.</span>`}</section>`;
+ <details open><summary>Jadual kehadiran saya (setiap hari)</summary>${monthNav("mm",(view.mm||d).slice(0,7))}${attMonth(u,(view.mm||d).slice(0,7),"mycyc")}<button class="gold" data-mypdf="1">Muat turun ringkasan saya (PDF)</button></details>
+ ${isAdmin()?"":cloudOn()&&u.fbKey?`<span id="syncst" class="muted ${(data.attDirty&&Object.keys(data.attDirty).length)?"nok":"okt"}">${(data.attDirty&&Object.keys(data.attDirty).length)?"Belum dihantar. Akan dihantar semula apabila ada internet.":((data.attSync||{})[u.user]?"Kehadiran anda dihantar kepada admin secara automatik ✓":"Kehadiran anda akan dihantar kepada admin secara automatik.")+((data.attSync||{})[u.user]?" ("+new Date(data.attSync[u.user]).toTimeString().slice(0,5)+")":"")}</span>`:`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${waNum(data.adminTel)}?text=${encodeURIComponent(attMsg(u))}">Hantar kehadiran kepada admin</a><span class="muted">Admin akan semak dan masukkan kehadiran anda.</span>`}</section>`;
 }
 function photoCard(st){
  const par=view.role==="parent",d=view.date||today(),list=(st.photos||{})[d]||[];
@@ -1146,7 +1216,7 @@ function render(){
  }else if(view.page==="lock"){
   h+=`<section class="card"><h2>Bilik ${esc(st.name)}</h2><label>Kod guru atau kod ibu bapa<input id="try" type="password" inputmode="numeric" maxlength="4"></label><button class="gold" data-act="unlock">Masuk</button>${st.pin?"":`<label>Guru: cipta kod guru dahulu<input id="newpin" type="password" inputmode="numeric" maxlength="4"></label><button class="alt" data-act="setPin">Simpan kod guru & masuk</button>`}<button class="alt" data-act="home">Kembali</button></section>`;
  }else{
-  h+=`<button class="gold" data-act="home">${view.role==="parent"?"Log keluar":"← Keluar bilik"}</button><nav>${[["hari","Hafazan"],["ngaji","Mengaji"],["jadual","Jadual"],["rekod","Rekod"],...(view.role==="parent"?[["yuran","Yuran"]]:[])].map(([k,t])=>`<button data-tab="${k}" aria-current="${view.tab===k}">${t}</button>`).join("")}</nav>`;
+  h+=`<button class="gold" data-act="home">${view.role==="parent"?"Log keluar":"← Keluar bilik"}</button><nav>${[["hari","Hafazan","🌟"],["ngaji","Mengaji","📖"],["jadual","Jadual","🗓️"],["rekod","Rekod","📝"],...(view.role==="parent"?[["yuran","Yuran","💰"]]:[])].map(([k,t,e])=>`<button data-tab="${k}" aria-current="${view.tab===k}"><i>${e}</i>${t}</button>`).join("")}</nav>`;
   const par=view.role==="parent";
   if(view.saved&&view.tab!=="rekod"){h+=pdfCard(st)}
   if(view.tab==="ngaji")h+=latihanCard()+tajCard(st);
@@ -1154,8 +1224,14 @@ function render(){
  }
  if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined){const zs=me(),zl=zs&&(zs.photos||{})[view.date||today()];if(zl&&zl[view.zoom])h+=`<div class="zoomov"><img src="${zl[view.zoom]}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
  h+=bnav();document.body.classList.toggle("in",!!view.auth&&!["intro","login","reg","guide"].includes(view.page));
- A.innerHTML=h;
+ A.innerHTML=h;tabTheme();
 }
+const TABDECO={"hari": ["🌟", "✨", "🌙", "📿", "🌈", "⭐", "🌟"], "ngaji": ["📖", "🕌", "☁️", "🪁", "⭐", "📖", "☁️"], "jadual": ["🗓️", "⏰", "🍀", "🦋", "⭐", "🗓️", "🍀"], "rekod": ["📝", "🎀", "💖", "⭐", "📝", "💖", "🎀"], "yuran": ["💰", "🪙", "💜", "✨", "💰", "🪙", "💜"]};
+function tabTheme(){const n=document.querySelector("nav button[data-tab]"),b=document.body;let d=document.getElementById("tdeco");
+ if(!d){d=document.createElement("div");d.id="tdeco";b.appendChild(d)}
+ const k=n&&b.classList.contains("in")&&TABDECO[view.tab]?view.tab:"";
+ if(k){if(b.dataset.tab!==k){b.dataset.tab=k;d.innerHTML=TABDECO[k].map((e,i)=>`<span style="left:${4+i*14}%;font-size:${24+(i%3)*10}px;animation-duration:${12+(i*3)%8}s;animation-delay:${-i*3.1}s">${e}</span>`).join("")}}
+ else{delete b.dataset.tab}}
 function murajaah(st,l){
  if(st.mur===false||l.type!=="baru")return[];
  const done=doneList(st),by={};done.forEach(k=>{const[a,b]=k.split(":").map(Number);(by[a]=by[a]||[]).push(b)});
@@ -1283,6 +1359,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.mycyc){const u=meU();if(!u||view.auth!=="guru")return;setAtt(u.user,d.mycyc,nextSt((att()[d.mycyc]||{})[u.user]));view.openMy=true;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(d.ag){if(!isAdmin())return;view.ag=view.ag===d.ag?null:d.ag;return render()}
  if(d.attpdf){if(!isAdmin())return;const u=users().find(x=>x.user===d.attpdf);if(!u)return;b.textContent="Menyediakan…";buildAttPdf((view.adate||today()).slice(0,7),u).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
+ if(d.attall){if(!isAdmin())return;b.textContent="Menyediakan…";buildAttAllPdf((view.adate||today()).slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
  if(d.mypdf){const u=meU();if(!u)return;view.openMy=true;b.textContent="Menyediakan…";buildAttPdf((view.mm||today()).slice(0,7),u).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
  if(d.mm){view.mm=shiftMonth(view.mm,+d.mm);view.openMy=true;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(d.paid){if(!isAdmin())return;const s1=data.students.find(x=>x.id===d.paid),m=view.ym||today().slice(0,7);if(!s1)return;s1.paid=s1.paid||{};if(s1.paid[m])delete s1.paid[m];else s1.paid[m]=today();save();return render()}
@@ -1379,7 +1456,187 @@ document.getElementById("app").addEventListener("click",e=>{
 document.getElementById("app").addEventListener("input",e=>{const uf=e.target.dataset.uf;if(uf){if(!isAdmin())return;const i=uf.indexOf("|"),u=users().find(x=>x.user===uf.slice(0,i));if(u){u[uf.slice(i+1)]=e.target.value;save()}return}const bp=e.target.dataset.bp;if(bp){if(!isAdmin())return;data.bayar=data.bayar||{};data.bayar[bp]=e.target.value.trim();save();return}const uk=e.target.dataset.uk;if(uk){if(!isAdmin())return;const p=uk.split("|"),u=users().find(x=>x.user===p[0]);if(u){u.kadar=u.kadar||{};u.kadar[p[1]+"|"+p[2]]=e.target.value;save()}return}const sf=e.target.dataset.sf;if(sf){if(!isAdmin())return;const s1=data.students.find(x=>x.id===sf);if(s1){s1.fee=Math.max(0,+e.target.value||0);save()}const wm=view.ym||today().slice(0,7),F=fin(wm);document.getElementById("t-all").textContent=rm(F.tot);document.getElementById("t-paid").textContent=rm(F.paid);document.getElementById("t-due").textContent=rm(F.tot-F.paid);document.getElementById("t-aqia").textContent=rm(F.aqia);const sp=document.getElementById("sp-"+sf);if(sp)sp.textContent="Guru "+rm(stuGuru(s1,wm))+" · AQIA "+rm((+s1.fee||0)-stuGuru(s1,wm));return}const g=e.target.dataset.g;if(g){const u=meU();if(u){u.wa=e.target.value;save()}document.getElementById("send-class").href=classLink();document.getElementById("rep").value=classReport();return}const k=e.target.dataset.wa,st=me();if(!k||!st)return;st[k]=e.target.value;save();const a=document.getElementById("send-"+k);a.href=waLink(st,k);a.hidden=!waNum(st[k])});
 document.getElementById("app").addEventListener("input",e=>{if(!e.target.dataset.em)return;const st=me();if(!st||view.role==="parent")return;st.emel=e.target.value.trim();save();const a=document.getElementById("send-em");if(a){a.href=mailTo(st,"Laporan hafazan "+st.name+" - AQIA",report(st,view.span||1)+SIGN);a.hidden=!okEm(st.emel)}});
 document.getElementById("app").addEventListener("change",e=>{if(e.target.id==="juz"&&e.target.value!==""){const[n,a]=JUZ[+e.target.value];document.getElementById("start").value=IDX[n];document.getElementById("ayah").value=a;return}if(e.target.dataset.uf&&/\|jenis$/.test(e.target.dataset.uf)&&isAdmin()){render();return}if(e.target.dataset.sl&&isAdmin()){const s1=data.students.find(x=>x.id===e.target.dataset.sl);if(s1){s1[e.target.dataset.sk]=e.target.value;save();render()}return}if(e.target.id==="gred"){const n=document.getElementById("note"),g=GRED.find(x=>x[0]===e.target.value);if(n&&(!n.value||GRED.some(x=>x[1]===n.value)))n.value=g?g[1]:"";return}if(e.target.id==="photo"){addPhotos([...e.target.files]);e.target.value="";return}if(e.target.id==="adate"&&e.target.value&&isAdmin()){view.adate=e.target.value;render();return}if(e.target.id==="ndate"&&e.target.value&&e.target.value<=today()){view.date=e.target.value;view.result=null;render()}});
-render();
+/* ===== BAHASA / LANGUAGE ===== */
+let LANG="ms";try{LANG=localStorage.getItem("aqia-lang")==="en"?"en":"ms"}catch(e){}
+const EN={
+"Sedikit setiap hari, lama-lama jadi banyak":"A little every day adds up to a lot",
+"Masuk ke apps":"Enter the app","Cara guna apps":"How to use the app","Ibu bapa":"Parents","Guru":"Teacher","Admin":"Admin",
+"Masuk bilik anak":"Enter your child's room",
+"Pada skrin log masuk, taip nama pengguna dan PIN 4 angka yang diberi guru, kemudian tekan Masuk. Biarkan 'Ingat saya' dipilih supaya tak perlu taip lagi.":"On the login screen, type the username and 4-digit PIN given by the teacher, then tap Enter. Keep 'Remember me' ticked so you do not have to type it again.",
+"Lihat rekod guru":"See the teacher's records",
+"Tab Hari ini dan Rekod menunjukkan apa yang guru catat. Rekod guru bertanda 🔒 dan tidak boleh diubah atau dipadam.":"The Today and Records tabs show what the teacher has recorded. Teacher records are marked 🔒 and cannot be changed or deleted.",
+"Buat latihan di rumah":"Practise at home",
+"Tekan Hari ini, tandakan hafazan atau mengaji yang anak sudah buat di rumah, kemudian simpan.":"Tap Today, tick the memorisation or recitation your child did at home, then save.",
+"Hantar kepada guru":"Send to the teacher",
+"Tekan butang hantar latihan rumah. Salin kod atau hantar melalui WhatsApp kepada guru.":"Tap the button to send home practice. Copy the code or send it to the teacher by WhatsApp.",
+"Laporan dan jadual kelas":"Reports and class schedule",
+"Tab Rekod ada laporan PDF rasmi AQIA. Tab Jadual menunjukkan hari kelas dan peringatan.":"The Records tab has the official AQIA PDF report. The Schedule tab shows class days and reminders.",
+"Terus ke log masuk":"Go to login","Log masuk":"Log in","Nama pengguna":"Username","Kata laluan atau PIN":"Password or PIN",
+"Ingat saya di telefon ini":"Remember me on this phone","Masuk":"Enter","Ibu bapa: guna nama pengguna dan PIN yang diberi guru.":"Parents: use the username and PIN given by the teacher.",
+"← Pengenalan":"← Introduction","Guru baru?":"New teacher?","Daftar akaun guru":"Register a teacher account",
+"Masukkan kod bilik atau kod akaun guru":"Enter a room code or teacher account code",
+"Tampal kod yang guru hantar melalui WhatsApp, kemudian log masuk dengan nama pengguna dan PIN daripada guru.":"Paste the code the teacher sent by WhatsApp, then log in with the username and PIN from the teacher.",
+"Tampal kod di sini":"Paste the code here","Masukkan kod":"Enter code","Akaun pertama menjadi akaun admin.":"The first account becomes the admin account.",
+"Nama guru":"Teacher name","Kata laluan atau PIN (sekurang-kurangnya 4)":"Password or PIN (at least 4)","Ulang kata laluan":"Repeat password","Daftar":"Register","Kembali":"Back",
+"Catat kata laluan ini. Kalau lupa, ia tak boleh ditetapkan semula tanpa memadam data telefon ini.":"Write this password down. If forgotten, it cannot be reset without deleting this phone's data.",
+"Akaun admin siap. Selamat datang.":"Admin account ready. Welcome.","Log keluar":"Log out","Pelajar":"Students",
+"Belum ada pelajar. Tekan butang di bawah untuk tambah pelajar pertama.":"No students yet. Tap the button below to add the first student.",
+"+ Tambah pelajar baru":"+ Add new student","Kehadiran saya":"My attendance","Hari ini":"Today","Belum ditanda":"Not marked yet","Hadir":"Present","Cuti":"Leave","Tidak":"Absent","Tidak hadir":"Absent",
+"Jadual kehadiran saya (setiap hari)":"My attendance schedule (every day)","Jadual kehadiran saya":"My attendance schedule",
+"Tekan butang status untuk tukar: Hadir, Cuti, Tidak hadir, kosong.":"Tap the status button to change: Present, Leave, Absent, blank.",
+"Muat turun ringkasan saya (PDF)":"Download my summary (PDF)","Simpan salinan / masukkan kod bilik":"Save a backup / enter a room code",
+"Rekod disimpan dalam telefon ini sahaja. Salin kod ini dan simpan di WhatsApp sebagai salinan.":"Records are saved on this phone only. Copy this code and keep it in WhatsApp as a backup.",
+"Salin kod simpanan":"Copy backup code","Tampal kod simpanan di sini":"Paste the backup code here","Masukkan semula rekod":"Restore records",
+"Kehadiran":"Attendance","Kewangan":"Finance","Menu utama":"Main menu","Pelajar baru":"New student","Nama pelajar":"Student name","Umur (tak wajib)":"Age (optional)",
+"Pilih juz (cara cepat)":"Choose juz (quick way)","— pilih juz —":"— choose juz —","Surah":"Surah","Mula ayat":"Start verse","Arah hafazan":"Memorisation direction",
+"Dari belakang (An-Nas ke atas)":"From the back (An-Nas upwards)","Ikut susunan mushaf (ke depan)":"Follow the mushaf order (forwards)","Sabaq baru sehari":"New sabaq per day",
+"1 muka surat (guru tetapkan ayat akhir)":"1 page (teacher sets the last verse)","Murajaah setiap hari":"Revision (murajaah) every day","Ada, pilih julat surah":"Yes, choose a range of surahs","Tiada":"None",
+"Berapa kali ulang baca?":"How many times to repeat?","Hari khas ulangan":"Special revision day","Ahad":"Sunday","Isnin":"Monday","Selasa":"Tuesday","Rabu":"Wednesday","Khamis":"Thursday","Jumaat":"Friday","Sabtu":"Saturday",
+"Guru bertanggungjawab":"Responsible teacher","Nama pengguna ibu bapa (kosong = ikut nama)":"Parent username (blank = same as name)","PIN ibu bapa 4 angka (tak wajib)":"Parent 4-digit PIN (optional)",
+"Buat bilik saya":"Create room","Bilik sudah siap. Selamat menghafal!":"The room is ready. Happy memorising!","← Keluar bilik":"← Leave room","Hafazan":"Memorisation","Mengaji":"Recitation","Jadual":"Schedule","Rekod":"Records",
+"▶ Buka ayat & dengar bacaan":"▶ Open verse & listen","Murajaah hari ini":"Today's revision","Pilih julat surah yang diulang hari ini.":"Choose the range of surahs to revise today.","Dari surah":"From surah","Hingga surah":"To surah",
+"Murajaah sudah dibaca":"Revision done","Penilaian guru":"Teacher's assessment","Simpan hafazan":"Save memorisation",
+"Baca 10 kali. Tekan bulatan setiap kali habis baca.":"Read 10 times. Tap a circle each time you finish reading.","daripada 10":"of 10","Tutup mushaf, baca tanpa tengok.":"Close the mushaf and recite without looking.",
+"Macam mana bacaan tadi?":"How was the recitation?","A · Bagus":"A · Good","B · Masih boleh diperbaiki":"B · Can still improve","C · Perlu banyak latihan":"C · Needs a lot of practice","U · Ulang":"U · Repeat",
+"Ibu bapa / guru sudah dengar":"Parent / teacher has listened","— pilih penilaian —":"— choose a grade —","Catatan (tak wajib)":"Notes (optional)",
+"🎮 Game hafazan (suara)":"🎮 Memorisation game (voice)","Main game hafazan":"Play memorisation game",
+"Baca ayat dengan suara. Perkataan disorot mengikut bacaan, dengan warna tajwid dan panjang mad. Guru menilai tajwid.":"Read the verse aloud. Words are highlighted as you read, with tajwid colours and mad lengths. The teacher assesses tajwid.",
+"Gambar aktiviti bacaan":"Recitation activity photos","Belum ada gambar untuk tarikh ini.":"No photos for this date yet.","+ Tambah gambar":"+ Add photo",
+"Gambar disimpan dalam telefon ini sahaja dan tidak termasuk dalam kod bilik atau kod simpanan.":"Photos are saved on this phone only and are not included in the room code or backup code.",
+"Tahap 1":"Level 1","Tahap 2":"Level 2","Tahap 3":"Level 3","Tahap 4":"Level 4","Tahap 5":"Level 5","Tahap 6":"Level 6","Latihan bacaan AQIA":"AQIA reading practice","Hukum Mad":"Mad rules",
+"📚 Game tajwid":"📚 Tajwid game","100 soalan tentang mad, nun sakinah, mim sakinah, tanda-tanda Al-Quran dan waqaf, dalam 5 jenis game.":"100 questions on mad, nun sakinah, mim sakinah, Quran marks and waqaf, in 5 types of games.","Main game tajwid":"Play tajwid game",
+"Simpan mengaji":"Save recitation","Rekod mengaji terkini":"Latest recitation records","Belum ada rekod.":"No records yet.","Tarikh":"Date","Bacaan":"Reading","Al-Quran":"Al-Quran","Muka surat":"Page",
+"No. WhatsApp Guru":"Teacher's WhatsApp no.","No. WhatsApp Ibu / Bapa":"Parent's WhatsApp no.","Hantar kepada Ibu / Bapa":"Send to Parent","Emel ibu / bapa":"Parent's email","Hantar laporan melalui emel":"Send report by email",
+"Isi nombor sekali sahaja. Butang akan muncul. Bila WhatsApp terbuka, tekan butang hantar.":"Enter the number once. The button will appear. When WhatsApp opens, tap send.","WhatsApp tak terbuka?":"WhatsApp not opening?",
+"Hantar ke WhatsApp":"Send to WhatsApp","Seminggu":"One week","Sebulan":"One month","Hantar kepada Guru":"Send to Teacher","Salin laporan":"Copy report","Laporan":"Report",
+"Latihan mengaji di rumah":"Recitation practice at home","Contoh: 012-345 6789":"Example: 012-345 6789",
+"Jadual kelas belum diisi.":"The class schedule has not been filled in.","Isi / ubah jadual kelas":"Fill in / change class schedule","Jadual kelas":"Class schedule","Masa":"Time","Tempat / pautan (tak wajib)":"Place / link (optional)","Simpan jadual kelas":"Save class schedule",
+"Jadual hafazan 7 hari":"7-day memorisation schedule","Jadual bergerak ikut kemampuan. Jika “Perlu ulang”, ayat sama keluar semula.":"The schedule moves according to ability. If marked “Needs repeat”, the same verse comes again.",
+"PIN 4 angka":"4-digit PIN","Salin kod bilik untuk ibu bapa":"Copy room code for parents",
+"Hantar kod bilik, nama pengguna dan PIN kepada ibu bapa melalui WhatsApp. Di telefon mereka: tekan “Masukkan kod bilik daripada guru”, tampal, kemudian log masuk.":"Send the room code, username and PIN to the parents by WhatsApp. On their phone: tap “Enter room code from teacher”, paste, then log in.",
+"Semua rekod Ali akan hilang.":"All of Ali's records will be lost.","7 hari":"7 days","Tekan tempoh untuk sediakan PDF berlogo AQIA.":"Tap a period to prepare a PDF with the AQIA logo.",
+"hari berturut":"days in a row","ayat dihafal":"verses memorised","hari direkod":"days recorded","Kemajuan 30 juz":"30-juz progress","Belum ada ayat direkod.":"No verses recorded yet.",
+"0 daripada 30 juz lengkap. Dikira daripada rekod dalam apps.":"0 of 30 juz complete. Calculated from the records in the app.","Rekod hafazan dengan guru":"Memorisation records with the teacher","Latihan hafazan di rumah":"Memorisation practice at home",
+"✓ lancar · ~ kurang lancar · ↻ perlu ulang. Tekan tarikh untuk semak atau isi.":"✓ fluent · ~ less fluent · ↻ needs repeat. Tap a date to check or fill in.","← Kembali":"← Back",
+"Mad Asli (2 harakat) ada dalam Tahap 4. Di sini jenis mad yang lain. Contoh diambil daripada Al-Quran tetapi bukan ditaip ikut rasm mushaf. Tekan “Semak ayat” dan rujuk guru. Kadar harakat mengikut bacaan Hafs yang biasa digunakan.":"Mad Asli (2 harakat) is in Level 4. Here are the other types of mad. Examples are taken from the Quran but are not typed in mushaf script. Tap “Check verse” and ask your teacher. Harakat lengths follow the commonly used Hafs recitation.",
+"2 harakat":"2 harakat","4 atau 5 harakat":"4 or 5 harakat","2, 4 atau 6 harakat":"2, 4 or 6 harakat","6 harakat":"6 harakat",
+"Hamzah bertemu huruf mad dalam satu perkataan.":"A hamzah that comes before a mad letter in the same word.","Berhenti pada tanwin atas, dibaca seperti mad.":"When stopping on a fathatain, it is read like a mad.",
+"Ha ganti nama di antara dua huruf berbaris, bila disambung.":"The pronoun ha between two voweled letters, when connected.","Ya bersyaddah berbaris bawah diikuti ya mati.":"A ya with shaddah and kasrah followed by a silent ya.",
+"Huruf mad bertemu hamzah dalam satu perkataan.":"A mad letter followed by a hamzah in the same word.","Huruf mad bertemu hamzah pada perkataan berlainan.":"A mad letter followed by a hamzah in a different word.","Mad silah yang bertemu hamzah.":"A mad silah followed by a hamzah.",
+"Huruf mad sebelum huruf yang dimatikan kerana berhenti.":"A mad letter before a letter made silent because of stopping.","Wau atau ya mati selepas baris atas, ketika berhenti.":"A silent waw or ya after a fathah, when stopping.",
+"Huruf mad bertemu huruf bersyaddah dalam satu perkataan.":"A mad letter followed by a letter with shaddah in the same word.","Huruf mad bertemu huruf mati dalam satu perkataan.":"A mad letter followed by a silent letter in the same word.",
+"Pada huruf di pembukaan surah, seperti qaf, lam dan mim.":"On the opening letters of a surah, such as qaf, lam and mim.",
+"Latihan AQIA · Tahap 1":"AQIA practice · Level 1","Huruf tunggal berbaris atas · Halaman 1 daripada 7":"Single letters with fathah · Page 1 of 7","Ini bukan ayat Al-Quran.":"This is not a Quran verse.",
+"Gabungan huruf ini untuk latihan sebutan sahaja. Dengar sebutan betul daripada guru dahulu.":"These letter combinations are for pronunciation practice only. Listen to the correct pronunciation from the teacher first.",
+"Baca dari kanan ke kiri":"Read from right to left","‹ Sebelum":"‹ Previous","Seterusnya ›":"Next ›","Belum hafal hari ini · Aida":"Not memorised today · Aida",
+"Untuk guru: laporan bulanan":"For teachers: monthly report","Gabungan semua pelajar semua guru, dikira sendiri daripada rekod.":"Combined for all students of all teachers, calculated from the records.","No. WhatsApp penerima laporan":"Report recipient's WhatsApp no.","Hantar melalui WhatsApp":"Send by WhatsApp",
+"Urus AQIA":"Manage AQIA","Hanya admin nampak halaman ini. Maklumat guru, gaji dan yuran disimpan dalam telefon ini.":"Only the admin can see this page. Teacher details, salaries and fees are stored on this phone.",
+"Status kehadiran diterima":"Received attendance status","Belum hantar":"Not sent","✗ Belum":"✗ Not yet","✓ bermakna kod kehadiran guru itu sudah dimasukkan. Kalau ✗, minta guru tekan Hantar kehadiran kepada admin.":"✓ means the teacher's attendance code has been entered. If ✗, ask the teacher to tap Send attendance to admin.",
+"Terima kehadiran daripada guru":"Receive attendance from teachers","Masukkan kehadiran":"Enter attendance","Tampal mesej atau kod kehadiran daripada guru":"Paste the teacher's attendance message or code",
+"H = Hadir, C = Cuti, T = Tidak hadir. Skrol ke kanan untuk lihat semua hari.":"H = Present, C = Leave, T = Absent. Scroll right to see all days.","Muat turun ringkasan semua guru (PDF)":"Download summary of all teachers (PDF)",
+"Ubah kehadiran seorang guru":"Change one teacher's attendance","Tekan nama guru untuk ubah atau muat turun PDF seorang guru.":"Tap a teacher's name to edit or download one teacher's PDF.","Tekan nama sekali lagi untuk tutup.":"Tap the name again to close.",
+"Hantar ringkasan melalui WhatsApp":"Send summary by WhatsApp","Muat semula kehadiran guru":"Reload teachers' attendance","Ada guru belum guna kod baharu?":"A teacher has not used the new code?",
+"Beri guru itu kod akaun guru yang baharu. Sementara itu, kehadirannya boleh dimasukkan secara manual di sini.":"Give that teacher the new teacher account code. Meanwhile, their attendance can be entered manually here.","Belum ada guru lain.":"No other teachers yet.",
+"Sandaran penuh admin":"Full admin backup","Salin sandaran penuh":"Copy full backup","Pulih sandaran penuh":"Restore full backup","Kod sandaran":"Backup code",
+"Termasuk guru, gaji, kehadiran dan yuran. Simpan kod ini di tempat selamat dan jangan beri kepada orang lain.":"Includes teachers, salaries, attendance and fees. Keep this code in a safe place and do not give it to anyone.",
+"Nama penuh":"Full name","No WhatsApp":"WhatsApp no.","No kad pengenalan (IC)":"Identity card no. (IC)","Alamat":"Address","Bayaran gaji (RM)":"Salary (RM)","Kadar gaji":"Salary type","Tetap sebulan":"Fixed monthly","Setiap hari hadir":"Per day present","Setiap sesi pelajar":"Per student session",
+"Kadar setiap sesi (RM)":"Rate per session (RM)","Isi mengikut borang aku janji guru. Kosongkan jika tiada.":"Fill in according to the teacher's undertaking form. Leave blank if none.",
+"Tukar nama pengguna":"Change username","Kata laluan perlu ditetapkan semula bersama nama pengguna baru.":"The password must be set again together with the new username.","Nama pengguna baru":"New username","Kata laluan baru":"New password","Salin kod akaun guru":"Copy teacher account code","Kod akaun guru":"Teacher account code","Tukar kata laluan":"Change password","Padam akaun":"Delete account","Tekan sekali lagi":"Tap once more",
+"Kehadiran automatik guru":"Automatic teacher attendance","Aktif ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas aktif, salin semula kod akaun guru untuk setiap guru.":"Active ✓ Teachers' attendance will arrive on the admin's phone by itself. After activating, copy the teacher account code again for each teacher.",
+"Belum aktif. Tampal alamat Firebase Realtime Database supaya guru tidak perlu hantar WhatsApp.":"Not active. Paste the Firebase Realtime Database address so teachers do not need to send by WhatsApp.","Alamat database":"Database address","Simpan":"Save","Matikan":"Turn off",
+"Tambah guru":"Add teacher","Kata laluan (sekurang-kurangnya 4)":"Password (at least 4)","Beri nama pengguna dan kata laluan ini kepada guru berkenaan.":"Give this username and password to the teacher concerned.","01x-xxxxxxx":"01x-xxxxxxx",
+"Pendapatan AQIA sebulan":"AQIA monthly income","daripada yuran yang sudah dibayar":"from fees already paid","yuran dibayar tolak bahagian guru":"fees paid minus teachers' share","Bahagian guru":"Teachers' share","Bahagian AQIA":"AQIA's share","Yuran sudah dibayar":"Fees paid","Yuran belum dibayar":"Fees unpaid",
+"Isi bayaran gaji di tab Guru. Kehadiran di tab Kehadiran. Gaji setiap sesi dikira daripada rekod pelajar (satu hari rekod = satu sesi). Ia masuk ke bahagian guru bila yuran pelajar itu ditanda sudah bayar.":"Enter salaries in the Teacher tab and attendance in the Attendance tab. Per-session pay is calculated from student records (one day of records = one session). It goes into the teacher's share when that student's fee is marked as paid.",
+"Yuran pelajar":"Student fees","Masa sesi":"Session time","Kekerapan":"Frequency","30 minit":"30 minutes","15 minit":"15 minutes","2× seminggu":"2× a week","3× seminggu":"3× a week","5× seminggu":"5× a week","Belum bayar":"Not paid","Tetapan bayaran yuran":"Fee payment settings","Nama bank":"Bank name","Nama akaun":"Account name","No akaun":"Account no.",
+"Dipaparkan kepada ibu bapa pada tab Yuran. Hantar kod bilik baru kepada ibu bapa selepas mengubah. Gambar QR: muat naik fail qr-aqia.png ke GitHub bersama index.html.":"Shown to parents on the Fees tab. Send a new room code to parents after changing it. QR image: upload the file qr-aqia.png to GitHub together with index.html.",
+"No WhatsApp terima bukti":"WhatsApp no. to receive proof","Yuran":"Fees","Bilik Ali (Ibu bapa)":"Ali's room (Parent)","Catatan ibu bapa (tak wajib)":"Parent's notes (optional)",
+"Latihan di rumah":"Practice at home","Bacaan di rumah":"Reading at home","Simpan latihan rumah":"Save home practice","Mengaji di rumah":"Recitation at home","Simpan mengaji rumah":"Save home recitation","Kod latihan rumah":"Home practice code",
+"🔒 Mengaji dengan guru":"🔒 Recitation with the teacher","🔒 Rekod hafazan dengan guru":"🔒 Memorisation records with the teacher","Hantar latihan rumah ke apps guru":"Send home practice to the teacher's app","Salin kod latihan rumah":"Copy home practice code","Tampal dalam WhatsApp guru. Guru masukkan di “Masukkan kod anak”.":"Paste into the teacher's WhatsApp. The teacher enters it under “Enter child code”.",
+"Maklumat bayaran belum ada dalam telefon ini. Minta guru hantar kod bilik yang baru.":"Payment details are not on this phone yet. Ask the teacher to send the new room code.","Bayar yuran":"Pay fees","Jumlah yuran":"Total fees","Jumlah yuran belum ditetapkan. Tanya guru.":"The total fees have not been set. Ask the teacher.",
+"Imbas QR di atas dengan app bank anda, atau buat pindahan ke akaun ini.":"Scan the QR above with your banking app, or transfer to this account.","Salin no akaun":"Copy account no.","Simpan tangkap layar bayaran, kemudian tekan butang di bawah.":"Save a screenshot of the payment, then tap the button below.",
+"Hantar bukti":"Send proof","Hantar bukti bayaran (WhatsApp)":"Send proof of payment (WhatsApp)","Hantar bukti bayaran kepada guru atau admin AQIA.":"Send proof of payment to the teacher or AQIA admin.","AQIA akan hantar resit rasmi selepas bayaran disahkan.":"AQIA will send an official receipt once the payment is confirmed.","Terima resit":"Receive receipt","Resit PDF":"PDF receipt",
+"🎮 Game Hafazan":"🎮 Memorisation Game","🎲 Soalan rawak":"🎲 Random question","Ayat dimuat turun sekali (perlu internet) dan disimpan dalam telefon.":"Verses are downloaded once (internet needed) and saved on the phone.",
+"Sumber teks ayat dan kod hukum: alquran.cloud (Islamic Network), teks bersumber daripada Tanzil.net dan lain-lain. Belum disemak guru AQIA.":"Source of verse text and rule codes: alquran.cloud (Islamic Network), text sourced from Tanzil.net and others. Not yet reviewed by AQIA teachers.",
+"Teks ayat dan kod hukum: alquran.cloud (Islamic Network), teks bersumber daripada Tanzil.net dan lain-lain. Belum disemak guru AQIA. Ia hanya panduan awal. Hukum tajwid yang betul ikut guru.":"Verse text and rule codes: alquran.cloud (Islamic Network), text sourced from Tanzil.net and others. Not yet reviewed by AQIA teachers. It is only an initial guide. The correct tajwid follows the teacher.",
+"Warna dan lencana mad ialah panduan automatik dan belum disemak guru. Ikut bacaan dan hukum yang guru ajar. Teks: alquran.cloud (Islamic Network).":"Mad colours and badges are an automatic guide and have not been reviewed by teachers. Follow the reading and rules your teacher teaches. Text: alquran.cloud (Islamic Network).",
+"📚 Game Tajwid":"📚 Tajwid Game","Pilih topik":"Choose topic","Semua topik (100 soalan)":"All topics (100 questions)","Nun Sakinah & Tanwin":"Nun Sakinah & Tanwin","Mim Sakinah & Lain-lain":"Mim Sakinah & Others","Tanda-tanda Al-Quran":"Quran marks","Waqaf":"Waqaf","Mad":"Mad",
+"Topik terpakai untuk Kuiz, Betul atau Salah dan Kad Ingatan.":"The topic applies to Quiz, True or False and Memory Cards.","Kuiz Pantas":"Quick Quiz","10 soalan, 3 nyawa":"10 questions, 3 lives","Betul atau Salah":"True or False","60 saat, jawab sebanyak mungkin":"60 seconds, answer as many as you can",
+"Padankan":"Match","Sambung istilah dengan maksudnya":"Connect each term with its meaning","Kelaskan Huruf":"Classify Letters","Izhar, Idgham, Iqlab atau Ikhfa?":"Izhar, Idgham, Iqlab or Ikhfa?","Kad Ingatan":"Memory Cards","Cari pasangan kad":"Find matching cards",
+"Detektif Tajwid":"Tajwid Detective","Cari kesilapan dalam penerangan hukum":"Find the mistake in the rule explanation","Teka Hukum":"Guess the Rule","Teka dengan petunjuk berperingkat":"Guess with step-by-step clues","Rantaian Logik":"Logic Chain","Analisis 3 langkah daripada satu huruf":"A 3-step analysis from one letter","Susun Urutan":"Arrange in Order","Susun langkah dan tertib yang betul":"Arrange the correct steps and order",
+"Soalan disediakan oleh Claude dan belum disemak guru AQIA. Guru patut semak sebelum digunakan. Hukum tajwid yang betul ikut guru.":"Questions were prepared by Claude and have not been reviewed by AQIA teachers. Teachers should review them before use. The correct tajwid follows the teacher.",
+"Tutup":"Close","Menu":"Menu","Main lagi":"Play again","Pilih bacaan":"Choose reading","Mula dari ayat":"Start from verse","Mula baca":"Start reading","Ayat akhir muka surat ini":"Last verse of this page","Baca semula surah yang sudah dihafal.":"Read again the surahs already memorised.","Sabaq hari ini (1 muka surat):":"Today's sabaq (1 page):",
+"Bacaan saya":"My recitation","Dengar bacaan saya":"Listen to my recitation","Yang app dengar:":"What the app heard:","Salah dibaca":"Misread","Tertinggal / tak dikecam":"Missed / not recognised","Selesai ayat ini":"Finish this verse","Ulang ayat":"Repeat verse","Memuat ayat…":"Loading verse…","Nilaian guru":"Teacher's grade",
+"Semua perkataan dikecam betul.":"All words were recognised correctly.","Tiada hukum khas ditanda.":"No special rules marked.","Hukum tajwid dalam ayat ini":"Tajwid rules in this verse",
+"Mod pendamping: app tidak menilai betul atau salah. Guru yang menilai mad, tajwid dan makhraj.":"Companion mode: the app does not judge right or wrong. The teacher assesses mad, tajwid and makhraj.",
+"Saya sudah baca mad dan tajwid dengan betul (nilai sendiri, guru semak)":"I have read mad and tajwid correctly (self-assessment, teacher to check)",
+"🔊 Dengar contoh bacaan":"🔊 Listen to a sample reading","🔊 Dengar contoh bacaan (qari)":"🔊 Listen to a sample reading (qari)",
+"Untuk dengar bacaan sendiri, tekan 🎙 Rakam sebelum membaca (butang berasingan daripada 🎤 semakan).":"To hear your own recitation, tap 🎙 Record before reading (a separate button from the 🎤 check).",
+"Pelayar ini tidak sokong pengecam suara. Guna Chrome (Android atau komputer). Anda masih boleh latih dengan menyentuh perkataan.":"This browser does not support voice recognition. Use Chrome (Android or computer). You can still practise by touching the words.",
+"Telefon ini tidak membenarkan simpanan. Rekod akan hilang bila ditutup. Cuba buka dalam Chrome atau Safari biasa, bukan mod peribadi.":"This phone does not allow storage. Records will be lost when closed. Try opening in normal Chrome or Safari, not private mode.",
+"Hari Ulangan":"Revision Day","Padam latihan rumah ini":"Delete this home practice","Padam mengaji rumah ini":"Delete this home recitation","Padam rekod hari ini":"Delete today's record","Padam bilik ini":"Delete this room","Padam bilik":"Delete room","Kod bilik":"Room code","Sudah disimpan. Boleh tukar dan simpan semula.":"Saved. You may change and save again.",
+"Peringatan WhatsApp":"WhatsApp reminder","Hantar peringatan WhatsApp kepada ibu bapa":"Send a WhatsApp reminder to parents","Hantar peringatan melalui emel":"Send a reminder by email","Peringatan yuran (emel)":"Fee reminder (email)","Tiada emel ibu bapa":"No parent email","Emel ibu bapa":"Parent's email","WhatsApp ibu bapa":"Parent's WhatsApp","Isi emel ibu bapa di bahagian Hantar untuk guna emel.":"Enter the parent's email in the Send section to use email.",
+"Hantar kehadiran kepada admin":"Send attendance to admin","Admin akan semak dan masukkan kehadiran anda.":"The admin will check and enter your attendance.","Kehadiran anda akan dihantar kepada admin secara automatik.":"Your attendance will be sent to the admin automatically.","Belum dihantar. Akan dihantar semula apabila ada internet.":"Not sent yet. It will be sent again when there is internet.",
+"Untuk bunyi peringatan, tekan butang kalendar dan simpan dalam Google Calendar.":"For a sound reminder, tap the calendar button and save it in Google Calendar.","🔔 Pasang peringatan di kalendar":"🔔 Set a calendar reminder","⬇ Muat turun PDF":"⬇ Download PDF","PDF sudah siap.":"The PDF is ready.",
+"Ulang hafazan lama":"Repeat old memorisation","Ubah maklumat pelajar":"Edit student details","Umur":"Age","Simpan maklumat":"Save details","Akses ibu bapa":"Parent access","Simpan akses":"Save access","Pindahkan pelajar":"Transfer student","Ubah jadual hafazan":"Change memorisation schedule","Simpan jadual":"Save schedule",
+"Laporan rasmi PDF":"Official PDF report","Bulan ini":"This month","Bulan lepas":"Last month","Bulan sebelum":"Month before","Bulan depan":"Next month","Laporan bulanan":"Monthly report",
+"Huruf baru":"New letters","Tunjuk ejaan rumi":"Show romanised spelling","Bentuk huruf bila bersambung":"Letter shapes when joined","Huruf dengan tiga baris":"Letters with three vowels","Dari kanan: baris atas, baris bawah, baris depan.":"From the right: fathah, kasrah, dammah.","Dari kanan: di awal, di tengah, di hujung.":"From the right: initial, medial, final.","Dari kanan: panjang dengan alif, ya, wau.":"From the right: long with alif, ya, waw.","Huruf dibaca panjang (2 harakat)":"Letters read long (2 harakat)",
+"Nun sakinah bertemu huruf":"Nun sakinah meets the letter","Satu bahagian penerangan ini SALAH. Sentuh bahagian yang salah.":"One part of this explanation is WRONG. Touch the wrong part.","Detektif yang baik membaca setiap bahagian dengan teliti.":"A good detective reads every part carefully.","Semakin sedikit petunjuk digunakan, semakin tinggi mata.":"The fewer clues used, the higher the points.","Tunjuk petunjuk seterusnya":"Show next clue","Sentuh istilah, kemudian maksudnya.":"Touch a term, then its meaning.","Sentuh item mengikut urutan yang betul.":"Touch the items in the correct order.",
+"✔ Betul":"✔ Correct","✘ Salah":"✘ Wrong","Masa tamat":"Time is up","Had 6 gambar sehari.":"Limit of 6 photos a day.","Guru: cipta kod guru dahulu":"Teacher: create a teacher code first","Simpan kod guru & masuk":"Save teacher code & enter","Kod guru atau kod ibu bapa":"Teacher code or parent code",
+"Belum ada pelajar.":"No students yet.",
+"Akaun guru dikemas kini. Kehadiran kini dihantar automatik.":"Teacher account updated. Attendance is now sent automatically.","Akaun guru dipadam. Pelajarnya dipindahkan kepada anda.":"Teacher account deleted. Their students were transferred to you.","Akaun guru ditambah. Log masuk dengan nama pengguna dan kata laluan yang admin beri.":"Teacher account added. Log in with the username and password the admin gave.","Akaun guru ditambah.":"Teacher account added.",
+"Alamat tidak sah. Contoh: https://nama-projek-default-rtdb.firebaseio.com":"Invalid address. Example: https://project-name-default-rtdb.firebaseio.com","Alhamdulillah, sudah disimpan.":"Alhamdulillah, saved.","Bilik dipadam.":"Room deleted.","Disimpan. Sekarang salin kod akaun setiap guru dan hantar semula kepada mereka.":"Saved. Now copy each teacher's account code and send it to them again.",
+"Gambar dibuang.":"Photo removed.","Jadual kelas disimpan.":"Class schedule saved.","Kata laluan dikemas kini.":"Password updated.","Kod tidak lengkap. Salin semula keseluruhan kod.":"Incomplete code. Copy the whole code again.","Latihan di rumah disimpan.":"Home practice saved.","Latihan rumah dipadam.":"Home practice deleted.","Maklumat pelajar dikemas kini.":"Student details updated.","Nama pengguna ditukar.":"Username changed.",
+"Rekod dipadam.":"Record deleted.","Rekod mengaji disimpan.":"Recitation record saved.","Sandaran penuh dipulihkan.":"Full backup restored.","Sila isi nama pelajar.":"Please fill in the student's name.",
+"Cukup! Teruskan ke langkah 2.":"Enough! Continue to step 2.","Disalin ✓":"Copied ✓","Disimpan ✓":"Saved ✓","Gagal, cuba lagi":"Failed, try again","Ini bukan kod sandaran penuh":"This is not a full backup code","Isi muka surat":"Enter the page number","Isi nama guru dan nama pengguna":"Enter the teacher's name and username","Isi nama pengguna baru dan kata laluan (4+)":"Enter a new username and password (4+)","Isi nama pengguna dan PIN 4 angka":"Enter a username and 4-digit PIN","Isi nama pengguna dan kata laluan":"Enter your username and password","Isi nama, nama pengguna dan kata laluan (4+)":"Enter name, username and password (4+)",
+"Kata laluan sekurang-kurangnya 4":"Password must be at least 4 characters","Kata laluan tidak sama":"Passwords do not match","Kod disalin ✓":"Code copied ✓","Kod kehadiran tidak sah":"Invalid attendance code","Kod tidak sah":"Invalid code","Menyediakan…":"Preparing…","Mikrofon tidak dibenarkan. Benarkan akses mikrofon pada tetapan pelayar.":"Microphone not allowed. Allow microphone access in the browser settings.","Muka surat Al-Quran: 1 hingga 604":"Quran pages: 1 to 604",
+"Nama pengguna atau PIN salah":"Wrong username or PIN","Nama pengguna ini sudah dipakai":"This username is already taken","Nama pengguna ini sudah dipakai. Pilih yang lain":"This username is already taken. Choose another","Nama tidak boleh kosong":"Name cannot be empty","PDF gagal disediakan. Cuba lagi.":"The PDF could not be prepared. Try again.","PIN ibu bapa mesti 4 angka":"The parent PIN must be 4 digits","Pelayar ini tidak sokong rakaman suara.":"This browser does not support voice recording.","Pelayar tidak sokong pengecam suara. Sentuh perkataan untuk maju.":"This browser does not support voice recognition. Touch a word to advance.","Pengecam suara perlu internet.":"Voice recognition needs internet.",
+"Pilih dahulu: Lancar / Kurang / Ulang":"Choose first: Fluent / Less fluent / Repeat","Pilih hari dan masa dahulu":"Choose the day and time first","Resit gagal disediakan. Cuba lagi.":"The receipt could not be prepared. Try again.","Semak muka surat":"Check the page","Simpan nama pengguna dan PIN dahulu":"Save the username and PIN first","Slip gagal disediakan. Cuba lagi.":"The slip could not be prepared. Try again.","Tekan sekali lagi untuk padam":"Tap once more to delete",
+"Lancar":"Fluent","Kurang":"Less fluent","Ulang":"Repeat","Perlu ulang":"Needs repeat","Mumtaz":"Mumtaz","Jayyid":"Jayyid","Jayyid Jiddan":"Jayyid Jiddan","Maqbul":"Maqbul"
+};
+Object.assign(EN,{"Tamat":"Finished","Betul ✔":"Correct ✔","Salah":"Wrong","Seterusnya":"Next","Bahasa":"Language","Pilihan bahasa":"Language","Ya":"Yes","Padam":"Delete","Batal":"Cancel","Ubah":"Edit","Salin":"Copy","Hantar":"Send","Pilih":"Choose","Mula":"Start","Baca":"Read","Nama":"Name","Bil":"No.","Jumlah":"Total","Nyawa habis.":"Out of lives.","Semua soalan selesai.":"All questions finished."});
+const MONN={Januari:"January",Februari:"February",Mac:"March",Mei:"May",Jun:"June",Julai:"July",Ogos:"August",Oktober:"October",Disember:"December"},DAYF={Ahad:"Sunday",Isnin:"Monday",Selasa:"Tuesday",Rabu:"Wednesday",Khamis:"Thursday",Jumaat:"Friday",Sabtu:"Saturday"},DAYS3={Ahd:"Sun",Isn:"Mon",Sel:"Tue",Rab:"Wed",Kha:"Thu",Jum:"Fri",Sab:"Sat"},MON3={Mac:"Mar",Mei:"May",Ogo:"Aug",Okt:"Oct",Dis:"Dec"};
+const mdw=s=>s.replace(/\b(Januari|Februari|Mac|Mei|Jun|Julai|Ogos|Oktober|Disember|Ahad|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu)\b/g,m=>MONN[m]||DAYF[m]||m);
+const pl=(n,a,b)=>n+" "+(+n===1?a:b);
+const PAT=[
+[/^(.+): hadir (\d+) hari · cuti (\d+) · tidak (\d+)$/,x=>mdw(x[1])+": present "+x[2]+" days · leave "+x[3]+" · absent "+x[4]],
+[/^Hadir · (.+)$/,x=>"Present · "+x[1]],[/^Hadir (\d+) hari · Cuti (\d+) hari · Tidak hadir (\d+) hari$/,x=>"Present "+x[1]+" days · Leave "+x[2]+" days · Absent "+x[3]+" days"],
+[/^(\d+) (Ahd|Isn|Sel|Rab|Kha|Jum|Sab)$/,x=>x[1]+" "+DAYS3[x[2]]],
+[/^(\d+) pelajar$/,x=>pl(x[1],"student","students")],[/^(\d+) pelajar · (.+)$/,x=>pl(x[1],"student","students")+" · "+trs(x[2])],
+[/^Hari ini · (.+)$/,x=>"Today · "+mdw(x[1])],[/^Ayat (\d+)$/,x=>"Verse "+x[1]],[/^(.+), ayat (\d+)$/,x=>x[1]+", verse "+x[2]],
+[/^Bilik (.+?)( \(Ibu bapa\))?$/,x=>x[1]+"'s room"+(x[2]?" (Parent)":"")],
+[/^Status kehadiran diterima (.+)$/,x=>"Received attendance status "+mdw(x[1])],[/^Jadual kehadiran bulanan · (.+)$/,x=>"Monthly attendance schedule · "+mdw(x[1])],
+[/^Bahagian guru (.+)$/,x=>"Teachers' share "+mdw(x[1])],[/^Slip gaji (.+)$/,x=>"Salary slip "+x[1]],[/^Diterima (\d+) (\w{3}) (\d\d:\d\d)$/,x=>"Received "+x[1]+" "+(MON3[x[2]]||x[2])+" "+x[3]],
+[/^✓ (\d+) hari$/,x=>"✓ "+pl(x[1],"day","days")],[/^(\d+) kali$/,x=>x[1]+" times"],[/^(\d+) ayat$/,x=>pl(x[1],"verse","verses")],[/^Tahap (\d+)$/,x=>"Level "+x[1]],[/^Iqra' (\d+)$/,x=>"Iqra' "+x[1]],
+[/^Semak ayat \((.+)\)$/,x=>"Check verse ("+x[1]+")"],[/^Muat turun ringkasan (.+) \(PDF\)$/,x=>"Download "+x[1]+"'s summary (PDF)"],
+[/^Soalan (\d+)\/(\d+) · (.*) · (\d+) mata$/,x=>"Question "+x[1]+"/"+x[2]+" · "+x[3]+" · "+x[4]+" points"],[/^Kes (\d+)\/(\d+) · (\d+) betul$/,x=>"Case "+x[1]+"/"+x[2]+" · "+x[3]+" correct"],
+[/^Teka (\d+)\/(\d+) · (\d+) mata$/,x=>"Guess "+x[1]+"/"+x[2]+" · "+x[3]+" points"],[/^Susunan (\d+)\/(\d+)$/,x=>"Arrangement "+x[1]+"/"+x[2]],[/^Padankan · Salah (\d+)$/,x=>"Match · Wrong "+x[1]],[/^Kad Ingatan · (\d+) langkah$/,x=>"Memory Cards · "+x[1]+" moves"],
+[/^Mata: (\d+) jika betul sekarang\.$/,x=>"Points: "+x[1]+" if correct now."],[/^Sentuh item mengikut urutan yang betul\. Silap: (\d+)$/,x=>"Touch the items in the correct order. Mistakes: "+x[1]],
+[/^Huruf selepas nun sakinah (\d+)\/(\d+) · (\d+)$/,x=>"Letter after nun sakinah "+x[1]+"/"+x[2]+" · "+x[3]],[/^(\d+) mata$/,x=>x[1]+" points"],[/^(\d+) betul$/,x=>x[1]+" correct"],[/^(\d+) langkah betul$/,x=>x[1]+" steps correct"],
+[/^(\d+) betul daripada (\d+)\. (.*)$/,x=>x[1]+" correct out of "+x[2]+". "+trs(x[3])],[/^(\d+) salah\.$/,x=>x[1]+" wrong."],[/^⏱ (\d+)s · (\d+) betul$/,x=>"⏱ "+x[1]+"s · "+x[2]+" correct"],
+[/^Siap! (\d+) salah$/,x=>"Done! "+x[1]+" wrong"],[/^Siap dalam (\d+) langkah$/,x=>"Finished in "+x[1]+" moves"],[/^Langkah (\d+): (.+)$/,x=>"Step "+x[1]+": "+trs(x[2])],
+[/^Salah\. Jawapan(?: betul)?: (.+)$/,x=>"Wrong. Answer: "+x[1]],[/^Betul ✔ \+(\d+) mata\. Jawapan: (.+)$/,x=>"Correct ✔ +"+x[1]+" points. Answer: "+x[2]],[/^Siap dengan (\d+) silap\.$/,x=>"Finished with "+x[1]+" mistakes."],[/^Sempurna, tiada silap!$/,()=>"Perfect, no mistakes!"],
+[/^Terakhir disemak: (.+)$/,x=>"Last checked: "+x[1]],[/^(\d+) daripada (\d+) juz lengkap\. (.+)$/,x=>x[1]+" of "+x[2]+" juz complete. "+trs(x[3])],
+[/^Kehadiran anda dihantar kepada admin secara automatik ✓( \(.+\))?$/,x=>"Your attendance was sent to the admin automatically ✓"+(x[1]||"")],
+[/^Kehadiran anda bulan ini: (\d+) hari hadir\.$/,x=>"Your attendance this month: "+pl(x[1],"day","days")+" present."],[/^Semua rekod (.+) akan hilang\.$/,x=>"All of "+x[1]+"'s records will be lost."],
+[/^Berhenti \/ (.+)$/,x=>x[0]]
+];
+function trs(s){if(LANG!=="en"||!s)return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];if(!c)return s;let r=EN[c];
+ if(r===undefined)for(const[re,f]of PAT){const x=c.match(re);if(x){r=f(x);break}}
+ if(r===undefined)r=mdw(c);return m[1]+r+m[3]}
+function trNode(n){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;const v=n.nodeValue;if(!v||!v.trim()||/[؀-ۿ]/.test(v))return;const r=trs(v);if(r!==v)n.nodeValue=r}
+function trTree(root){if(LANG!=="en"||!root)return;if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(trNode);
+ [root,...root.querySelectorAll("[placeholder],[aria-label],[title]")].forEach(el=>["placeholder","aria-label","title"].forEach(k=>{const v=el.getAttribute&&el.getAttribute(k);if(v){const r=trs(v);if(r!==v)el.setAttribute(k,r)}}))}
+const LOBS=new MutationObserver(ms=>{if(LANG!=="en")return;LOBS.disconnect();try{ms.forEach(m=>{if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(trTree)})}catch(e){}LOBS.observe(document.body,{childList:true,subtree:true,characterData:true})});
+function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
+  p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
+ p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
+function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem("aqia-lang",l)}catch(e){}document.documentElement.lang=l==="en"?"en":"ms";langPill();
+ if(!l||l==="ms")LOBS.disconnect();else LOBS.observe(document.body,{childList:true,subtree:true,characterData:true});
+ render();if(document.getElementById("tajov"))tView();if(document.getElementById("gameov"))gView();if(LANG==="en")trTree(document.body)}
+function langInit(){document.documentElement.lang=LANG==="en"?"en":"ms";langPill();if(LANG==="en"){trTree(document.body);LOBS.observe(document.body,{childList:true,subtree:true,characterData:true})}}
+
+langInit();render();
 retryAtt();
 </script>
 
