@@ -117,7 +117,7 @@ body.in .atabs{display:none}body.in header p{margin-top:0}header p{line-height:1
 
 #gameov{position:fixed;inset:0;z-index:60;overflow:auto;background:linear-gradient(180deg,#0e2d29,#18483f);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
 #gameov .gbar{display:flex;align-items:center;justify-content:space-between;color:#f4ead0;font-size:18px;gap:12px}#gameov .gbar button{min-height:40px;padding:0 16px}
-.ay{font:700 32px/2.9 Amiri,serif;text-align:center;padding:10px 4px 4px}.gw{display:inline-block;padding:0 6px;margin:0 2px;border-radius:10px;transition:background .15s;cursor:pointer}.gw.cur{background:#ffe9a8;box-shadow:0 0 0 2px #d9b25f}.gw.ok{background:#dff2e4}.gw.miss{background:#fde0dc}.gw.hid{color:transparent!important;background:#e9e2cc}.gw.hid .tj{color:transparent!important}
+.ay{font:700 32px/2.9 Amiri,serif;text-align:center;padding:10px 4px 4px}.gw{display:inline-block;padding:0 6px;margin:0 2px;border-radius:10px;transition:background .15s;cursor:pointer}.gw.cur{background:#ffe9a8;box-shadow:0 0 0 2px #d9b25f}.gw.ok{background:#dff2e4}.gw.miss{background:#fde0dc}.gw.wrong{background:#ffd9a8;box-shadow:0 0 0 2px #e07b00}.gerr,.gau{display:flex;flex-direction:column;gap:6px}.gau audio,#gqari{width:100%}.gw.hid{color:transparent!important;background:#e9e2cc}.gw.hid .tj{color:transparent!important}
 .tj.bd{position:relative}.tj.bd::before{content:attr(data-b);position:absolute;top:-1.3em;left:50%;transform:translateX(-50%);font:800 11px/1 Nunito,sans-serif;background:var(--c);color:#fff;padding:2px 5px;border-radius:8px;white-space:nowrap}.gw.hid .tj.bd::before{display:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.leg span{display:flex;align-items:center;gap:5px}.leg i{width:12px;height:12px;border-radius:4px;display:inline-block}.grl{font:700 24px Amiri,serif}
 body.gopen{overflow:hidden}
@@ -704,9 +704,10 @@ function tjParse(txt){const segs=[];let last=0,m;const re=/\[([a-z])(?::\d+)?\[(
 const arNorm=w=>String(w).replace(/[ً-ٰٟـۖ-ۭ࣓-ࣿ]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ؤئ]/g,"ء").replace(/[^ء-ي]/g,"");
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const sim=(a,b)=>{a=arNorm(a);b=arNorm(b);if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)};
-function alignWords(exp,spoken){const st=exp.map(()=>0);let i=0;
- for(const w of spoken){if(i>=exp.length)break;for(let k=0;k<3&&i+k<exp.length;k++){if(sim(w,exp[i+k])>=0.66){for(let j=i;j<i+k;j++)st[j]=2;st[i+k]=1;i=i+k+1;break}}}
- return{st,ptr:i}}
+function alignWords(exp,spoken,final){const st=exp.map(()=>0),heard=exp.map(()=>"");let i=0;
+ spoken.forEach((w,wi)=>{if(i>=exp.length)return;let hit=false;for(let k=0;k<3&&i+k<exp.length;k++){if(sim(w,exp[i+k])>=0.72){for(let j=i;j<i+k;j++)st[j]=2;st[i+k]=1;i=i+k+1;hit=true;break}}
+  if(!hit&&(final||wi<spoken.length-1)&&arNorm(w).length>1){st[i]=3;heard[i]=w;i++}});
+ return{st,heard,ptr:i}}
 const G={o:null,s:0,a:1,words:[],plain:[],st:[],ptr:0,listen:false,base:[],cur:[],hide:false,rec:null,msg:"",res:null,cache:{},legend:false,total:0};
 const SRX=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 async function loadSurah(idx){const no=S[idx][2];if(G.cache[no])return G.cache[no];
@@ -715,11 +716,14 @@ async function loadSurah(idx){const no=S[idx][2];if(G.cache[no])return G.cache[n
  const ay=(j.data.ayahs||[]).map(x=>String(x.text));if(!ay.length)throw 0;G.cache[no]=ay;try{const t=JSON.stringify(ay);if(t.length<700000)localStorage.setItem("aqia-q-"+no,t)}catch(e){}return ay}
 function ayWords(idx,a){const ay=G.cache[S[idx][2]];let w=tjParse(ay[a-1]);const no=S[idx][2];
  if(a===1&&no!==1&&no!==9&&w.length>4&&arNorm(w[0].map(x=>x.t).join(""))==="بسم"&&arNorm(w[1].map(x=>x.t).join(""))==="الله")w=w.slice(4);return w}
+const qUrl=(idx,a)=>"https://everyayah.com/data/Alafasy_128kbps/"+String(S[idx][2]).padStart(3,"0")+String(a).padStart(3,"0")+".mp3";
 const wTxt=w=>w.map(x=>x.t).join("");
-function gWordHtml(w,i){const stt=G.st[i],cls="gw"+(stt===1?" ok":stt===2?" miss":"")+(i===G.ptr&&!G.res?" cur":"")+(G.hide&&stt!==1&&!G.res?" hid":"");
+function gWordHtml(w,i){const stt=G.st[i],cls="gw"+(stt===1?" ok":stt===2?" miss":stt===3?" wrong":"")+(i===G.ptr&&!G.res?" cur":"")+(G.hide&&stt!==1&&!G.res?" hid":"");
  return `<span class="${cls}" data-gw="${i}">${w.map(x=>{const r=x.r?TJ[x.r]:null;if(!r)return esc(x.t);const bd=r[2]?` data-b="${r[2]}"`:"";return `<span class="tj${bd?" bd":""}" style="--c:${r[0]};color:${r[0]}"${bd}>${esc(x.t)}</span>`}).join("")}</span>`}
 function gRules(words){const m={};words.forEach(w=>w.forEach(x=>{if(x.r&&TJ[x.r][2]!==undefined&&(MADK.includes(x.r)||x.r==="g"||x.r==="q"||["c","f","w","i","a","u"].includes(x.r))){(m[x.r]=m[x.r]||[]).push(wTxt(w))}}));
  return Object.keys(m).map(k=>`<div class="day"><span><b style="color:${TJ[k][0]}">${TJ[k][1]}${TJ[k][2]?" · "+TJ[k][2]+" harakat":""}</b><small>${m[k].length}× dalam ayat ini</small></span><span lang="ar" dir="rtl" class="grl">${esc(m[k][0])}</span></div>`).join("")}
+function gErr(){const bad=[];G.plain.forEach((w,i)=>{if(G.st[i]===3)bad.push(`<div class="day"><span>Salah dibaca<small>Anda: <b lang="ar" dir="rtl">${esc(G.heard[i])}</b></small></span><span lang="ar" dir="rtl" class="grl">${esc(w)}</span></div>`);else if(G.st[i]===2)bad.push(`<div class="day"><span>Tertinggal / tak dikecam</span><span lang="ar" dir="rtl" class="grl">${esc(w)}</span></div>`)});
+ return bad.length?`<div class="gerr"><b>Perkataan perlu dibaiki (${bad.length})</b>${bad.join("")}</div>`:`<div class="msg">Semua perkataan dikecam betul.</div>`}
 function gView(){
  const st=G.o,el=document.getElementById("gameov");if(!el)return;
  const sx=SRX(),sn=S[G.s];let h=`<div class="gbar"><b>🎮 Game Hafazan</b><button class="alt" data-g="close">Tutup</button></div>`;
@@ -729,10 +733,11 @@ function gView(){
  else{
   const words=G.words,done=G.res;
   h+=`<section class="card"><h3>${esc(sn[0])} · ayat ${G.a}/${sn[3]}</h3>${G.a>1&&!done?`<span class="muted">Sambung selepas: ${`<span lang="ar" dir="rtl" class="grl">${esc((G.prev||[]).map(wTxt).join(" "))}</span>`}</span>`:""}<div class="ay" lang="ar" dir="rtl">${words.map(gWordHtml).join(" ")}</div>
-  <div class="row"><button class="${G.listen?"alt":"gold"}" data-g="mic">${G.listen?"⏹ Berhenti":"🎤 Baca sekarang"}</button><button class="alt" data-g="hide">${G.hide?"Tunjuk ayat":"Sorok ayat"}</button></div>
+  <div class="row"><button class="${G.listen?"alt":"gold"}" data-g="mic">${G.listen?"⏹ Berhenti":"🎤 Baca sekarang"}</button><button class="alt" data-g="hide">${G.hide?"Tunjuk ayat":"Sorok ayat"}</button></div>${done?"":`<button class="alt" data-g="qari">🔊 Dengar contoh bacaan</button><audio id="gqari" preload="none" hidden></audio>`}
   <span class="muted" id="gst">${G.listen?"Mendengar… baca ayat di atas.":done?"":"Tekan Baca sekarang, atau sentuh perkataan untuk maju."}</span>
   <button class="alt" data-g="legend">${G.legend?"Tutup":"Warna tajwid & mad"}</button>${G.legend?`<div class="leg">${Object.keys(TJ).map(k=>`<span><i style="background:${TJ[k][0]}"></i>${TJ[k][1]}${TJ[k][2]?" ("+TJ[k][2]+")":""}</span>`).join("")}</div>`:""}</section>`;
   if(done){const p=done.pct;h+=`<section class="card"><h3>Hasil ayat ${G.a}</h3><div class="surah">${"⭐".repeat(p>=90?3:p>=70?2:p>=40?1:0)||"Cuba lagi"} ${p}%</div><span class="muted">${done.ok} daripada ${done.n} perkataan dikecam. Pengecam suara hanya semak perkataan, bukan tajwid.</span>
+   ${gErr()}${G.audio?`<div class="gau"><b>Dengar bacaan saya</b><audio controls src="${G.audio}"></audio></div>`:`<span class="muted">Rakaman suara tidak tersedia pada pelayar ini.</span>`}<button class="alt" data-g="qari">🔊 Dengar contoh bacaan (qari)</button><audio id="gqari" preload="none" hidden></audio>
    <label class="chk"><input type="checkbox" id="gself"${done.self?" checked":""}>Saya sudah baca mad dan tajwid dengan betul (nilai sendiri, guru semak)</label>
    <div class="row"><button class="alt" data-g="again">Ulang ayat</button><button class="gold" data-g="next">${G.a>=sn[3]?"Selesai surah":"Ayat seterusnya ›"}</button></div></section>
    <section class="card"><h3>Hukum tajwid dalam ayat ini</h3>${gRules(words)||`<span class="muted">Tiada hukum khas ditanda.</span>`}</section>`}
@@ -742,13 +747,15 @@ async function gLoad(){const st=G.o;G.msg="";const el=document.getElementById("g
  try{G.stage="load";if(el)el.innerHTML=`<div class="gbar"><b>🎮 Game Hafazan</b></div><section class="card"><span class="muted">Memuat ayat…</span></section>`;
   await loadSurah(G.s);const n=S[G.s][3];G.a=Math.max(1,Math.min(n,+G.a||1));G.prev=G.a>1?ayWords(G.s,G.a-1):null;G.words=ayWords(G.s,G.a);G.plain=G.words.map(wTxt);G.st=G.plain.map(()=>0);G.ptr=0;G.base=[];G.cur=[];G.res=null;G.stage="play";gView()}
  catch(e){G.stage="pick";G.msg="Ayat tidak dapat dimuat turun. Sambung internet dan cuba lagi.";gView()}}
-function gStop(){G.listen=false;try{G.rec&&G.rec.stop()}catch(e){}G.rec=null}
-function gApply(spoken){const r=alignWords(G.plain,spoken);G.st=r.st;G.ptr=r.ptr;if(r.ptr>=G.plain.length)return gFinish();gView()}
-function gFinish(){gStop();const ok=G.st.filter(x=>x===1).length,n=G.plain.length;G.st=G.st.map((x,i)=>x===1?1:2);G.res={ok,n,pct:Math.round(ok/n*100),self:false};
+function gRecStart(){G.audio=null;G.mr=null;try{if(!navigator.mediaDevices||!window.MediaRecorder)return;navigator.mediaDevices.getUserMedia({audio:true}).then(str=>{if(!G.listen){str.getTracks().forEach(t=>t.stop());return}const mr=new MediaRecorder(str),ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};mr.onstop=()=>{str.getTracks().forEach(t=>t.stop());if(ch.length){if(G.audio)URL.revokeObjectURL(G.audio);G.audio=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||"audio/webm"}));if(G.res)gView()}};G.mr=mr;mr.start()}).catch(()=>{})}catch(e){}}
+function gRecStop(){try{if(G.mr&&G.mr.state!=="inactive")G.mr.stop()}catch(e){}G.mr=null}
+function gStop(){G.listen=false;try{G.rec&&G.rec.stop()}catch(e){}G.rec=null;gRecStop()}
+function gApply(spoken,fin){const r=alignWords(G.plain,spoken,fin);G.st=r.st;G.heard=r.heard;G.ptr=r.ptr;if(r.ptr>=G.plain.length)return gFinish();gView()}
+function gFinish(){gStop();const ok=G.st.filter(x=>x===1).length,n=G.plain.length;G.st=G.st.map(x=>x===1?1:x===3?3:2);G.res={ok,n,pct:Math.round(ok/n*100),self:false};
  const st=G.o;st.games=st.games||[];st.games.push({d:today(),s:S[G.s][2],a:G.a,pct:G.res.pct});if(st.games.length>200)st.games.splice(0,st.games.length-200);G.res.ref=st.games[st.games.length-1];save();gView()}
 function gMic(){if(G.listen)return gStop(),gView();const SR=SRX();if(!SR){document.getElementById("gst").textContent="Pelayar tidak sokong pengecam suara. Sentuh perkataan untuk maju.";return}
- const rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=true;G.rec=rec;G.listen=true;G.base=[];
- const run=()=>{G.cur=[];rec.onresult=ev=>{let t="";for(let i=0;i<ev.results.length;i++)t+=" "+ev.results[i][0].transcript;G.cur=t.trim().split(/\s+/).filter(Boolean);gApply(G.base.concat(G.cur))};};
+ const rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=true;G.rec=rec;G.listen=true;G.base=[];gRecStart();
+ const run=()=>{G.cur=[];rec.onresult=ev=>{let t="";for(let i=0;i<ev.results.length;i++)t+=" "+ev.results[i][0].transcript;G.cur=t.trim().split(/\s+/).filter(Boolean);gApply(G.base.concat(G.cur),ev.results[ev.results.length-1].isFinal)};};
  run();rec.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){G.listen=false;G.msg="";const s=document.getElementById("gst");gView();const s2=document.getElementById("gst");if(s2)s2.textContent="Mikrofon tidak dibenarkan. Benarkan akses mikrofon pada tetapan pelayar."}else if(ev.error==="network"){G.listen=false;gView();const s2=document.getElementById("gst");if(s2)s2.textContent="Pengecam suara perlu internet."}};
  rec.onend=()=>{if(G.listen&&G.rec===rec){G.base=G.base.concat(G.cur);try{rec.start()}catch(e){G.listen=false;gView()}}};
  try{rec.start()}catch(e){G.listen=false}gView()}
@@ -758,7 +765,7 @@ function gOpen(st){G.o=st;const i=st.pos&&S[st.pos.s]?st.pos.s:0;G.s=i;G.a=st.po
   if(a==="close"){gStop();el.remove();document.body.classList.remove("gopen");return}
   if(a==="start"){G.s=+document.getElementById("gs").value;G.a=+document.getElementById("ga").value||1;return gLoad()}
   if(a==="rand"){const lo=Math.min(G.o.murFrom!=null?G.o.murFrom:0,G.o.murTo!=null?G.o.murTo:G.o.pos.s),hi=Math.max(G.o.murFrom!=null?G.o.murFrom:0,G.o.murTo!=null?G.o.murTo:G.o.pos.s,G.o.pos.s);G.s=lo+Math.floor(Math.random()*(hi-lo+1));G.a=1+Math.floor(Math.random()*S[G.s][3]);return gLoad()}
-  if(a==="mic")return gMic();if(a==="hide"){G.hide=!G.hide;return gView()}if(a==="legend"){G.legend=!G.legend;return gView()}
+  if(a==="qari"){const au=document.getElementById("gqari");if(au){au.src=qUrl(G.s,G.a);au.hidden=false;au.controls=true;au.play().catch(()=>{})}return}if(a==="mic")return gMic();if(a==="hide"){G.hide=!G.hide;return gView()}if(a==="legend"){G.legend=!G.legend;return gView()}
   if(a==="finish"){gFinish();return}
   if(a==="again"){return gLoad()}
   if(a==="next"){if(G.a>=S[G.s][3]){G.stage="pick";G.a=1;G.res=null;return gView()}G.a++;return gLoad()}});
