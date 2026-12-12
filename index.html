@@ -908,11 +908,60 @@ const TQ=[
 ["w","Berhenti digalakkan pada?","Hujung ayat",["Tengah-tengah ayat","Setiap perkataan","Hanya di hujung surah"],"Nabi ﷺ berhenti pada setiap hujung ayat."]
 ];
 const TPAIR=[["Mad Asli","2 harakat"],["Mad Lazim","6 harakat"],["Mad Wajib Muttasil","Hamzah dalam satu perkataan"],["Mad Jaiz Munfasil","Hamzah dalam dua perkataan"],["Mad Iwad","Waqaf pada tanwin fathah"],["Mad Badal","Hamzah sebelum huruf mad"],["Qalqalah","ق ط ب ج د"],["Iqlab","ب"],["Izhar Halqi","ء ه ع ح غ خ"],["Idgham Bighunnah","ي ن م و"],["Idgham Bilaghunnah","ل ر"],["Tasydid","ّ"],["Sukun","ْ"],["Hamzah Wasal","ٱ"],["Sujud Tilawah","۩"],["Hujung ayat","۝"],["Waqaf Lazim","ۘ"],["Waqaf Jaiz","ج"],["Waqaf Mutlaq","ط"],["Saktah","س"]];
+/* ===== CABARAN BERFIKIR ===== */
+const TDET=[
+[["Izhar Halqi ada 6 huruf","ia dibaca jelas tanpa dengung","huruf-hurufnya ialah ي ن م و"],2,"Huruf Izhar Halqi ialah ء ه ع ح غ خ. ينمو ialah huruf Idgham Bighunnah."],
+[["Idgham Bilaghunnah ada 2 huruf, iaitu ل dan ر","ia dibaca dengan dengung 2 harakat","nun sakinah masuk ke dalam huruf selepasnya"],1,"Bilaghunnah bermaksud tanpa dengung."],
+[["Iqlab hanya berlaku sebelum huruf ب","nun atau tanwin ditukar kepada bunyi mim","ia dibaca jelas tanpa dengung"],2,"Iqlab dibaca dengan dengung."],
+[["Ikhfa Haqiqi ada 15 huruf","nun atau tanwin disamarkan","ia dibaca dengan mad 6 harakat"],2,"Ikhfa dibaca samar dengan dengung 2 harakat, bukan mad 6 harakat."],
+[["Mad Asli dibaca 2 harakat","huruf madnya ialah alif, waw dan ya","ia berlaku apabila huruf mad bertemu hamzah"],2,"Mad Asli tidak bertemu hamzah atau sukun selepas huruf mad."],
+[["Mad Lazim dibaca 4 harakat","huruf mad bertemu sukun asli","contohnya الضَّالِّينَ"],0,"Mad Lazim dibaca 6 harakat."],
+[["Qalqalah ada 5 huruf: ق ط ب ج د","bunyinya memantul","ia berlaku pada huruf yang berbaris fathah sahaja"],2,"Qalqalah berlaku apabila huruf itu bersukun."],
+[["Lam Syamsiah ada 14 huruf","lam ta’rif dibaca jelas","huruf selepasnya bertasydid"],1,"Pada Lam Syamsiah, lam tidak dibaca."],
+[["Mad Iwad berlaku ketika waqaf","pada tanwin fathah","dan dibaca 6 harakat"],2,"Mad Iwad dibaca 2 harakat."],
+[["Waqaf Lazim bertanda ۘ","boleh disambung atau berhenti sama baik","kerana makna boleh berubah jika disambung"],1,"Waqaf Lazim mesti berhenti."],
+[["Saktah ialah berhenti seketika","dengan bernafas","kemudian terus menyambung bacaan"],1,"Saktah berhenti tanpa bernafas."],
+[["Mad Silah Sughra dibaca 2 harakat","ha dhamir berada di antara dua huruf berbaris","dan diikuti hamzah"],2,"Mad Silah Sughra tidak diikuti hamzah. Jika diikuti hamzah, ia Mad Silah Kubra."],
+[["Idgham Bighunnah ada 4 huruf: ي ن م و","dibaca dengan dengung 2 harakat","dan berlaku dalam satu perkataan sahaja"],2,"Idgham Bighunnah berlaku antara dua perkataan."],
+[["Ikhfa Syafawi berlaku apabila mim sakinah bertemu ب","ia dibaca dengan dengung","dan mim dibaca jelas sepenuhnya"],2,"Pada Ikhfa Syafawi, mim disamarkan."],
+[["Mad ‘Arid Lissukun dibaca 2, 4 atau 6 harakat","ia berlaku ketika waqaf","huruf mad bertemu hamzah"],2,"Ia berlaku apabila huruf selepas huruf mad disukunkan kerana waqaf."]
+];
+const TCLUE=[
+["Izhar Halqi",["Saya sebahagian hukum nun sakinah dan tanwin","Saya dibaca tanpa dengung","Huruf saya berjumlah 6","Makhraj huruf saya di kerongkong"]],
+["Idgham Bighunnah",["Saya sebahagian hukum nun sakinah dan tanwin","Nun masuk ke dalam huruf selepasnya","Huruf saya ialah ينمو","Saya dibaca dengan dengung 2 harakat"]],
+["Idgham Bilaghunnah",["Saya sebahagian hukum nun sakinah dan tanwin","Nun masuk ke dalam huruf selepasnya","Huruf saya hanya dua","Saya dibaca tanpa dengung"]],
+["Iqlab",["Saya sebahagian hukum nun sakinah dan tanwin","Saya hanya ada satu huruf","Nun bertukar bunyi menjadi mim","Huruf saya ialah ب"]],
+["Ikhfa Haqiqi",["Saya sebahagian hukum nun sakinah dan tanwin","Huruf saya paling banyak, iaitu 15","Saya dibaca samar dengan dengung","Contoh saya: مِن قَبْلُ"]],
+["Mad Asli",["Saya sebahagian hukum mad","Saya dibaca 2 harakat","Saya tidak bertemu hamzah atau sukun","Nama lain saya Mad Tabii"]],
+["Mad Lazim",["Saya sebahagian hukum mad","Saya mad yang paling panjang","Saya dibaca 6 harakat","Saya berlaku apabila huruf mad bertemu sukun asli"]],
+["Qalqalah",["Saya berkaitan huruf yang bersukun","Huruf saya berjumlah 5","Bunyi saya memantul","Huruf saya ق ط ب ج د"]],
+["Ikhfa Syafawi",["Saya sebahagian hukum mim sakinah","Saya berlaku sebelum satu huruf sahaja","Mim disamarkan dengan dengung","Huruf saya ialah ب"]],
+["Lam Syamsiah",["Saya berkaitan lam ta’rif","Huruf selepas saya ada 14","Saya tidak dibaca","Huruf selepas saya bertasydid"]],
+["Mad Iwad",["Saya sebahagian hukum mad","Saya berlaku ketika waqaf","Saya berlaku pada tanwin fathah","Saya dibaca 2 harakat"]],
+["Mad Badal",["Saya sebahagian hukum mad","Saya berlaku dalam satu perkataan","Hamzah berada sebelum huruf mad","Contoh saya: آمَنُوا"]],
+["Saktah",["Saya berkaitan berhenti","Saya sangat singkat","Saya tanpa bernafas","Saya ditanda dengan س kecil"]]
+];
+const TORD=[
+["Susun panjang bacaan dari paling pendek ke paling panjang",["Mad Asli (2 harakat)","Mad Wajib Muttasil (4–5 harakat)","Mad Lazim (6 harakat)"]],
+["Susun langkah menentukan hukum nun sakinah",["Cari nun sakinah atau tanwin","Lihat huruf selepasnya","Semak huruf itu dalam kumpulan Izhar, Idgham, Iqlab atau Ikhfa","Baca mengikut hukum yang ditemui"]],
+["Susun langkah ketika waqaf",["Baca sehingga tempat berhenti yang sesuai","Berhenti pada huruf akhir perkataan","Bernafas","Mulakan semula bacaan (ibtida’) pada tempat yang sesuai"]],
+["Susun jumlah huruf dari paling sedikit ke paling banyak",["Iqlab (1 huruf)","Idgham Bilaghunnah (2 huruf)","Idgham Bighunnah (4 huruf)","Izhar Halqi (6 huruf)","Ikhfa (15 huruf)"]],
+["Susun langkah membaca satu ayat dengan tajwid",["Lihat tanda waqaf dan tanda baca pada ayat","Kenal pasti hukum nun sakinah, mim sakinah dan mad","Baca dengan hukum dan panjang yang betul","Berhenti pada tanda waqaf yang sesuai"]]
+];
+const TRH={izhar:["Izhar","Tiada dengung","Dibaca jelas"],bigh:["Idgham Bighunnah","Dengan dengung 2 harakat","Masuk ke dalam huruf selepasnya"],bila:["Idgham Bilaghunnah","Tiada dengung","Masuk ke dalam huruf selepasnya"],iqlab:["Iqlab","Dengan dengung 2 harakat","Bertukar menjadi bunyi mim"],ikhfa:["Ikhfa","Dengan dengung 2 harakat","Disamarkan"],mutlaq:["Izhar Mutlaq","Tiada dengung","Dibaca jelas"]};
+function tRantaiRounds(){const pk=(a,n)=>tShuf(a).slice(0,n);const r=[];
+ pk(TL.izhar,1).forEach(l=>r.push({l,k:"izhar",ctx:"dalam dua perkataan"}));
+ pk(["ي","ن","م","و"],1).forEach(l=>r.push({l,k:"bigh",ctx:"dalam dua perkataan"}));
+ pk(["ل","ر"],1).forEach(l=>r.push({l,k:"bila",ctx:"dalam dua perkataan"}));
+ r.push({l:"ب",k:"iqlab",ctx:"dalam dua perkataan"});
+ pk(TL.ikhfa,2).forEach(l=>r.push({l,k:"ikhfa",ctx:"dalam dua perkataan"}));
+ pk(["ي","و"],1).forEach(l=>r.push({l,k:"mutlaq",ctx:"dalam SATU perkataan yang sama"}));
+ return tShuf(r)}
 const TL={izhar:"ء ه ع ح غ خ".split(" "),idgham:"ي ن م و ل ر".split(" "),iqlab:["ب"],ikhfa:"ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك".split(" ")};
 const TLN={izhar:"Izhar",idgham:"Idgham",iqlab:"Iqlab",ikhfa:"Ikhfa"};
 const tShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const T={o:null,g:"menu",top:"all",timer:null};
-const TGAMES=[["kuiz","🎯","Kuiz Pantas","10 soalan, 3 nyawa"],["bs","⚡","Betul atau Salah","60 saat, jawab sebanyak mungkin"],["padan","🔗","Padankan","Sambung istilah dengan maksudnya"],["kelas","🧩","Kelaskan Huruf","Izhar, Idgham, Iqlab atau Ikhfa?"],["ingat","🃏","Kad Ingatan","Cari pasangan kad"]];
+const TGAMES=[["kuiz","🎯","Kuiz Pantas","10 soalan, 3 nyawa"],["bs","⚡","Betul atau Salah","60 saat, jawab sebanyak mungkin"],["padan","🔗","Padankan","Sambung istilah dengan maksudnya"],["kelas","🧩","Kelaskan Huruf","Izhar, Idgham, Iqlab atau Ikhfa?"],["ingat","🃏","Kad Ingatan","Cari pasangan kad"],["detek","🕵️","Detektif Tajwid","Cari kesilapan dalam penerangan hukum"],["teka","🔍","Teka Hukum","Teka dengan petunjuk berperingkat"],["rantai","🧠","Rantaian Logik","Analisis 3 langkah daripada satu huruf"],["susun","📊","Susun Urutan","Susun langkah dan tertib yang betul"]];
 const tPool=()=>TQ.filter(q=>T.top==="all"||q[0]===T.top);
 function tBest(g){const a=(T.o.taj||[]).filter(x=>x.g===g);return a.length?Math.max(...a.map(x=>x.s)):null}
 function tSave(g,s,m){const st=T.o;st.taj=st.taj||[];st.taj.push({d:today(),g,s,m});if(st.taj.length>100)st.taj.splice(0,st.taj.length-100);save()}
@@ -929,6 +978,15 @@ function tView(){const el=document.getElementById("tajov");if(!el)return;let h="
  else if(T.g==="kelas"){const c=T.items[T.i];if(!c){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc}/${T.items.length}</div>${T.bad.map(b=>`<div class="day"><span class="tar big">${esc(b.l)}</span><b>${TLN[b.k]}</b></div>`).join("")}<span class="muted">Ingat: Izhar (ء ه ع ح غ خ), Idgham (يرملون), Iqlab (ب), Ikhfa (15 huruf selebihnya).</span><button class="gold" data-t="go:kelas">Main lagi</button></section>`,1)}
   else h=tShell(`<section class="card"><h3>Huruf selepas nun sakinah ${T.i+1}/${T.items.length} · ${T.sc}</h3><div class="tq big"><span class="tar huge">${esc(c.l)}</span></div>${T.fb?`<div class="msg">${T.fb}</div>`:""}<div class="row">${Object.keys(TLN).map(k=>`<button class="alt" data-t="k:${k}"${T.fb?" disabled":""}>${TLN[k]}</button>`).join("")}</div>${T.fb?`<button class="gold" data-t="nx">Seterusnya ›</button>`:""}</section>`,1)}
  else if(T.g==="ingat"){h=tShell(`<section class="card"><h3>Kad Ingatan · ${T.mv} langkah</h3><div class="tgrid">${T.cards.map((c,i)=>`<button class="tcard${T.open.includes(i)||T.found.has(c.p)?" up":""}${T.found.has(c.p)?" ok":""}" data-t="c:${i}">${T.open.includes(i)||T.found.has(c.p)?tAr(c.t):"?"}</button>`).join("")}</div>${T.found.size===T.n?`<div class="surah">Siap dalam ${T.mv} langkah</div><button class="gold" data-t="go:ingat">Main lagi</button>`:""}</section>`,1)}
+ else if(T.g==="detek"){const it=TDET[T.ids[T.i]];if(!it){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc}/${T.ids.length}</div><span class="muted">Detektif yang baik membaca setiap bahagian dengan teliti.</span><button class="gold" data-t="go:detek">Main lagi</button></section>`,1)}
+  else h=tShell(`<section class="card"><h3>Kes ${T.i+1}/${T.ids.length} · ${T.sc} betul</h3><span class="muted">Satu bahagian penerangan ini SALAH. Sentuh bahagian yang salah.</span>${it[0].map((x,k)=>`<button class="tqo${T.fb?(k===it[1]?" good":k===T.pick?" bad":""):""}" data-t="d:${k}"${T.fb?" disabled":""}>${tAr(x)}</button>`).join("")}${T.fb?`<div class="msg">${esc(it[2])}</div><button class="gold" data-t="nx">Seterusnya ›</button>`:""}</section>`,1)}
+ else if(T.g==="teka"){const it=TCLUE[T.ids[T.i]];if(!it){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc} mata</div><span class="muted">Semakin sedikit petunjuk digunakan, semakin tinggi mata.</span><button class="gold" data-t="go:teka">Main lagi</button></section>`,1)}
+  else h=tShell(`<section class="card"><h3>Teka ${T.i+1}/${T.ids.length} · ${T.sc} mata</h3><span class="muted">Mata: ${Math.max(1,5-T.cl)} jika betul sekarang.</span>${it[1].slice(0,T.cl).map(c=>`<div class="msg">${tAr(c)}</div>`).join("")}${T.fb?`<div class="msg">${T.fb}</div><button class="gold" data-t="nx">Seterusnya ›</button>`:`${T.cl<it[1].length?`<button class="alt" data-t="clue">Tunjuk petunjuk seterusnya</button>`:""}${T.opts.map(o=>`<button class="tqo" data-t="t:${o}">${tAr(o)}</button>`).join("")}`}</section>`,1)}
+ else if(T.g==="rantai"){const r=T.rs[T.i];if(!r){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc}/${T.rs.length*3} langkah betul</div><button class="gold" data-t="go:rantai">Main lagi</button></section>`,1)}
+  else{const H=TRH[r.k],qs=[["Langkah 1: Apakah hukumnya?",H[0],"h"],["Langkah 2: Bagaimana dengungnya?",H[1],"g"],["Langkah 3: Bagaimana bunyi nun atau tanwin?",H[2],"b"]],q=qs[T.st];
+   h=tShell(`<section class="card"><h3>Kes ${T.i+1}/${T.rs.length} · ${T.sc} betul</h3><div class="tq">Nun sakinah bertemu huruf <span class="tar huge">${esc(r.l)}</span> ${esc(r.ctx)}.</div><b>${q[0]}</b>${T.opts.map(o=>`<button class="tqo${T.fb?(o===q[1]?" good":o===T.pick?" bad":""):""}" data-t="r:${o}"${T.fb?" disabled":""}>${tAr(o)}</button>`).join("")}${T.fb?`<button class="gold" data-t="nx">${T.st>=2?"Kes seterusnya ›":"Langkah seterusnya ›"}</button>`:""}</section>`,1)}}
+ else if(T.g==="susun"){const it=TORD[T.ids[T.i]];if(!it){h=tShell(`<section class="card"><h3>Tamat</h3><div class="surah">${T.sc}/${T.ids.length*10}</div><button class="gold" data-t="go:susun">Main lagi</button></section>`,1)}
+  else h=tShell(`<section class="card"><h3>Susunan ${T.i+1}/${T.ids.length}</h3><div class="tq">${tAr(it[0])}</div><span class="muted">Sentuh item mengikut urutan yang betul. Silap: ${T.mis}</span>${T.shuf.map(x=>`<button class="tqo${T.taken.includes(x)?" good":""}" data-t="s:${it[1].indexOf(x)}"${T.taken.includes(x)||T.fb?" disabled":""}>${T.taken.includes(x)?(T.taken.indexOf(x)+1)+". ":""}${tAr(x)}</button>`).join("")}${T.fb?`<div class="msg">${T.fb}</div><button class="gold" data-t="nx">Seterusnya ›</button>`:""}</section>`,1)}
  el.innerHTML=h}
 function tStart(g){tStop();T.g=g;T.sc=0;T.fb="";
  if(g==="kuiz"){const p=tPool();T.qs=tShuf(p).slice(0,10);T.i=0;T.lives=3;T.ok=0;T.pick=null;tOpts()}
@@ -936,7 +994,14 @@ function tStart(g){tStop();T.g=g;T.sc=0;T.fb="";
  else if(g==="padan"){const ids=tShuf(TPAIR.map((_,i)=>i)).slice(0,6);T.L=ids;T.R=tShuf(ids);T.done=new Set();T.selL=null;T.mis=0}
  else if(g==="kelas"){const pick=(k,n)=>tShuf(TL[k]).slice(0,n).map(l=>({l,k}));T.items=tShuf([...pick("izhar",3),...pick("idgham",3),...pick("iqlab",1),...pick("ikhfa",5)]);T.i=0;T.bad=[]}
  else if(g==="ingat"){const ids=tShuf(TPAIR.map((_,i)=>i)).slice(0,8);T.n=8;T.cards=tShuf(ids.flatMap(p=>[{p,t:TPAIR[p][0]},{p,t:TPAIR[p][1]}]));T.open=[];T.found=new Set();T.mv=0;T.lock=false}
+ else if(g==="detek"){T.ids=tShuf(TDET.map((_,i)=>i)).slice(0,8);T.i=0;T.pick=null}
+ else if(g==="teka"){T.ids=tShuf(TCLUE.map((_,i)=>i)).slice(0,8);T.i=0;tTekaInit()}
+ else if(g==="rantai"){T.rs=tRantaiRounds();T.i=0;T.st=0;T.pick=null;tRantaiOpts()}
+ else if(g==="susun"){T.ids=tShuf(TORD.map((_,i)=>i)).slice(0,5);T.i=0;tSusunInit()}
  tView()}
+function tTekaInit(){T.cl=1;T.fb="";const it=TCLUE[T.ids[T.i]];if(it){const o=tShuf(TCLUE.map(x=>x[0]).filter(n=>n!==it[0])).slice(0,3);T.opts=tShuf([it[0],...o])}}
+function tRantaiOpts(){const r=T.rs[T.i];if(!r)return;const H=TRH[r.k],idx=T.st,all=[...new Set(Object.values(TRH).map(h=>h[idx]))],o=tShuf(all.filter(x=>x!==H[idx])).slice(0,3);T.opts=tShuf([H[idx],...o]);T.pick=null;T.fb=""}
+function tSusunInit(){const it=TORD[T.ids[T.i]];if(it){T.shuf=tShuf(it[1]);T.taken=[];T.mis=0;T.fb=""}}
 function tOpts(){const q=T.qs[T.i];if(q)T.opts=tShuf([q[2],...q[3]]);T.pick=null}
 function tNextBS(){const q=tShuf(tPool())[0],t=Math.random()<.5;T.cur={q:q[1],a:t?q[2]:tShuf(q[3])[0],ok:t,right:q[2]}}
 function tOpen(st){T.o=st;T.g="menu";let el=document.getElementById("tajov");if(!el){el=document.createElement("div");el.id="tajov";document.body.appendChild(el);
@@ -952,6 +1017,15 @@ function tOpen(st){T.o=st;T.g="menu";let el=document.getElementById("tajov");if(
   if(T.g==="kelas"){if(a.startsWith("k:")&&!T.fb){const c=T.items[T.i],k=a.slice(2);if(k===c.k){T.sc++;T.fb="Betul ✔"}else{T.bad.push(c);T.fb="Salah. Jawapan: "+TLN[c.k]}return tView()}
    if(a==="nx"){T.i++;T.fb="";if(T.i>=T.items.length)tSave("kelas",T.sc,T.items.length);return tView()}}
   if(T.g==="ingat"&&a.startsWith("c:")&&!T.lock){const i=+a.slice(2),c=T.cards[i];if(T.open.includes(i)||T.found.has(c.p))return;T.open.push(i);if(T.open.length===2){T.mv++;const[x,y]=T.open.map(k=>T.cards[k]);if(x.p===y.p){T.found.add(x.p);T.open=[];if(T.found.size===T.n)tSave("ingat",Math.max(0,40-T.mv),40)}else{T.lock=true;tView();setTimeout(()=>{T.open=[];T.lock=false;tView()},800);return}}return tView()}
+ if(T.g==="detek"){if(a.startsWith("d:")&&!T.fb){const k=+a.slice(2),it=TDET[T.ids[T.i]];T.pick=k;T.fb=" ";if(k===it[1])T.sc++;return tView()}
+   if(a==="nx"){T.i++;T.fb="";T.pick=null;if(T.i>=T.ids.length)tSave("detek",T.sc,T.ids.length);return tView()}}
+  if(T.g==="teka"){const it=TCLUE[T.ids[T.i]];if(a==="clue"&&!T.fb&&T.cl<it[1].length){T.cl++;return tView()}
+   if(a.startsWith("t:")&&!T.fb){const o=a.slice(2);if(o===it[0]){const p=Math.max(1,5-T.cl);T.sc+=p;T.fb="Betul ✔ +"+p+" mata. Jawapan: "+esc(it[0])}else T.fb="Salah. Jawapan: "+esc(it[0]);return tView()}
+   if(a==="nx"){T.i++;if(T.i>=T.ids.length)tSave("teka",T.sc,T.ids.length*4);else tTekaInit();return tView()}}
+  if(T.g==="rantai"){const r=T.rs[T.i];if(r&&a.startsWith("r:")&&!T.fb){const o=a.slice(2);T.pick=o;T.fb=" ";if(o===TRH[r.k][T.st])T.sc++;return tView()}
+   if(a==="nx"){if(T.st>=2){T.st=0;T.i++;if(T.i>=T.rs.length)tSave("rantai",T.sc,T.rs.length*3)}else T.st++;tRantaiOpts();return tView()}}
+  if(T.g==="susun"){const it=TORD[T.ids[T.i]];if(it&&a.startsWith("s:")&&!T.fb){const k=+a.slice(2);if(k===T.taken.length){T.taken.push(it[1][k]);if(T.taken.length===it[1].length){T.fb=T.mis?"Siap dengan "+T.mis+" silap.":"Sempurna, tiada silap!";T.sc+=Math.max(0,it[1].length-T.mis)/it[1].length}}else T.mis++;return tView()}
+   if(a==="nx"){T.i++;if(T.i>=T.ids.length){T.sc=Math.round(T.sc*10);tSave("susun",T.sc,T.ids.length*10)}else tSusunInit();return tView()}}
  })}
  document.body.classList.add("gopen");tView()}
 const tajCard=st=>`<section class="card"><h3>📚 Game tajwid</h3><span class="muted">100 soalan tentang mad, nun sakinah, mim sakinah, tanda-tanda Al-Quran dan waqaf, dalam 5 jenis game.</span><button class="gold" data-act="taj">Main game tajwid</button></section>`;
