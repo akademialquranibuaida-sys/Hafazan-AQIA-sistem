@@ -710,7 +710,7 @@ function approx(e,str,start){const win=str.slice(start,start+e.length*2+6),m=e.l
  let prev=Array.from({length:n+1},(_,j)=>j),best=null;
  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j-1]+(e[i-1]===win[j-1]?0:1),prev[j]+1,cur[j-1]+1);prev=cur}
  for(let j=1;j<=n;j++)if(!best||prev[j]<best.cost)best={cost:prev[j],end:start+j};return best}
-function alignOne(exp,spoken,final){const loose=G.loose!==false,str=spoken.map(clsNorm).join(""),st=exp.map(()=>0),heard=exp.map(()=>"");let p=0,ptr=0;
+function alignOne(exp,spoken,final){const loose=G.loose!==false||G.mode!=="semak",str=spoken.map(clsNorm).join(""),st=exp.map(()=>0),heard=exp.map(()=>"");let p=0,ptr=0;
  for(let i=0;i<exp.length;i++){const e=clsNorm(exp[i]),m=e.length;if(!m){st[i]=1;ptr=i+1;continue}
   const rem=str.length-p;if(rem<=0)break;const ok=loose?Math.floor(m*0.3):Math.floor(m*0.2),r=approx(e,str,p);
   if(r&&r.cost<=ok){st[i]=1;p=r.end;ptr=i+1}
@@ -720,7 +720,10 @@ function alignOne(exp,spoken,final){const loose=G.loose!==false,str=spoken.map(c
    const np=q>0?q:Math.min(str.length,p+m);st[i]=3;heard[i]=str.slice(p,np);p=np;ptr=i+1}
   else break}
  return{st,heard,ptr}}
-function alignWords(exp,cands,final){let best=null;cands.forEach(sp=>{const r=alignOne(exp,sp,final),sc=r.st.filter(x=>x===1).length*10-r.st.filter(x=>x===3).length;r.sc=sc;if(!best||sc>best.sc)best=r});return best}
+function alignOld(exp,spoken){const st=exp.map(()=>0);let i=0;
+ spoken.forEach(w=>{if(i>=exp.length)return;for(let k=0;k<3&&i+k<exp.length;k++){if(sim(w,exp[i+k])>=0.66){for(let j=i;j<i+k;j++)st[j]=1;st[i+k]=1;i=i+k+1;break}}});
+ return{st,heard:exp.map(()=>""),ptr:i}}
+function alignWords(exp,cands,final){let best=null;cands.forEach(sp=>{let r=alignOne(exp,sp,final);if(G.mode!=="semak"){const o=alignOld(exp,sp);r={st:r.st.map((x,i)=>x===1||o.st[i]===1?1:x),heard:r.heard,ptr:Math.max(r.ptr,o.ptr)}}const sc=r.st.filter(x=>x===1).length*10-r.st.filter(x=>x===3).length;r.sc=sc;if(!best||sc>best.sc)best=r});return best}
 const G={o:null,s:0,a:1,words:[],plain:[],st:[],ptr:0,listen:false,base:[],cur:[],hide:false,rec:null,msg:"",res:null,cache:{},legend:false,total:0};
 const SRX=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 async function loadSurah(idx){const no=S[idx][2];if(G.cache[no])return G.cache[no];
