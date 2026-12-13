@@ -209,8 +209,8 @@ body.gopen #langb{display:none}
 #tajov .door{background:#fff;border-radius:20px;border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .15s}
 #tajov .door:active{transform:scale(.97)}
 #tmain .door:nth-child(odd) .ic{animation:tbob 2s ease-in-out infinite}#tmain .door:nth-child(even) .ic{animation:tbob 2.4s ease-in-out infinite reverse}
-.tcard{background:linear-gradient(135deg,#ff6fb5,#ffa24d)!important;font-size:22px!important;font-weight:800;border:3px solid #fff!important;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .2s}
-.tcard.up{background:#fff!important;color:var(--ink)!important;animation:tflip .45s}
+.tgrid{grid-template-columns:repeat(3,1fr)!important}.tcard{word-break:normal!important;overflow-wrap:break-word;hyphens:none;line-height:1.15;background:linear-gradient(135deg,#ff6fb5,#ffa24d)!important;font-size:22px!important;font-weight:800;border:3px solid #fff!important;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .2s}
+.tcard.up{background:#fff!important;color:var(--ink)!important;animation:tflip .45s;font-size:15px!important}
 .tcard.ok{background:#b9f5b0!important}
 @keyframes tflip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:rotateY(0) scale(1)}}
 #tajov .tar.huge{display:inline-block;animation:tbob 1.8s ease-in-out infinite}
@@ -265,7 +265,7 @@ const SESS="aqia-session";
 async function hashPw(u,p){const t=u+"|aqia|"+p;try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return"x"+btoa(unescape(encodeURIComponent(t)))}}
 function remember(v){try{if(v)localStorage.setItem(SESS,JSON.stringify(v));else localStorage.removeItem(SESS)}catch(e){}}
 function logout(){remember(null);pdfOut=null;view={page:"login",tab:"hari",auth:null};render();window.scrollTo(0,0)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));storeOk=true}catch(e){storeOk=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));storeOk=true}catch(e){storeOk=false}try{bkSched()}catch(e){}}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse=s=>new Date(s+"T12:00:00"),today=()=>iso(new Date());
 const nice=s=>{const d=parse(s);return HARI[d.getDay()]+", "+d.getDate()+" "+BLN[d.getMonth()]};
@@ -320,6 +320,7 @@ function adminPage(){
    ${u.role==="admin"?"":`<button class="alt" data-akaun="${esc(u.user)}">Salin kod akaun guru</button><textarea id="ak-${esc(u.user)}" rows="2" hidden readonly aria-label="Kod akaun guru"></textarea>`}<details><summary>Tukar nama pengguna</summary><span class="muted">Kata laluan perlu ditetapkan semula bersama nama pengguna baru.</span><label>Nama pengguna baru<input id="rn-${esc(u.user)}" autocapitalize="none" maxlength="30"></label><label>Kata laluan baru<input id="rp-${esc(u.user)}" type="password" maxlength="40"></label><button class="gold" data-renu="${esc(u.user)}">Tukar nama pengguna</button></details>
    ${u.role==="admin"?"":`<label>Kata laluan baru<input id="np-${esc(u.user)}" type="password" maxlength="40"></label><div class="row"><button class="alt" data-resetu="${esc(u.user)}">Tukar kata laluan</button><button class="alt" data-delu="${esc(u.user)}">${view.sureU===u.user?"Tekan sekali lagi":"Padam akaun"}</button></div>`}</section>`}).join("")+
   `<section class="card"><h3>Kehadiran automatik guru</h3><span class="muted">${cloudOn()?"Aktif ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas aktif, salin semula kod akaun guru untuk setiap guru.":"Belum aktif. Tampal alamat Firebase Realtime Database supaya guru tidak perlu hantar WhatsApp."}</span><label>Alamat database<input id="cdb" inputmode="url" autocapitalize="none" placeholder="https://nama-projek-default-rtdb.firebaseio.com" value="${esc(cloudOn()?data.cloud.db:"")}"></label><div class="row"><button class="gold" data-act="saveCloud">Simpan</button>${cloudOn()?`<button class="alt" data-act="offCloud">Matikan</button>`:""}</div></section>`+
+  bkCard()+
   `<section class="card"><h3>Tambah guru</h3><label>Nama guru<input id="gn" maxlength="40"></label><label>Nama pengguna<input id="gu" autocapitalize="none" maxlength="30"></label><label>Kata laluan (sekurang-kurangnya 4)<input id="gp" type="password" maxlength="40"></label><button class="gold" data-act="addGuru">Tambah guru</button><span class="muted">Beri nama pengguna dan kata laluan ini kepada guru berkenaan.</span></section>`;
  }else if(at==="hadir"){
   const sel=users().find(u=>u.user===view.ag),us=users();
@@ -488,6 +489,39 @@ const ATS={H:"H",C:"C",T:"T"},HR=["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"];
 const dimOf=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
 const pad2=n=>String(n).padStart(2,"0"),ST={H:"Hadir",C:"Cuti",T:"Tidak hadir"};
 const cloudOn=()=>!!(data.cloud&&data.cloud.db);
+/* ===== SANDARAN AWAN (disulitkan AES-GCM, kunci daripada kata laluan pemulihan) ===== */
+const bkOk=()=>!!(data.cloud&&data.cloud.db&&data.cloud.bk&&data.cloud.bk.id&&data.cloud.pp);
+const bkCode=()=>btoa(JSON.stringify({d:data.cloud.db.replace(/\/+$/,""),i:data.cloud.bk.id}));
+const b64e=u=>{let s="";const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function bkKey(pp,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pp),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function bkEnc(obj,pp){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await bkKey(pp,salt),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(obj)));return{v:1,s:b64e(salt),i:b64e(iv),c:b64e(ct),t:Date.now()}}
+async function bkDec(o,pp){const k=await bkKey(pp,b64d(o.s)),pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(o.i)},k,b64d(o.c));return JSON.parse(new TextDecoder().decode(pt))}
+let bkTimer=null,bkBusy=false;
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&bkTimer){clearTimeout(bkTimer);bkTimer=null;bkPush(false)}});
+function bkSched(){if(bkBusy||!isAdmin()||!bkOk())return;clearTimeout(bkTimer);bkTimer=setTimeout(()=>bkPush(false),15000)}
+async function bkPush(manual){
+ if(!isAdmin()||!bkOk())return;bkBusy=true;
+ try{const c=JSON.parse(JSON.stringify(data));c.cloud={db:data.cloud.db,bk:{id:data.cloud.bk.id}};
+  const body=await bkEnc(c,data.cloud.pp),r=await fetch(data.cloud.db.replace(/\/+$/,"")+"/bk/"+data.cloud.bk.id+".json",{method:"PUT",body:JSON.stringify(body)});
+  if(!r.ok)throw r.status;data.cloud.bkAt=Date.now();data.cloud.bkErr="";try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+  if(manual){toast="Sandaran berjaya dihantar ✓";}}
+ catch(e){data.cloud.bkErr=(e===401||e===403)?"rules":"net";try{localStorage.setItem(KEY,JSON.stringify(data))}catch(x){}
+  if(manual)toast=data.cloud.bkErr==="rules"?"Gagal. Rules Firebase belum benarkan bahagian bk. Tambah bahagian bk pada Rules, tekan Publish, kemudian cuba lagi.":"Gagal hantar. Semak internet dan cuba lagi."}
+ bkBusy=false;if(manual||view.page==="admin")render()}
+async function bkRestore(code,pp){
+ try{let x;try{x=JSON.parse(atob(code.replace(/\s+/g,"")))}catch(e){throw "kod"}
+  if(!x||!/^(https:\/\/[\w.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(x.d||"")||!/^[a-z0-9]{16,64}$/.test(x.i||""))throw "kod";
+  if(!pp)throw "pw";
+  const r=await fetch(x.d+"/bk/"+x.i+".json");if(!r.ok)throw "net";const o=await r.json();if(!o||!o.c)throw "none";
+  let d;try{d=await bkDec(o,pp)}catch(e){throw "pw"}
+  if(!d||!Array.isArray(d.students)||!Array.isArray(d.users)||!d.users.some(u=>u.role==="admin"))throw "kod";
+  d.cloud={db:x.d,bk:{id:x.i},pp:pp,bkAt:o.t};data=d;save();remember(null);view={page:"login",tab:"hari",auth:null};
+  toast="Dipulihkan ✓ "+d.users.length+" akaun, "+d.students.length+" pelajar. Sila log masuk dengan nama pengguna dan kata laluan lama.";render()}
+ catch(e){toast=e==="pw"?"Kata laluan pemulihan salah.":e==="none"?"Tiada sandaran dijumpai untuk kod ini.":e==="net"?"Tak dapat capai Firebase. Semak internet atau Rules.":"Kod pemulihan tidak sah. Salin semula keseluruhan kod.";render()}}
+function bkCard(){
+ const on=bkOk(),at=on&&data.cloud.bkAt?new Date(data.cloud.bkAt).toLocaleString("ms-MY",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"belum";
+ return `<section class="card"><h3>Sandaran awan (pindah peranti / telefon rosak)</h3>`+(!cloudOn()?`<span class="muted">Aktifkan alamat Firebase di atas dahulu.</span>`:on?`<span class="muted ${data.cloud.bkErr?"nok":"okt"}">${data.cloud.bkErr==="rules"?"Gagal: Rules Firebase belum benarkan bahagian bk.":data.cloud.bkErr==="net"?"Gagal hantar. Akan cuba lagi.":"Aktif ✓ Sandaran terakhir: "+at+". Dihantar sendiri selepas setiap perubahan."}</span><div class="row"><button class="gold" data-act="bkNow">Sandar sekarang</button><button class="alt" data-act="bkCode">Salin kod pemulihan</button></div><label>Kod pemulihan<textarea id="bkbox" rows="2" readonly>${esc(bkCode())}</textarea></label><span class="muted">Simpan kod pemulihan dan kata laluan pemulihan di tempat selamat. Di peranti baharu: skrin log masuk, Pulihkan akaun admin.</span><button class="alt" data-act="bkOff">Matikan sandaran</button>`:`<span class="muted">Semua data (akaun admin, guru, pelajar, tetapan) disulitkan sebelum dihantar ke Firebase. Hanya kata laluan pemulihan boleh membukanya, jadi simpan baik-baik. Jika hilang, data tak dapat dipulihkan.</span><label>Kata laluan pemulihan (sekurang-kurangnya 6)<input id="bkpp" type="password" autocomplete="off"></label><button class="gold" data-act="bkOn">Aktifkan sandaran</button>`)+`</section>`}
 const rkey=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")};
 const cdb=()=>data.cloud.db.replace(/\/+$/,"");
 async function pushAtt(u,ym){
@@ -1190,10 +1224,11 @@ function render(){
  clearTimeout(window._sp);if(view.page==="intro")window._sp=setTimeout(()=>{if(view.page==="intro"&&!view.auth)go(firstGuide()?{page:"guide",gk:"ibu",id:null,role:null}:{page:"login",id:null,role:null})},3500);
  if(!view.auth&&view.page!=="reg"&&view.page!=="guide"&&view.page!=="intro")view.page="login";
  const kodBilik=`<section class="card"><details><summary>Masukkan kod bilik atau kod akaun guru</summary><p class="muted">Tampal kod yang guru hantar melalui WhatsApp, kemudian log masuk dengan nama pengguna dan PIN daripada guru.</p><label>Tampal kod di sini<textarea id="code" rows="3"></textarea></label><button class="alt" data-act="restore">Masukkan kod</button></details></section>`;
+ const pulihCard=`<section class="card"><details><summary>Pulihkan akaun admin (telefon baharu atau rosak)</summary><p class="muted">Admin sahaja. Masukkan kod pemulihan dan kata laluan pemulihan yang disimpan semasa mengaktifkan sandaran. Semua akaun, guru, pelajar dan tetapan akan dipulihkan, dan data dalam peranti ini diganti.</p><label>Kod pemulihan<textarea id="pcode" rows="2"></textarea></label><label>Kata laluan pemulihan<input id="ppw" type="password" autocomplete="off"></label><button class="alt" data-act="bkRestore">Pulihkan semua</button></details></section>`;
  if(view.page==="intro"){
   h+=`<button class="splash" data-act="toLogin" aria-label="Masuk ke apps"><span class="sp-frame"></span><svg class="cn tl" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="cn tr" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="cn bl" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="cn br" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="orn" viewBox="0 0 220 16" width="200" height="16" aria-hidden="true"><path d="M0 8h88M132 8h88" stroke="#e6c375" stroke-width="1.4"/><path d="M110 1l7 7-7 7-7-7z" fill="#f6dc98"/><circle cx="76" cy="8" r="2" fill="#e6c375"/><circle cx="144" cy="8" r="2" fill="#e6c375"/></svg><span class="sp-wrap"><span class="sp-halo"></span><img class="sp-logo" src="${document.querySelector("header img").src}" alt="Logo AQIA, Academy Al Quran Ibu Aida"></span><svg class="orn" viewBox="0 0 220 16" width="200" height="16" aria-hidden="true"><path d="M0 8h88M132 8h88" stroke="#e6c375" stroke-width="1.4"/><path d="M110 1l7 7-7 7-7-7z" fill="#f6dc98"/><circle cx="76" cy="8" r="2" fill="#e6c375"/><circle cx="144" cy="8" r="2" fill="#e6c375"/></svg><span class="sp-bar"></span></button>`;
  }else if(view.page==="login"){
-  h+=`<section class="card"><h2>Log masuk</h2><label>Nama pengguna<input id="lu" data-enter="[data-act=login]" autocapitalize="none" autocomplete="username" maxlength="40"></label><label>Kata laluan atau PIN<input id="lp" type="password" data-enter="[data-act=login]" autocomplete="current-password" maxlength="40"></label><label class="chk"><input type="checkbox" id="lr" checked>Ingat saya di telefon ini</label><button class="gold" data-act="login">Masuk</button><span class="muted">Ibu bapa: guna nama pengguna dan PIN yang diberi guru.</span><button class="alt" data-act="guide">Cara guna apps</button><button class="alt" data-act="toIntro">← Pengenalan</button></section>${users().length?"":`<section class="card"><h3>Guru baru?</h3><button class="alt" data-act="regForm">Daftar akaun guru</button></section>`}${kodBilik}`;
+  h+=`<section class="card"><h2>Log masuk</h2><label>Nama pengguna<input id="lu" data-enter="[data-act=login]" autocapitalize="none" autocomplete="username" maxlength="40"></label><label>Kata laluan atau PIN<input id="lp" type="password" data-enter="[data-act=login]" autocomplete="current-password" maxlength="40"></label><label class="chk"><input type="checkbox" id="lr" checked>Ingat saya di telefon ini</label><button class="gold" data-act="login">Masuk</button><span class="muted">Ibu bapa: guna nama pengguna dan PIN yang diberi guru.</span><button class="alt" data-act="guide">Cara guna apps</button><button class="alt" data-act="toIntro">← Pengenalan</button></section>${users().length?"":`<section class="card"><h3>Guru baru?</h3><button class="alt" data-act="regForm">Daftar akaun guru</button></section>`}${kodBilik}${pulihCard}`;
  }else if(view.page==="guide"){
   const gk=GUIDE[view.gk]?view.gk:"ibu";
   h+=`<section class="card guide"><h2>Cara guna apps</h2><div class="gtabs">${Object.keys(GUIDE).map(k=>`<button class="${k===gk?"gold":"alt"}" data-gk="${k}">${GUIDE[k].t}</button>`).join("")}</div><ol class="gsteps">${GUIDE[gk].s.map((x,i)=>`<li><b>${i+1}</b><div><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></div></li>`).join("")}</ol><button class="gold" data-act="toLogin">Terus ke log masuk</button></section>`;
@@ -1229,7 +1264,7 @@ function render(){
 const TABDECO={"hari": ["🌟", "✨", "🌙", "📿", "🌈", "⭐", "🌟"], "ngaji": ["📖", "🕌", "☁️", "🪁", "⭐", "📖", "☁️"], "jadual": ["🗓️", "⏰", "🍀", "🦋", "⭐", "🗓️", "🍀"], "rekod": ["📝", "🎀", "💖", "⭐", "📝", "💖", "🎀"], "yuran": ["💰", "🪙", "💜", "✨", "💰", "🪙", "💜"]};
 function tabTheme(){const n=document.querySelector("nav button[data-tab]"),b=document.body;let d=document.getElementById("tdeco");
  if(!d){d=document.createElement("div");d.id="tdeco";b.appendChild(d)}
- const k=n&&b.classList.contains("in")&&TABDECO[view.tab]?view.tab:"";
+ const k=b.classList.contains("in")?((view.page==="latihan"||view.page==="mad")?"ngaji":(n&&TABDECO[view.tab]?view.tab:"")):"";
  if(k){if(b.dataset.tab!==k){b.dataset.tab=k;d.innerHTML=TABDECO[k].map((e,i)=>`<span style="left:${4+i*14}%;font-size:${24+(i%3)*10}px;animation-duration:${12+(i*3)%8}s;animation-delay:${-i*3.1}s">${e}</span>`).join("")}}
  else{delete b.dataset.tab}}
 function murajaah(st,l){
@@ -1389,7 +1424,12 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="saveSlip")return saveSlip();
  if(a==="closeZoom"){view.zoom=null;return render()}
  if(a==="copyAcc"){const t=(document.getElementById("pacc")||{}).textContent||"";try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Disalin ✓"},()=>{b.textContent=t})}catch(e){b.textContent=t}return}
- if(a==="saveCloud"){if(!isAdmin())return;const v=val("cdb").replace(/\/+$/,"");if(!/^(https:\/\/[\w.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(v)){toast="Alamat tidak sah. Contoh: https://nama-projek-default-rtdb.firebaseio.com";return render()}data.cloud={db:v};users().forEach(u=>{if(u.role!=="admin"&&!u.fbKey)u.fbKey=rkey()});save();toast="Disimpan. Sekarang salin kod akaun setiap guru dan hantar semula kepada mereka.";render();pullAtt();return}
+ if(a==="saveCloud"){if(!isAdmin())return;const v=val("cdb").replace(/\/+$/,"");if(!/^(https:\/\/[\w.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(v)){toast="Alamat tidak sah. Contoh: https://nama-projek-default-rtdb.firebaseio.com";return render()}data.cloud=Object.assign({},data.cloud||{},{db:v});users().forEach(u=>{if(u.role!=="admin"&&!u.fbKey)u.fbKey=rkey()});save();toast="Disimpan. Sekarang salin kod akaun setiap guru dan hantar semula kepada mereka.";render();pullAtt();return}
+ if(a==="bkOn"){if(!isAdmin()||!cloudOn())return;const pp=val("bkpp");if(pp.length<6){toast="Kata laluan pemulihan sekurang-kurangnya 6 aksara.";return render()}data.cloud.bk={id:rkey()+rkey()};data.cloud.pp=pp;save();toast="Sandaran diaktifkan. Menghantar...";render();bkPush(true);return}
+ if(a==="bkNow"){if(!isAdmin())return;bkPush(true);return}
+ if(a==="bkCode"){if(!isAdmin()||!bkOk())return;{const t=bkCode(),bx=document.getElementById("bkbox");try{navigator.clipboard.writeText(t).then(()=>{toast="Kod pemulihan disalin. Simpan di tempat selamat.";render()},()=>{bx.focus();bx.select()})}catch(e){bx.focus();bx.select()}return}}
+ if(a==="bkOff"){if(!isAdmin())return;if(data.cloud){delete data.cloud.bk;delete data.cloud.pp;delete data.cloud.bkAt}save();toast="Sandaran dimatikan. Salinan lama di awan masih ada.";return render()}
+ if(a==="bkRestore"){bkRestore(val("pcode"),val("ppw"));return}
  if(a==="offCloud"){if(!isAdmin())return;delete data.cloud;save();return render()}
  if(a==="pullAtt"){return pullAtt()}
  if(a==="getAtt"){if(!isAdmin())return;try{const m=val("attin").match(/\{[\s\S]*\}/);const x=JSON.parse(m[0]);if(x.k!==1||!users().some(u=>u.user===x.u)||!/^\d{4}-\d\d$/.test(x.ym))throw 0;data.attT=data.attT||{};data.attSrc=data.attSrc||{};let n=0;Object.entries(x.d).forEach(([dk,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(dk)||dk.slice(0,7)!==x.ym||!["H","C","T"].includes(v[0]))return;(att()[dk]=att()[dk]||{})[x.u]=v[0];if(v[0]==="H"&&/^\d\d:\d\d$/.test(v[1]||""))(data.attT[dk]=data.attT[dk]||{})[x.u]=v[1];(data.attSrc[dk]=data.attSrc[dk]||{})[x.u]="guru";n++});data.attRecv=data.attRecv||{};(data.attRecv[x.ym]=data.attRecv[x.ym]||{})[x.u]={at:Date.now(),n};save();toast="Kehadiran "+ownerName(x.u)+" dimasukkan ("+n+" hari). Sila semak di bawah.";return render()}catch(e){b.textContent="Kod kehadiran tidak sah";return}}
