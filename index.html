@@ -264,8 +264,8 @@ data.students.forEach(s=>{if(!s.user)s.user=uniqueUser(s.name,s);if(!s.owner&&da
 const SESS="aqia-session";
 async function hashPw(u,p){const t=u+"|aqia|"+p;try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return"x"+btoa(unescape(encodeURIComponent(t)))}}
 function remember(v){try{if(v)localStorage.setItem(SESS,JSON.stringify(v));else localStorage.removeItem(SESS)}catch(e){}}
-function logout(){remember(null);pdfOut=null;view={page:"login",tab:"hari",auth:null};render();window.scrollTo(0,0)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));storeOk=true}catch(e){storeOk=false}try{bkSched()}catch(e){}}
+function logout(){try{syOut()}catch(e){}remember(null);pdfOut=null;view={page:"login",tab:"hari",auth:null};render();window.scrollTo(0,0)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));storeOk=true}catch(e){storeOk=false}try{bkSched()}catch(e){}try{sySched()}catch(e){}}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse=s=>new Date(s+"T12:00:00"),today=()=>iso(new Date());
 const nice=s=>{const d=parse(s);return HARI[d.getDay()]+", "+d.getDate()+" "+BLN[d.getMonth()]};
@@ -320,7 +320,7 @@ function adminPage(){
    ${u.role==="admin"?"":`<button class="alt" data-akaun="${esc(u.user)}">Salin kod akaun guru</button><textarea id="ak-${esc(u.user)}" rows="2" hidden readonly aria-label="Kod akaun guru"></textarea>`}<details><summary>Tukar nama pengguna</summary><span class="muted">Kata laluan perlu ditetapkan semula bersama nama pengguna baru.</span><label>Nama pengguna baru<input id="rn-${esc(u.user)}" autocapitalize="none" maxlength="30"></label><label>Kata laluan baru<input id="rp-${esc(u.user)}" type="password" maxlength="40"></label><button class="gold" data-renu="${esc(u.user)}">Tukar nama pengguna</button></details>
    ${u.role==="admin"?"":`<label>Kata laluan baru<input id="np-${esc(u.user)}" type="password" maxlength="40"></label><div class="row"><button class="alt" data-resetu="${esc(u.user)}">Tukar kata laluan</button><button class="alt" data-delu="${esc(u.user)}">${view.sureU===u.user?"Tekan sekali lagi":"Padam akaun"}</button></div>`}</section>`}).join("")+
   `<section class="card"><h3>Kehadiran automatik guru</h3><span class="muted">${cloudOn()?"Aktif ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas aktif, salin semula kod akaun guru untuk setiap guru.":"Belum aktif. Tampal alamat Firebase Realtime Database supaya guru tidak perlu hantar WhatsApp."}</span><label>Alamat database<input id="cdb" inputmode="url" autocapitalize="none" placeholder="https://nama-projek-default-rtdb.firebaseio.com" value="${esc(cloudOn()?data.cloud.db:"")}"></label><div class="row"><button class="gold" data-act="saveCloud">Simpan</button>${cloudOn()?`<button class="alt" data-act="offCloud">Matikan</button>`:""}</div></section>`+
-  bkCard()+
+  fbCard()+bkCard()+
   `<section class="card"><h3>Tambah guru</h3><label>Nama guru<input id="gn" maxlength="40"></label><label>Nama pengguna<input id="gu" autocapitalize="none" maxlength="30"></label><label>Kata laluan (sekurang-kurangnya 4)<input id="gp" type="password" maxlength="40"></label><button class="gold" data-act="addGuru">Tambah guru</button><span class="muted">Beri nama pengguna dan kata laluan ini kepada guru berkenaan.</span></section>`;
  }else if(at==="hadir"){
   const sel=users().find(u=>u.user===view.ag),us=users();
@@ -519,6 +519,101 @@ async function bkRestore(code,pp){
   d.cloud={db:x.d,bk:{id:x.i},pp:pp,bkAt:o.t};data=d;save();remember(null);view={page:"login",tab:"hari",auth:null};
   toast="Dipulihkan ✓ "+d.users.length+" akaun, "+d.students.length+" pelajar. Sila log masuk dengan nama pengguna dan kata laluan lama.";render()}
  catch(e){toast=e==="pw"?"Kata laluan pemulihan salah.":e==="none"?"Tiada salinan data dijumpai untuk kod ini.":e==="net"?"Tak dapat capai Firebase. Semak internet atau Rules.":"Kod pemulihan tidak sah. Salin semula keseluruhan kod.";render()}}
+/* ===== AKAUN AWAN v2: Firebase Auth + data dikongsi antara peranti ===== */
+const FB={key:"AIzaSyDbX8ji7mjh8udFS3tsPJEH64C1AyZWvj0",db:"https://aqia---kehadiran-guru-default-rtdb.firebaseio.com",idt:"https://identitytoolkit.googleapis.com/v1/",stk:"https://securetoken.googleapis.com/v1/token"};
+const FBS="aqia-fbs";
+let SY={on:false,uid:null,user:null,role:null,tok:null,exp:0,ref:null,snap:{},ts:{},busy:false,last:0,err:"",pend:false,t:null,applying:false};
+const fbEm=(u,v)=>u+(v>1?"-"+v:"")+"@aqia.my",fbPw=p=>"aqia#"+p;
+const stab=o=>o===null||typeof o!=="object"?JSON.stringify(o):Array.isArray(o)?"["+o.map(stab).join(",")+"]":"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+stab(o[k])).join(",")+"}";
+const clean=o=>{if(Array.isArray(o)){const a=o.map(clean).filter(v=>v!==undefined);return a.length?a:undefined}if(o&&typeof o==="object"){const r={};Object.keys(o).forEach(k=>{const v=clean(o[k]);if(v!==undefined)r[k]=v});return Object.keys(r).length?r:undefined}if(o===null||o===undefined||(typeof o==="number"&&!isFinite(o)))return undefined;return o};
+const hsh=s=>{let a=5381,b=0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36)};
+const sh=o=>hsh(stab(clean(o)||{}));
+function fbMsg(e){const s=String(e);if(/EMAIL_EXISTS/.test(s))return"Akaun awan sudah wujud.";if(/OPERATION_NOT_ALLOWED/.test(s))return"Email/Password belum diaktifkan di Firebase.";if(/TOO_MANY/.test(s))return"Terlalu banyak cubaan. Cuba lagi sebentar.";if(/WEAK_PASSWORD/.test(s))return"Kata laluan terlalu pendek.";if(s==="401"||s==="403")return"Rules Firebase belum dikemas kini. Tampal Rules baharu dan tekan Publish.";if(s==="auth")return"Sesi awan tamat. Log keluar dan log masuk semula.";if(s==="FULL")return"Terlalu banyak penetapan semula. Hubungi pembangun.";return"Gagal. Semak internet dan cuba lagi."}
+async function fbAuth(kind,u,p,v){const r=await fetch(FB.idt+"accounts:"+kind+"?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:fbEm(u,v),password:fbPw(p),returnSecureToken:true})});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw(j.error&&j.error.message)||"ERR";return j}
+function syPersist(){try{if(SY.on)localStorage.setItem(FBS,JSON.stringify({r:SY.ref,u:SY.uid,user:SY.user,role:SY.role,sn:SY.snap,ts:SY.ts}));else localStorage.removeItem(FBS)}catch(e){}}
+function fbSet(j){SY.uid=j.localId;SY.tok=j.idToken;SY.ref=j.refreshToken;SY.exp=Date.now()+(+j.expiresIn||3600)*1000}
+async function fbTok(){if(!SY.ref)throw"auth";if(SY.tok&&Date.now()<SY.exp-60000)return SY.tok;const r=await fetch(FB.stk+"?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(SY.ref)});let j={};try{j=await r.json()}catch(e){}if(!r.ok){if(r.status>=500)throw"net";throw"auth"}SY.tok=j.id_token;SY.ref=j.refresh_token||SY.ref;SY.exp=Date.now()+(+j.expires_in||3600)*1000;syPersist();return SY.tok}
+async function fbDb(m,path,body){const t=await fbTok(),r=await fetch(FB.db+"/v2/"+path+".json?auth="+encodeURIComponent(t),{method:m,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw String(r.status);return m==="GET"?r.json():null}
+async function fbLogin(u,p){const rs=await Promise.all([1,2,3,4].map(v=>fbAuth("signInWithPassword",u,p,v).then(j=>({j,v}),e=>({e:String(e)}))));
+ const tm=rs.find(r=>r.e&&/TOO_MANY/.test(r.e));if(tm&&!rs.some(r=>r.j))throw tm.e;
+ for(const r of rs.filter(x=>x.j).reverse()){try{const q=await fetch(FB.db+"/v2/prof/"+r.j.localId+".json?auth="+encodeURIComponent(r.j.idToken)),pr=q.ok?await q.json():null;if(pr&&pr.user===u&&(pr.role==="admin"||pr.role==="guru"))return{j:r.j,pr,v:r.v}}catch(e){}}
+ return null}
+const syTyping=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||document.body.classList.contains("gopen")};
+function syDefaults(s){s.records=s.records||{};s.ngaji=s.ngaji||{};s.home=s.home||{};s.homeNgaji=s.homeNgaji||{};return s}
+async function fbEnter(r,keep){
+ fbSet(r.j);SY.user=r.pr.user;SY.role=r.pr.role;SY.on=true;SY.snap={};SY.ts={};
+ const u=r.pr.user,loc=users().find(x=>x.user===u);
+ if(r.pr.role==="guru"){const me0={...(loc||{}),user:u,name:r.pr.name||(loc&&loc.name)||u,role:"guru",fbKey:r.pr.fbKey||(loc&&loc.fbKey)||undefined,fuid:r.j.localId,fver:r.v};data.users=[me0];data.students=data.students.filter(s=>s.owner===u)}
+ else{if(loc){loc.fuid=r.j.localId;loc.fver=r.v}else users().push({user:u,name:r.pr.name||u,role:"admin",fuid:r.j.localId})}
+ data.cloud=Object.assign({},data.cloud||{},{db:FB.db});syPersist();save()}
+function syOut(){clearTimeout(SY.t);SY={on:false,uid:null,user:null,role:null,tok:null,exp:0,ref:null,snap:{},ts:{},busy:false,last:0,err:"",pend:false,t:null,applying:false};syPersist()}
+function sySched(){if(!SY.on||SY.applying)return;clearTimeout(SY.t);SY.t=setTimeout(()=>syRun(false),2500)}
+const SYMETA=["teacher","rseq","adminTel","bayar","att","attT","attSrc"];
+const syUsersObj=()=>{const o={};users().forEach(u=>{const c={...u};delete c.hash;o[u.user]=c});return o};
+const syMetaObj=()=>{const o={};SYMETA.forEach(k=>{if(data[k]!==undefined)o[k]=data[k]});return o};
+async function syPull(){
+ const A=SY.role==="admin";let ts=A?await fbDb("GET","ts"):{[SY.user]:await fbDb("GET","ts/"+SY.user)};ts=ts||{};let ch=false;
+ SY.applying=true;
+ try{
+ for(const o of Object.keys(ts)){
+  if(o==="_adm"){ if(!A||SY.ts._adm===ts._adm)continue;
+   const ru=await fbDb("GET","adm/users")||{},rm=await fbDb("GET","adm/meta")||{};
+   if(SY.snap._users===undefined||sh(syUsersObj())===SY.snap._users){const out=[];Object.keys(ru).forEach(k=>{const l=users().find(x=>x.user===k);out.push({...(l||{}),...ru[k]})});if(!out.some(x=>x.role==="admin")){}else{data.users=out;ch=true}SY.snap._users=sh(syUsersObj())}
+   if(SY.snap._meta===undefined||sh(syMetaObj())===SY.snap._meta){SYMETA.forEach(k=>{if(rm[k]!==undefined)data[k]=rm[k]});SY.snap._meta=sh(syMetaObj());ch=true}
+   SY.ts._adm=ts._adm;continue}
+  if(SY.ts[o]===ts[o])continue;
+  const t=await fbDb("GET","stu/"+o)||{};
+  Object.keys(t).forEach(id=>{const rk=o+"/"+id,rr=t[id];if(!rr||typeof rr!=="object")return;rr.id=rr.id||id;const rh=sh(rr),li=data.students.findIndex(x=>x.id===id),sn=SY.snap[rk];
+   if(li<0){if(sn===undefined){data.students.push(syDefaults(rr));SY.snap[rk]=rh;ch=true}}
+   else{const lh=sh(data.students[li]);if(sn===undefined){if(lh!==rh){data.students[li]=syDefaults(rr);ch=true}SY.snap[rk]=rh}else if(lh===sn&&rh!==sn){data.students[li]=syDefaults(rr);SY.snap[rk]=rh;ch=true}}});
+  for(let i=data.students.length-1;i>=0;i--){const s=data.students[i],rk=o+"/"+s.id;if(s.owner===o&&!t[s.id]&&SY.snap[rk]!==undefined&&sh(s)===SY.snap[rk]){data.students.splice(i,1);delete SY.snap[rk];ch=true}}
+  SY.ts[o]=ts[o]}
+ }finally{SY.applying=false}
+ if(ch)save();return ch}
+async function syPush(){
+ const A=SY.role==="admin",mine=A?data.students:data.students.filter(s=>s.owner===SY.user),cur={};mine.forEach(s=>{cur[(s.owner||"_")+"/"+s.id]=s});const touched=new Set();
+ for(const k of Object.keys(cur)){const h=sh(cur[k]);if(SY.snap[k]!==h){await fbDb("PUT","stu/"+k,clean(cur[k])||{});SY.snap[k]=h;touched.add(k.split("/")[0])}}
+ for(const k of Object.keys(SY.snap)){if(k[0]==="_"||cur[k])continue;if(!A&&k.split("/")[0]!==SY.user)continue;await fbDb("DELETE","stu/"+k);delete SY.snap[k];touched.add(k.split("/")[0])}
+ if(A){const uh=sh(syUsersObj()),mh=sh(syMetaObj());let adm=false;
+  if(SY.snap._users!==uh){await fbDb("PUT","adm/users",clean(syUsersObj())||{});SY.snap._users=uh;adm=true}
+  if(SY.snap._meta!==mh){await fbDb("PUT","adm/meta",clean(syMetaObj())||{});SY.snap._meta=mh;adm=true}
+  if(adm)await fbDb("PUT","ts/_adm",Date.now())}
+ for(const o of touched)await fbDb("PUT","ts/"+o,Date.now())}
+async function syRun(manual){
+ if(!SY.on||SY.busy)return;SY.busy=true;let ch=false;
+ try{ch=await syPull();await syPush();SY.err="";SY.last=Date.now()}catch(e){SY.err=String(e)}
+ SY.busy=false;syPersist();
+ if(manual){toast=SY.err?fbMsg(SY.err):"Disegerak ✓";render()}
+ else if(ch||SY.err){if(syTyping())SY.pend=true;else render()}}
+setInterval(()=>{if(!SY.on||document.hidden)return;if(SY.pend&&!syTyping()){SY.pend=false;render()}if(Date.now()-SY.last>15000)syRun(false)},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SY.on)syRun(false)});window.addEventListener("online",()=>{if(SY.on)syRun(false)});
+async function syEnroll(pw){
+ const u=meU();if(!u||u.role!=="admin")return;
+ try{let j;try{j=await fbAuth("signUp",u.user,pw,1)}catch(e){if(!/EMAIL_EXISTS/.test(String(e)))throw e;j=await fbAuth("signInWithPassword",u.user,pw,1)}
+  fbSet(j);SY.user=u.user;SY.role="admin";SY.snap={};SY.ts={};
+  await fbDb("PUT","admins/"+j.localId,true);await fbDb("PUT","prof/"+j.localId,{user:u.user,name:u.name,role:"admin",ver:1});
+  u.fuid=j.localId;u.fver=1;SY.on=true;data.cloud=Object.assign({},data.cloud||{},{db:FB.db});save();syPersist();
+  SY.busy=false;await syRun(false);toast=SY.err?fbMsg(SY.err):"Akaun awan aktif ✓ Sekarang aktifkan akaun setiap guru.";}
+ catch(e){SY.on=false;SY.ref=null;syPersist();toast=fbMsg(e)}
+ render()}
+async function syTeacher(user,pw){
+ const u=users().find(x=>x.user===user);if(!u||!SY.on||SY.role!=="admin")return;
+ try{let ver=(u.fver||0)+1,j=null;for(;ver<=4;ver++){try{j=await fbAuth("signUp",user,pw,ver);break}catch(e){if(!/EMAIL_EXISTS/.test(String(e)))throw e}}
+  if(!j)throw"FULL";if(!u.fbKey&&cloudOn())u.fbKey=rkey();
+  await fbDb("PUT","prof/"+j.localId,{user,name:u.name,role:"guru",fbKey:u.fbKey||"",ver});
+  const old=u.fuid;if(old&&old!==j.localId){try{await fbDb("DELETE","prof/"+old)}catch(e){}}
+  u.fuid=j.localId;u.fver=ver;save();sySched();toast="Akaun awan "+u.name+" aktif. Beri nama pengguna dan kata laluan itu kepada guru.";}
+ catch(e){toast=fbMsg(e)}
+ render()}
+function fbCard(){
+ if(!isAdmin())return"";const on=SY.on&&SY.role==="admin";let h=`<section class="card"><h3>Akaun awan (guna di banyak peranti)</h3>`;
+ if(!on)return h+`<span class="muted">Data pelajar dan guru disimpan dalam awan dan dikongsi antara semua peranti. Pilih kata laluan akaun awan untuk admin (4+ aksara). Boleh sama dengan kata laluan sekarang.</span><label>Kata laluan akaun awan<input id="fbpw" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-act="fbEnroll">Aktifkan akaun awan</button></section>`;
+ const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";
+ h+=`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Aktif ✓ Disegerak "+at}</span><button class="alt" data-act="fbNow">Muat semula sekarang</button>`;
+ users().filter(u=>u.role!=="admin").forEach(u=>{h+=`<div class="muted" style="margin-top:10px"><b>${esc(u.name)}</b> · ${u.fuid?"akaun awan ✓":"belum ada akaun awan"}</div><label>Kata laluan ${u.fuid?"baharu":"guru"}<input id="fbt-${esc(u.user)}" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-fbt="${esc(u.user)}">${u.fuid?"Tetapkan semula":"Aktifkan akaun awan"}</button>`});
+ return h+`</section>`}
+function fbHomeLine(){if(!SY.on||isAdmin())return"";const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";return`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Data awan ✓ Disegerak "+at}</span>`}
+try{const f=JSON.parse(localStorage.getItem(FBS));if(f&&f.r&&view.auth==="guru"&&view.user===f.user&&users().some(x=>x.user===f.user)){SY.on=true;SY.ref=f.r;SY.uid=f.u;SY.user=f.user;SY.role=f.role;SY.snap=f.sn||{};SY.ts=f.ts||{};setTimeout(()=>syRun(false),800)}else if(f)localStorage.removeItem(FBS)}catch(e){}
 function bkCard(){
  const on=bkOk(),at=on&&data.cloud.bkAt?new Date(data.cloud.bkAt).toLocaleString("ms-MY",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"belum";
  return `<section class="card"><h3>Salin data (pindah peranti / telefon rosak)</h3>`+(!cloudOn()?`<span class="muted">Aktifkan alamat Firebase di atas dahulu.</span>`:on?`<span class="muted ${data.cloud.bkErr?"nok":"okt"}">${data.cloud.bkErr==="rules"?"Gagal: Rules Firebase belum benarkan bahagian bk.":data.cloud.bkErr==="net"?"Gagal menyalin. Akan cuba lagi.":"Aktif ✓ Salin data terakhir: "+at+". Disalin sendiri selepas setiap perubahan."}</span><div class="row"><button class="gold" data-act="bkNow">Salin data sekarang</button><button class="alt" data-act="bkCode">Salin kod pemulihan</button></div><label>Kod pemulihan<textarea id="bkbox" rows="2" readonly>${esc(bkCode())}</textarea></label><span class="muted">Simpan kod pemulihan dan kata laluan pemulihan di tempat selamat. Di peranti baharu: skrin log masuk, Pulihkan akaun admin.</span><button class="alt" data-act="bkOff">Matikan salin data</button>`:`<span class="muted">Semua data (akaun admin, guru, pelajar, tetapan) dikunci sebelum disimpan di Firebase. Hanya kata laluan pemulihan boleh membukanya, jadi simpan baik-baik. Jika hilang, data tak dapat dipulihkan.</span><label>Kata laluan pemulihan (sekurang-kurangnya 6)<input id="bkpp" type="password" autocomplete="off"></label><button class="gold" data-act="bkOn">Aktifkan salin data</button>`)+`</section>`}
@@ -1238,6 +1333,7 @@ function render(){
   h+=`<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="color:var(--card);font-weight:800">${esc(guruName()||"Guru")}${isAdmin()?" · Admin":""}</span><button class="alt" data-act="logout" style="flex:0 0 120px;background:transparent;color:var(--card);border-color:var(--gold)">Log keluar</button></div>`+reminders()+`<section class="card"><h2>Pelajar</h2>${visible().length?visible().map(s=>`<button class="door" data-go="${s.id}"><span class="arch">${esc(s.name[0].toUpperCase())}</span><span>${esc(s.name)}<small>${s.records[today()]?"Sudah hafal hari ini ✓":"Belum hafal hari ini"}${isAdmin()?" · "+esc(ownerName(s.owner)):""}</small></span></button>`).join(""):`<p>Belum ada pelajar. Tekan butang di bawah untuk tambah pelajar pertama.</p>`}
   <button class="gold" data-act="new">+ Tambah pelajar baru</button>${isAdmin()?``:`<span class="muted">Kehadiran anda bulan ini: ${attCount(view.user,today().slice(0,7)).H} hari hadir.</span>`}</section>
   ${myAtt()}
+  ${fbHomeLine()}
   ${classCard()}
   <section class="card"><details><summary>Simpan salinan / masukkan kod bilik</summary><p class="muted">Rekod disimpan dalam telefon ini sahaja. Salin kod ini dan simpan di WhatsApp sebagai salinan.</p><button class="alt" data-act="backup">Salin kod simpanan</button><label>Tampal kod simpanan di sini<textarea id="code" rows="3"></textarea></label><button class="alt" data-act="restore">Masukkan semula rekod</button></details></section>`;
  }else if(view.page==="admin"&&isAdmin()){
@@ -1386,6 +1482,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.rcpt){if(!isAdmin())return;const s1=data.students.find(x=>x.id===d.rcpt);if(!s1)return;b.textContent="Menyediakan…";buildReceipt(s1,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Resit gagal disediakan. Cuba lagi."});return}
  if(d.slip){if(!isAdmin())return;const u=users().find(x=>x.user===d.slip);if(!u)return;b.textContent="Menyediakan…";buildSlip(u,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Slip gagal disediakan. Cuba lagi."});return}
  if(d.myatt){const u=meU();if(!u||view.auth!=="guru")return;const k=today(),r=att()[k]||(att()[k]={});data.attT=data.attT||{};const tm=data.attT[k]||(data.attT[k]={});if(r[u.user]===d.myatt){delete r[u.user];delete tm[u.user]}else{r[u.user]=d.myatt;if(d.myatt==="H")tm[u.user]=nowT();else delete tm[u.user]}if(!Object.keys(r).length)delete att()[k];if(data.attSrc&&data.attSrc[k])delete data.attSrc[k][u.user];save();pushAtt(u,k.slice(0,7));return render()}
+ if(d.fbt){if(!isAdmin()||!SY.on)return;const pw=val("fbt-"+d.fbt);if(pw.length<4){toast="Kata laluan guru sekurang-kurangnya 4 aksara.";return render()}toast="Sedang menyediakan akaun...";render();syTeacher(d.fbt,pw);return}
  if(d.akaun){if(!isAdmin())return;const u=users().find(x=>x.user===d.akaun);if(!u)return;const adm=users().find(x=>x.role==="admin"),k=cloudOn()?(u.fbKey||(u.fbKey=rkey())):"";save();const t=JSON.stringify({akaunGuru:{user:u.user,hash:u.hash,name:u.name,key:k},db:cloudOn()?data.cloud.db:"",adminTel:(adm&&adm.tel)||""}),ta=document.getElementById("ak-"+u.user);ta.hidden=false;ta.value=t;ta.focus();ta.select();try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Kod disalin ✓"},()=>{})}catch(e){}return}
  if(d.am){if(!isAdmin())return;view.adate=shiftMonth(view.adate,+d.am);return render()}
  if(d.at){if(!isAdmin())return;view.at=d.at;render();if(d.at==='hadir')pullAtt();return}
@@ -1424,6 +1521,8 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="saveSlip")return saveSlip();
  if(a==="closeZoom"){view.zoom=null;return render()}
  if(a==="copyAcc"){const t=(document.getElementById("pacc")||{}).textContent||"";try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Disalin ✓"},()=>{b.textContent=t})}catch(e){b.textContent=t}return}
+ if(a==="fbEnroll"){if(!isAdmin())return;const pw=val("fbpw");if(pw.length<4){toast="Kata laluan sekurang-kurangnya 4 aksara.";return render()}toast="Sedang mengaktifkan...";render();syEnroll(pw);return}
+ if(a==="fbNow"){syRun(true);return}
  if(a==="saveCloud"){if(!isAdmin())return;const v=val("cdb").replace(/\/+$/,"");if(!/^(https:\/\/[\w.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(v)){toast="Alamat tidak sah. Contoh: https://nama-projek-default-rtdb.firebaseio.com";return render()}data.cloud=Object.assign({},data.cloud||{},{db:v});users().forEach(u=>{if(u.role!=="admin"&&!u.fbKey)u.fbKey=rkey()});save();toast="Disimpan. Sekarang salin kod akaun setiap guru dan hantar semula kepada mereka.";render();pullAtt();return}
  if(a==="bkOn"){if(!isAdmin()||!cloudOn())return;const pp=val("bkpp");if(pp.length<6){toast="Kata laluan pemulihan sekurang-kurangnya 6 aksara.";return render()}data.cloud.bk={id:rkey()+rkey()};data.cloud.pp=pp;save();toast="Salin data diaktifkan. Sedang menyalin...";render();bkPush(true);return}
  if(a==="bkNow"){if(!isAdmin())return;bkPush(true);return}
@@ -1435,14 +1534,16 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="getAtt"){if(!isAdmin())return;try{const m=val("attin").match(/\{[\s\S]*\}/);const x=JSON.parse(m[0]);if(x.k!==1||!users().some(u=>u.user===x.u)||!/^\d{4}-\d\d$/.test(x.ym))throw 0;data.attT=data.attT||{};data.attSrc=data.attSrc||{};let n=0;Object.entries(x.d).forEach(([dk,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(dk)||dk.slice(0,7)!==x.ym||!["H","C","T"].includes(v[0]))return;(att()[dk]=att()[dk]||{})[x.u]=v[0];if(v[0]==="H"&&/^\d\d:\d\d$/.test(v[1]||""))(data.attT[dk]=data.attT[dk]||{})[x.u]=v[1];(data.attSrc[dk]=data.attSrc[dk]||{})[x.u]="guru";n++});data.attRecv=data.attRecv||{};(data.attRecv[x.ym]=data.attRecv[x.ym]||{})[x.u]={at:Date.now(),n};save();toast="Kehadiran "+ownerName(x.u)+" dimasukkan ("+n+" hari). Sila semak di bawah.";return render()}catch(e){b.textContent="Kod kehadiran tidak sah";return}}
  if(a==="fullBackup"){if(!isAdmin())return;const t=JSON.stringify(data,(k,v)=>k==="photos"?undefined:v),ta=document.getElementById("acode");ta.value=t;ta.focus();ta.select();try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Disalin ✓"},()=>{})}catch(e){}return}
  if(a==="fullRestore"){if(!isAdmin())return;let x;try{x=JSON.parse(val("acode"))}catch(e){b.textContent="Kod tidak sah";return}if(!x||!Array.isArray(x.students)||!Array.isArray(x.users)||!x.users.some(u=>u.role==="admin")){b.textContent="Ini bukan kod semua data";return}if(!view.sureR){view.sureR=1;return render()}data=x;data.att=data.att||{};save();view.sureR=null;view.user=data.users.some(u=>u.user===view.user)?view.user:data.users[0].user;toast="Semua data dipulihkan.";return render()}
- if(a==="addGuru"){if(!isAdmin())return;const n=val("gn"),u=slug(val("gu")),p=val("gp");if(!n||!u||p.length<4){b.textContent="Isi nama, nama pengguna dan kata laluan (4+)";return}if(taken(u)){b.textContent="Nama pengguna ini sudah dipakai";return}hashPw(u,p).then(h=>{users().push({user:u,hash:h,name:n,role:"guru"});save();toast="Akaun guru ditambah.";render()});return}
+ if(a==="addGuru"){if(!isAdmin())return;const n=val("gn"),u=slug(val("gu")),p=val("gp");if(!n||!u||p.length<4){b.textContent="Isi nama, nama pengguna dan kata laluan (4+)";return}if(taken(u)){b.textContent="Nama pengguna ini sudah dipakai";return}hashPw(u,p).then(h=>{users().push({user:u,hash:h,name:n,role:"guru"});save();toast="Akaun guru ditambah.";render();if(SY.on&&SY.role==="admin")syTeacher(u,p)});return}
  if(a==="moveOwner"){if(!isAdmin())return;st.owner=val("owner2");save();toast="Pelajar dipindahkan kepada "+ownerName(st.owner)+".";return go({page:"home",id:null,role:null})}
  if(a==="regForm")return go({page:"reg",id:null,role:null});
  if(a==="toIntro")return go({page:"intro",id:null,role:null});
  if(a==="toLogin"){if(view.page==="intro"&&firstGuide())return go({page:"guide",gk:"ibu",id:null,role:null});return go({page:"login",id:null,role:null})}
  if(a==="guide")return go({page:"guide",gk:"ibu",id:null,role:null});
  if(a==="login"){const u=slug(val("lu")),p=val("lp"),keep=document.getElementById("lr").checked;if(!u||!p){b.textContent="Isi nama pengguna dan kata laluan";return}
-  (async()=>{const ac=users().find(x=>x.user===u);if(ac&&await hashPw(u,p)===ac.hash){remember(keep?{a:"guru",u}:null);return go({page:"home",auth:"guru",user:u,id:null,role:null})}
+  (async()=>{let fr=null;try{if(navigator.onLine!==false&&!(!users().some(x=>x.user===u)&&data.students.some(x=>x.user===u&&x.ppin)))fr=await fbLogin(u,p)}catch(e){if(/TOO_MANY/.test(String(e))){b.textContent=fbMsg(e);return}}
+  if(fr){await fbEnter(fr);remember(keep?{a:"guru",u}:null);go({page:"home",auth:"guru",user:u,id:null,role:null});syRun(false);return}
+  const ac=users().find(x=>x.user===u);if(ac&&await hashPw(u,p)===ac.hash){remember(keep?{a:"guru",u}:null);return go({page:"home",auth:"guru",user:u,id:null,role:null})}
    const s=data.students.find(x=>x.user===u&&x.ppin&&x.ppin===p);if(s){remember(keep?{a:"parent",id:s.id}:null);view.id=s.id;return go({page:"room",tab:"rekod",auth:"parent",role:"parent"})}
    b.textContent="Nama pengguna atau PIN salah";})();return}
  if(a==="register"){const n=val("rn"),u=slug(val("ru")),p=val("rp");if(users().length)return;if(!n||!u){b.textContent="Isi nama guru dan nama pengguna";return}if(p.length<4){b.textContent="Kata laluan sekurang-kurangnya 4";return}if(p!==val("rp2")){b.textContent="Kata laluan tidak sama";return}
