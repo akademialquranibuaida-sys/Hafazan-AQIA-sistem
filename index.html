@@ -566,7 +566,7 @@ async function syPull(){
   Object.keys(t).forEach(id=>{const rk=o+"/"+id,rr=t[id];if(!rr||typeof rr!=="object")return;rr.id=rr.id||id;const rh=sh(rr),li=data.students.findIndex(x=>x.id===id),sn=SY.snap[rk];
    if(li<0){if(sn===undefined){data.students.push(syDefaults(rr));SY.snap[rk]=rh;ch=true}}
    else{const lh=sh(data.students[li]);if(sn===undefined){if(lh!==rh){data.students[li]=syDefaults(rr);ch=true}SY.snap[rk]=rh}else if(lh===sn&&rh!==sn){data.students[li]=syDefaults(rr);SY.snap[rk]=rh;ch=true}}});
-  for(let i=data.students.length-1;i>=0;i--){const s=data.students[i],rk=o+"/"+s.id;if(s.owner===o&&!t[s.id]&&SY.snap[rk]!==undefined&&sh(s)===SY.snap[rk]){data.students.splice(i,1);delete SY.snap[rk];ch=true}}
+  for(let i=data.students.length-1;i>=0;i--){const s=data.students[i],rk=o+"/"+s.id;if(s.owner===o&&!t[s.id]&&SY.snap[rk]!==undefined){data.students.splice(i,1);delete SY.snap[rk];ch=true}}
   SY.ts[o]=ts[o]}
  }finally{SY.applying=false}
  if(ch)save();return ch}
@@ -612,7 +612,7 @@ function fbCard(){
  h+=`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Aktif ✓ Disegerak "+at}</span><button class="alt" data-act="fbNow">Muat semula sekarang</button>`;
  users().filter(u=>u.role!=="admin").forEach(u=>{h+=`<div class="muted" style="margin-top:10px"><b>${esc(u.name)}</b> · ${u.fuid?"akaun awan ✓":"belum ada akaun awan"}</div><label>Kata laluan ${u.fuid?"baharu":"guru"}<input id="fbt-${esc(u.user)}" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-fbt="${esc(u.user)}">${u.fuid?"Tetapkan semula":"Aktifkan akaun awan"}</button>`});
  return h+`</section>`}
-function fbHomeLine(){if(!SY.on||isAdmin())return"";const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";return`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Data awan ✓ Disegerak "+at}</span>`}
+function fbHomeLine(){if(!SY.on||isAdmin())return"";const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";return`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Data awan ✓ Disegerak "+at}</span> <button class="alt" data-act="fbNow" style="padding:4px 10px;flex:0 0 auto">Muat semula</button>`}
 try{const f=JSON.parse(localStorage.getItem(FBS));if(f&&f.r&&view.auth==="guru"&&view.user===f.user&&users().some(x=>x.user===f.user)){SY.on=true;SY.ref=f.r;SY.uid=f.u;SY.user=f.user;SY.role=f.role;SY.snap=f.sn||{};SY.ts=f.ts||{};setTimeout(()=>syRun(false),800)}else if(f)localStorage.removeItem(FBS)}catch(e){}
 function bkCard(){
  const on=bkOk(),at=on&&data.cloud.bkAt?new Date(data.cloud.bkAt).toLocaleString("ms-MY",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"belum";
