@@ -394,6 +394,7 @@ function hariRumah(st){
  <section class="card today"><span>Baca ${st.repeat} kali. Tekan bulatan setiap kali habis baca.</span><button class="count" data-act="tap" aria-label="Tambah kiraan bacaan">${tap}</button><span class="muted">daripada ${st.repeat}</span></section>
  <section class="card"><h3>Bacaan di rumah</h3>${resButtons(pick)}<label>Catatan ibu bapa (tak wajib)<input id="note" maxlength="120" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveHome">Simpan latihan rumah</button>${r?`<button class="alt" data-act="delHome">Padam latihan rumah ini</button>`:""}</section>`;
 }
+function quranLink(){return `<section class="card"><a class="btn alt" target="_blank" rel="noopener" href="https://quran.com">📖 Buka Al-Quran (quran.com)</a></section>`}
 function mengajiRumah(st){
  const date=view.date||today(),g=(st.ngaji||{})[date],r=(st.homeNgaji||{})[date],all={...st.ngaji,...st.homeNgaji},p=r||g||all[Object.keys(all).filter(k=>k<=date).sort().pop()]||{book:1,page:1},pick=view.result||(r&&r.result);
  return `<section class="card"><h2>Mengaji di rumah</h2><label>Tarikh<input type="date" id="ndate" max="${today()}" value="${date}"></label>${g?guruBox(esc(ngajiText(g))):""}<label>Bacaan<select id="book">${opts(BUKU.map((b,i)=>[i,b]),p.book)}</select></label><label>Muka surat<input id="page" inputmode="numeric" maxlength="3" value="${esc(p.page)}"></label>${resButtons(pick)}<label>Catatan ibu bapa (tak wajib)<input id="note" maxlength="120" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveHomeNgaji">Simpan mengaji rumah</button>${r?`<button class="alt" data-act="delHomeNgaji">Padam mengaji rumah ini</button>`:""}</section>
@@ -1374,7 +1375,7 @@ function render(){
   const par=view.role==="parent";
   if(view.saved&&view.tab!=="rekod"){h+=pdfCard(st)}
   if(view.tab==="ngaji")h+=latihanCard()+tajCard(st);
-  if(view.tab==="hari")h+=(par?hariRumah(st):hari(st))+gameCard(st)+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+photoCard(st);else if(view.tab==="jadual")h+=kelas(st)+jadual(st);else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
+  if(view.tab==="hari")h+=(par?hariRumah(st):hari(st))+gameCard(st)+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+quranLink()+photoCard(st);else if(view.tab==="jadual")h+=kelas(st)+jadual(st);else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
  }
  if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined){const zs=me(),zl=zs&&(zs.photos||{})[view.date||today()];if(zl&&zl[view.zoom])h+=`<div class="zoomov"><img src="${zl[view.zoom]}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
  h+=bnav();document.body.classList.toggle("in",!!view.auth&&!["intro","login","reg","guide"].includes(view.page));
@@ -1463,7 +1464,7 @@ function report(st,span){
 /* nombor tempatan 01x ditukar kepada 601x */
 const waNum=n=>{let d=String(n||"").replace(/\D/g,"");if(d[0]==="0")d="6"+d;return d.length>=10&&d.length<=15?d:""};
 const waLink=(st,who)=>"https://wa.me/"+waNum(st[who])+"?text="+encodeURIComponent(report(st,view.span||1));
-function send(st){
+function send(st){return"";
  const span=view.span||1;
  return `<section class="card"><h3>Hantar ke WhatsApp</h3><div class="row">${[[1,"Hari ini"],[7,"Seminggu"],[31,"Sebulan"]].map(([v,t])=>`<button class="${span===v?"":"alt"}" data-span="${v}" aria-pressed="${span===v}">${t}</button>`).join("")}</div>
  ${[["guru","Guru"],["ibu","Ibu / Bapa"]].map(([k,t])=>`<label>No. WhatsApp ${t}<input id="wa-${k}" data-wa="${k}" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 012-345 6789" value="${esc(st[k]||"")}"></label><a class="btn gold" id="send-${k}" target="_blank" rel="noopener" href="${waLink(st,k)}"${waNum(st[k])?"":" hidden"}>Hantar kepada ${t}</a>`).join("")}
@@ -1674,7 +1675,7 @@ const EN={
 "Simpan mengaji":"Save recitation","Rekod mengaji terkini":"Latest recitation records","Belum ada rekod.":"No records yet.","Tarikh":"Date","Bacaan":"Reading","Al-Quran":"Al-Quran","Muka surat":"Page",
 "No. WhatsApp Guru":"Teacher's WhatsApp no.","No. WhatsApp Ibu / Bapa":"Parent's WhatsApp no.","Hantar kepada Ibu / Bapa":"Send to Parent","Emel ibu / bapa":"Parent's email","Hantar laporan melalui emel":"Send report by email",
 "Isi nombor sekali sahaja. Butang akan muncul. Bila WhatsApp terbuka, tekan butang hantar.":"Enter the number once. The button will appear. When WhatsApp opens, tap send.","WhatsApp tak terbuka?":"WhatsApp not opening?",
-"Hantar ke WhatsApp":"Send to WhatsApp","Seminggu":"One week","Sebulan":"One month","Hantar kepada Guru":"Send to Teacher","Salin laporan":"Copy report","Laporan":"Report",
+"Hantar ke WhatsApp":"Send to WhatsApp","Buka Al-Quran (quran.com)":"Open the Quran (quran.com)","Seminggu":"One week","Sebulan":"One month","Hantar kepada Guru":"Send to Teacher","Salin laporan":"Copy report","Laporan":"Report",
 "Latihan mengaji di rumah":"Recitation practice at home","Contoh: 012-345 6789":"Example: 012-345 6789",
 "Jadual kelas belum diisi.":"The class schedule has not been filled in.","Isi / ubah jadual kelas":"Fill in / change class schedule","Jadual kelas":"Class schedule","Masa":"Time","Tempat / pautan (tak wajib)":"Place / link (optional)","Simpan jadual kelas":"Save class schedule",
 "Jadual hafazan 7 hari":"7-day memorisation schedule","Jadual bergerak ikut kemampuan. Jika “Perlu ulang”, ayat sama keluar semula.":"The schedule moves according to ability. If marked “Needs repeat”, the same verse comes again.",
