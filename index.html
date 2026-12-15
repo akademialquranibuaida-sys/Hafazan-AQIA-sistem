@@ -583,6 +583,7 @@ async function syPush(){
   if(SY.snap._meta!==mh){await fbDb("PUT","adm/meta",clean(syMetaObj())||{});SY.snap._meta=mh;adm=true}
   if(adm)await fbDb("PUT","ts/_adm",Date.now())}
  for(const o of touched)await fbDb("PUT","ts/"+o,Date.now())}
+function payFill(){if(SY.role!=="admin"||!data.bayar||!(data.bayar.akaun||data.bayar.nama))return;let c=false;data.students.forEach(s=>{if(sh(s.pay||{})!==sh(data.bayar)){s.pay=JSON.parse(JSON.stringify(data.bayar));c=true}});if(c)save()}
 async function psAuto(){
  const mine=(SY.role==="admin"?data.students:data.students.filter(s=>s.owner===SY.user)).filter(s=>s.owner&&s.user&&/^\d{4}$/.test(s.ppin||"")&&s.fk!==hsh(s.user+"|"+s.ppin)).slice(0,4);let c=false;
  for(const s of mine){try{const fk=hsh(s.user+"|"+s.ppin);let uid=null,vv=0;
@@ -605,7 +606,7 @@ async function psRun(first){
  SY.snap._hn=sh(fin);syPersist();if(ch)save();return ch}
 async function syRun(manual){
  if(!SY.on||SY.busy)return;SY.busy=true;let ch=false;
- try{if(SY.role==="parent")ch=await psRun();else{await psAuto();ch=await syPull();await syPush()}SY.err="";SY.last=Date.now()}catch(e){SY.err=String(e)}
+ try{if(SY.role==="parent")ch=await psRun();else{await psAuto();payFill();ch=await syPull();await syPush()}SY.err="";SY.last=Date.now()}catch(e){SY.err=String(e)}
  SY.busy=false;syPersist();
  if(manual){toast=SY.err?fbMsg(SY.err):"Disegerak ✓";render()}
  else if(ch||SY.err){if(syTyping())SY.pend=true;else render()}}
