@@ -361,6 +361,34 @@ const mailKelas=st=>mailTo(st,"Peringatan kelas "+st.name+" - AQIA","Assalamuala
 const mailYuran=(st,ym)=>{const p=payOf(st)||{};return mailTo(st,"Peringatan yuran "+ymName(ym)+" - "+st.name,"Assalamualaikum.\n\nPeringatan mesra: yuran "+st.name+" bulan "+ymName(ym)+" ("+rm(st.fee)+") belum kami terima."+(p.akaun?"\n\nBayaran boleh dibuat ke:\n"+(p.bank||"Bank")+"\nNama akaun: "+(p.nama||"")+"\nNo akaun: "+p.akaun+"\n\nSila hantar bukti bayaran selepas membayar.":"")+"\n\nJika sudah membayar, abaikan emel ini."+SIGN)};
 const mailResit=(st,ym)=>mailTo(st,"Yuran diterima "+ymName(ym)+" - "+st.name,"Assalamualaikum.\n\nYuran "+st.name+" bulan "+ymName(ym)+" ("+rm(st.fee)+") telah kami terima."+SIGN);
 const remindLink=st=>"https://wa.me/"+waNum(st.ibu)+"?text="+encodeURIComponent("Assalamualaikum. Peringatan kelas AQIA untuk "+st.name+".\n"+clsText(st)+"\nTerima kasih.");
+const KS={H:"Hadir",T:"Tidak hadir",C:"Cuti / izin",X:"Kelas dibatalkan",G:"Kelas ganti"};
+const ksOpts=sel=>Object.keys(KS).map(k=>`<option value="${k}"${k===sel?" selected":""}>${KS[k]}</option>`).join("");
+const ksLine=(k,r)=>`<div class="day"><span>${nice(k)}</span><span><b>${KS[r.s]||""}</b>${r.s==="G"&&r.g?" → "+nice(r.g)+(r.gt?" jam "+esc(r.gt):""):""}${r.n?"<small> · "+esc(r.n)+"</small>":""}</span></div>`;
+function klsCard(st){
+ const kl=st.kls||{},ks=Object.keys(kl).sort().reverse().slice(0,10),d=today();
+ return `<section class="card"><h2>Kehadiran dan nota kelas</h2><span class="muted">Ibu bapa nampak ini dalam akaun mereka.</span>
+ <label>Tarikh kelas<input type="date" id="kdate" value="${d}"></label><label>Keadaan<select id="kst">${ksOpts("H")}</select></label>
+ <label>Catatan atau sebab (tak wajib)<input id="knote" maxlength="200" placeholder="Contoh: guru demam"></label>
+ <label>Tarikh kelas ganti (hanya untuk Kelas ganti)<input type="date" id="kg"></label><label>Jam kelas ganti<input type="time" id="kgt"></label>
+ <button class="gold" data-act="saveKls">Simpan</button>
+ ${ks.length?`<h3>Terkini</h3>${ks.map(k=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1;min-width:0">${ksLine(k,kl[k])}</div><button class="alt" data-kdel="${k}" style="flex:0 0 auto;padding:4px 10px">Padam</button></div>`).join("")}`:""}</section>`;
+}
+function klsAllCard(){
+ const n=data.students.filter(s=>isAdmin()||s.owner===view.user).length;if(!n)return"";
+ return `<section class="card"><details><summary>Batal atau ganti kelas (semua pelajar saya)</summary><span class="muted">Untuk ${n} pelajar. Ibu bapa nampak notis ini dalam akaun mereka.</span>
+ <label>Tarikh kelas<input type="date" id="ka-date" value="${today()}"></label><label>Keadaan<select id="ka-st"><option value="X">Kelas dibatalkan</option><option value="G">Kelas ganti</option></select></label>
+ <label>Sebab atau catatan<input id="ka-note" maxlength="200" placeholder="Contoh: cuti umum"></label><label>Tarikh kelas ganti (jika ganti)<input type="date" id="ka-g"></label><label>Jam kelas ganti<input type="time" id="ka-gt"></label>
+ <button class="gold" data-act="klsAll">Hantar kepada semua ibu bapa</button></details></section>`;
+}
+const klsSeenKey=st=>"aqia-kseen-"+st.id;
+function klsNew(st){let seen=0;try{seen=+localStorage.getItem(klsSeenKey(st))||0}catch(e){}return Object.values(st.kls||{}).filter(r=>(r.at||0)>seen).length}
+function klsParent(st){
+ const kl=st.kls||{},t=today(),ym=view.km||t.slice(0,7),up=Object.keys(kl).filter(k=>k>=t&&(kl[k].s==="X"||kl[k].s==="G")).sort(),mk=Object.keys(kl).filter(k=>k.slice(0,7)===ym).sort(),c={H:0,T:0,C:0};
+ mk.forEach(k=>{if(c[kl[k].s]!==undefined)c[kl[k].s]++});
+ let mx=0;Object.values(kl).forEach(r=>{if((r.at||0)>mx)mx=r.at});try{localStorage.setItem(klsSeenKey(st),String(Math.max(mx,+localStorage.getItem(klsSeenKey(st))||0)))}catch(e){}
+ return (up.length?`<section class="card"><h2>Notis kelas</h2>${up.map(k=>ksLine(k,kl[k])).join("")}</section>`:"")+
+ `<section class="card"><h2>Kehadiran</h2>${monthNav("km",ym)}<div class="asum"><span>Hadir <b>${c.H}</b></span><span>Cuti <b>${c.C}</b></span><span>Tidak <b>${c.T}</b></span></div>${mk.map(k=>ksLine(k,kl[k])).join("")||`<span class="muted">Belum ada catatan bulan ini.</span>`}</section>`;
+}
 function kelas(st){
  const par=view.role==="parent",c=st.cls||{days:[],time:"",place:""};
  return `<section class="card"><h2>Jadual kelas</h2>${hasCls(st)?`<p>${esc(clsText(st))}</p><a class="btn gold" target="_blank" rel="noopener" href="${esc(calLink(st))}">🔔 Pasang peringatan di kalendar</a>${par?"":`<a class="btn alt" target="_blank" rel="noopener" href="${esc(remindLink(st))}">Hantar peringatan WhatsApp kepada ibu bapa</a>${okEm(st.emel)?`<a class="btn alt" href="${esc(mailKelas(st))}">Hantar peringatan melalui emel</a>`:`<span class="muted">Isi emel ibu bapa di bahagian Hantar untuk guna emel.</span>`}`}<span class="muted">Untuk bunyi peringatan, tekan butang kalendar dan simpan dalam Google Calendar.</span>`:`<p>Jadual kelas belum diisi.</p>`}
@@ -1360,6 +1388,7 @@ function render(){
   ${myAtt()}
   ${fbHomeLine()}
   ${classCard()}
+  ${klsAllCard()}
   <section class="card"><details><summary>Simpan salinan / masukkan kod bilik</summary><p class="muted">Rekod disimpan dalam telefon ini sahaja. Salin kod ini dan simpan di WhatsApp sebagai salinan.</p><button class="alt" data-act="backup">Salin kod simpanan</button><label>Tampal kod simpanan di sini<textarea id="code" rows="3"></textarea></label><button class="alt" data-act="restore">Masukkan semula rekod</button></details></section>`;
  }else if(view.page==="admin"&&isAdmin()){
   h+=adminPage();
@@ -1372,11 +1401,11 @@ function render(){
  }else if(view.page==="lock"){
   h+=`<section class="card"><h2>Bilik ${esc(st.name)}</h2><label>Kod guru atau kod ibu bapa<input id="try" type="password" inputmode="numeric" maxlength="4"></label><button class="gold" data-act="unlock">Masuk</button>${st.pin?"":`<label>Guru: cipta kod guru dahulu<input id="newpin" type="password" inputmode="numeric" maxlength="4"></label><button class="alt" data-act="setPin">Simpan kod guru & masuk</button>`}<button class="alt" data-act="home">Kembali</button></section>`;
  }else{
-  h+=`<button class="gold" data-act="home">${view.role==="parent"?"Log keluar":"← Keluar bilik"}</button><nav>${[["hari","Hafazan","🌟"],["ngaji","Mengaji","📖"],["jadual","Jadual","🗓️"],["rekod","Rekod","📝"],...(view.role==="parent"?[["yuran","Yuran","💰"]]:[])].map(([k,t,e])=>`<button data-tab="${k}" aria-current="${view.tab===k}"><i>${e}</i>${t}</button>`).join("")}</nav>`;
+  h+=`<button class="gold" data-act="home">${view.role==="parent"?"Log keluar":"← Keluar bilik"}</button><nav>${[["hari","Hafazan","🌟"],["ngaji","Mengaji","📖"],["jadual","Jadual","🗓️"],["rekod","Rekod","📝"],...(view.role==="parent"?[["yuran","Yuran","💰"]]:[])].map(([k,t,e])=>`<button data-tab="${k}" aria-current="${view.tab===k}"><i>${e}</i>${t}</button>`).join("")}</nav>`+(view.role==="parent"&&view.tab!=="jadual"&&me()&&klsNew(me())?`<section class="card"><b>🔔 Ada kemas kini kehadiran atau kelas.</b> <span class="muted">Buka tab Jadual.</span></section>`:"");
   const par=view.role==="parent";
   if(view.saved&&view.tab!=="rekod"){h+=pdfCard(st)}
   if(view.tab==="ngaji")h+=latihanCard()+tajCard(st);
-  if(view.tab==="hari")h+=(par?hariRumah(st):hari(st))+gameCard(st)+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+quranLink()+photoCard(st);else if(view.tab==="jadual")h+=kelas(st)+jadual(st);else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
+  if(view.tab==="hari")h+=(par?hariRumah(st):hari(st))+gameCard(st)+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+quranLink()+photoCard(st);else if(view.tab==="jadual")h+=(par?klsParent(st):klsCard(st))+kelas(st)+jadual(st);else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
  }
  if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined){const zs=me(),zl=zs&&(zs.photos||{})[view.date||today()];if(zl&&zl[view.zoom])h+=`<div class="zoomov"><img src="${zl[view.zoom]}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
  h+=bnav();document.body.classList.toggle("in",!!view.auth&&!["intro","login","reg","guide"].includes(view.page));
@@ -1503,6 +1532,8 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.bn){const k=d.bn;if(k==="out")return logout();if(k==="home")return go({page:"home",id:null,role:null});if(k==="myatt"){if(view.page!=="home")go({page:"home",id:null,role:null});const e=document.getElementById("myatt");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});return}if(!isAdmin())return;go({page:"admin",at:k,id:null,role:null});if(k==="hadir")pullAtt();return}
  if(d.gk){view.gk=d.gk;return render()}
  if(d.zoom!==undefined){view.zoom=+d.zoom;return render()}
+ if(d.km){const t0=view.km||today().slice(0,7);view.km=shiftMonth(t0,+d.km).slice(0,7);return render()}
+ if(d.kdel!==undefined){const s0=me();if(!s0||view.role==="parent")return;if(s0.kls){delete s0.kls[d.kdel];save()}return render()}
  if(d.pdel!==undefined){if(view.role==="parent")return;const k=(view.date||today())+"|"+d.pdel;if(view.sureP!==k){view.sureP=k;return render()}const dd=view.date||today(),a2=(st.photos||{})[dd]||[];a2.splice(+d.pdel,1);if(!a2.length)delete st.photos[dd];view.sureP=null;save();toast="Gambar dibuang.";return render()}
  if(d.rcpt){if(!isAdmin())return;const s1=data.students.find(x=>x.id===d.rcpt);if(!s1)return;b.textContent="Menyediakan…";buildReceipt(s1,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Resit gagal disediakan. Cuba lagi."});return}
  if(d.slip){if(!isAdmin())return;const u=users().find(x=>x.user===d.slip);if(!u)return;b.textContent="Menyediakan…";buildSlip(u,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Slip gagal disediakan. Cuba lagi."});return}
@@ -1591,6 +1622,11 @@ document.getElementById("app").addEventListener("click",e=>{
   let rec;if(ng){const page=parseInt(val("page")),book=+val("book");if(!(page>0)||(book===0&&page>604)){b.textContent="Semak muka surat";return}rec={book,page}}else{const l=old||lesson(st,date);rec={type:l.type,s:l.s,from:l.from,to:l.to}}
   (st[key]=st[key]||{})[date]={...rec,result:res,note:val("note"),up:Date.now()};save();view.saved=true;pdfOut=null;view.result=null;toast="Latihan di rumah disimpan.";render();window.scrollTo(0,0);return}
  if(a==="delHome"||a==="delHomeNgaji"){delete st[a==="delHome"?"home":"homeNgaji"][view.date||today()];save();view.result=null;toast="Latihan rumah dipadam.";return render()}
+ if(a==="saveKls"){const s0=me();if(!s0||view.role==="parent")return;const dt=val("kdate"),sv=val("kst"),g=val("kg");if(!/^\d{4}-\d\d-\d\d$/.test(dt)||!KS[sv]){b.textContent="Pilih tarikh dan keadaan";return}if(sv==="G"&&!g){b.textContent="Isi tarikh kelas ganti";return}
+  s0.kls=s0.kls||{};s0.kls[dt]={s:sv,n:val("knote").slice(0,200),...(sv==="G"?{g,gt:val("kgt")}:{}),at:Date.now(),by:guruName()||""};save();toast="Disimpan. Ibu bapa akan nampak.";return render()}
+ if(a==="klsAll"){const dt=val("ka-date"),sv=val("ka-st"),g=val("ka-g"),list=data.students.filter(x=>isAdmin()||x.owner===view.user);if(!/^\d{4}-\d\d-\d\d$/.test(dt)||!KS[sv]||!list.length)return;if(sv==="G"&&!g){b.textContent="Isi tarikh kelas ganti";return}
+  if(!view.sureK){view.sureK=1;b.textContent="Tekan sekali lagi untuk hantar kepada "+list.length+" pelajar";return}view.sureK=0;
+  const o={s:sv,n:val("ka-note").slice(0,200),...(sv==="G"?{g,gt:val("ka-gt")}:{}),at:Date.now(),by:guruName()||""};list.forEach(x=>{x.kls=x.kls||{};x.kls[dt]={...o}});save();toast="Notis dihantar kepada "+list.length+" pelajar.";return render()}
  if(a==="saveCls"){const days=[...document.querySelectorAll("[data-day]:checked")].map(e=>+e.dataset.day),time=val("ctime");if(!days.length||!time){b.textContent="Pilih hari dan masa dahulu";return}st.cls={days,time,place:val("cplace")};save();toast="Jadual kelas disimpan.";render();window.scrollTo(0,0);return}
  if(a==="saveNgaji"){const date=view.date||today(),old=(st.ngaji||{})[date],res=view.result||(old&&old.result),page=parseInt(val("page"));if(!res){b.textContent="Pilih dahulu: Lancar / Kurang / Ulang";return}if(!(page>0)){b.textContent="Isi muka surat";return}if(+val("book")===0&&page>604){b.textContent="Muka surat Al-Quran: 1 hingga 604";return}
   (st.ngaji=st.ngaji||{})[date]={book:+val("book"),page,result:res,gred:val("gred"),note:val("note"),by:val("by"),up:Date.now()};st.lastBy=val("by");save();view.saved=true;pdfOut=null;view.result=null;toast="Rekod mengaji disimpan.";render();window.scrollTo(0,0);return}
