@@ -1953,6 +1953,7 @@ function trTree(root){if(LANG!=="en"||!root)return;if(root.nodeType===3){trNode(
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(trNode);
  [root,...root.querySelectorAll("[placeholder],[aria-label],[title]")].forEach(el=>["placeholder","aria-label","title"].forEach(k=>{const v=el.getAttribute&&el.getAttribute(k);if(v){const r=trs(v);if(r!==v)el.setAttribute(k,r)}}))}
 const LOBS=new MutationObserver(ms=>{if(LANG!=="en")return;LOBS.disconnect();try{ms.forEach(m=>{if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(trTree)})}catch(e){}LOBS.observe(document.body,{childList:true,subtree:true,characterData:true})});
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v38";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
