@@ -387,6 +387,9 @@ function remList(){
 }
 const reminders=()=>remList().join("");
 const remN=()=>remList().length;
+const remSig=()=>{const t=remList().join("|");let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return today()+":"+h};
+const remNew=()=>{if(!remN())return 0;try{return localStorage.getItem("aqia-notis-seen")===remSig()?0:remN()}catch(e){return remN()}};
+const remSeen=()=>{try{localStorage.setItem("aqia-notis-seen",remSig())}catch(e){}};
 function calLink(st){
  const d=new Date();while(!st.cls.days.includes(d.getDay()))d.setDate(d.getDate()+1);
  const[h,m]=st.cls.time.split(":").map(Number),a=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m),b=new Date(+a+3600000),f=x=>iso(x).replace(/-/g,"")+"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+"00";
@@ -1065,7 +1068,7 @@ const latihanCard=()=>`<section class="card"><h3>Latihan bacaan AQIA</h3><div st
 const IC={notis:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',hadir:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 16l2 2 4-4"/>',wang:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',guru:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5.5a3 3 0 010 5.5M18.5 14.5c1.8.7 3 2.5 3 5.5"/>',out:'<path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/>'};
 function bnav(){
  if(view.auth!=="guru"||!["home","admin","notis"].includes(view.page))return "";
- const adm=isAdmin(),cur=view.page==="home"?"home":view.page==="notis"?"notis":(view.at||"guru"),nt=["notis","Notis"+(remN()?" ●":"")],items=adm?[["home","Pelajar"],["hadir","Kehadiran"],["wang","Kewangan"+(bkNew()?" ●":"")],["guru","Guru"],nt]:[["home","Pelajar"],["myatt","Kehadiran"],nt,["out","Keluar"]];
+ const adm=isAdmin(),cur=view.page==="home"?"home":view.page==="notis"?"notis":(view.at||"guru"),nt=["notis","Notis"+(remNew()?" ●":"")],items=adm?[["home","Pelajar"],["hadir","Kehadiran"],["wang","Kewangan"+(bkNew()?" ●":"")],["guru","Guru"],nt]:[["home","Pelajar"],["myatt","Kehadiran"],nt,["out","Keluar"]];
  return `<div class="bnav" role="navigation" aria-label="Menu utama">${items.map(([k,t])=>`<button data-bn="${k}" aria-current="${k===cur&&k!=="myatt"&&k!=="out"}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k==="myatt"?"hadir":k]}</svg>${t}</button>`).join("")}</div>`;
 }
 /* ===== GAME HAFAZAN SUARA ===== */
@@ -1516,7 +1519,7 @@ function render(){
  }else if(view.page==="reg"){
   h+=`<section class="card"><h2>Daftar akaun guru</h2><span class="muted">Akaun pertama menjadi akaun admin.</span><label>Nama guru<input id="rn" maxlength="40" autocomplete="name"></label><label>Nama pengguna<input id="ru" autocapitalize="none" maxlength="30" autocomplete="username"></label><label>Kata laluan atau PIN (sekurang-kurangnya 4)<input id="rp" type="password" maxlength="40" autocomplete="new-password"></label><label>Ulang kata laluan<input id="rp2" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-act="register">Daftar</button><button class="alt" data-act="toLogin">Kembali</button><span class="muted">Catat kata laluan ini. Kalau lupa, ia tak boleh ditetapkan semula tanpa memadam data telefon ini.</span></section>`;
  }else if(view.page==="home"){
-  h+=`<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="color:var(--card);font-weight:800">${esc(guruName()||"Guru")}${isAdmin()?" · Admin":""}</span><button class="alt" data-act="logout" style="flex:0 0 120px;background:transparent;color:var(--card);border-color:var(--gold)">Log keluar</button></div><button class="alt" data-act="pdpaView" style="background:transparent;color:var(--card);border-color:var(--gold)">Perakuan PDPA</button><button class="alt" data-act="rateOpen" style="background:transparent;color:var(--card);border-color:var(--gold)">⭐ Beri rating app</button>`+(remN()?`<button class="alt" data-bn="notis" style="background:#fbefc7;color:#2a2a1f;border-color:var(--gold)">🔔 ${remN()} peringatan kelas · Buka Notis</button>`:"")+`<section class="card"><details data-hd="p"${hd("p",1)}><summary><h2 style="display:inline">Pelajar (${visible().length})</h2></summary>${visible().length?`<div class="sgrid">`+visible().map(s=>`<button class="sbox" data-go="${s.id}">${avt(s)}<b>${esc(s.name)}</b><small>${[s.prog==="mengaji"?((s.ngaji||{})[today()]?"Sudah mengaji hari ini ✓":"Belum mengaji hari ini"):(s.records[today()]?"Sudah hafal hari ini ✓":"Belum hafal hari ini"),s.prog?progTag(s):"",isAdmin()?esc(ownerName(s.owner)):""].filter(Boolean).join(" · ")}</small></button>`).join("")+`</div>`:`<p>Belum ada pelajar. Tekan butang di bawah untuk tambah pelajar pertama.</p>`}</details>
+  h+=`<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="color:var(--card);font-weight:800">${esc(guruName()||"Guru")}${isAdmin()?" · Admin":""}</span><button class="alt" data-act="logout" style="flex:0 0 120px;background:transparent;color:var(--card);border-color:var(--gold)">Log keluar</button></div><button class="alt" data-act="pdpaView" style="background:transparent;color:var(--card);border-color:var(--gold)">Perakuan PDPA</button><button class="alt" data-act="rateOpen" style="background:transparent;color:var(--card);border-color:var(--gold)">⭐ Beri rating app</button>`+(remNew()?`<button class="alt" data-bn="notis" style="background:#fbefc7;color:#2a2a1f;border-color:var(--gold)">🔔 ${remNew()} peringatan kelas · Buka Notis</button>`:"")+`<section class="card"><details data-hd="p"${hd("p",1)}><summary><h2 style="display:inline">Pelajar (${visible().length})</h2></summary>${visible().length?`<div class="sgrid">`+visible().map(s=>`<button class="sbox" data-go="${s.id}">${avt(s)}<b>${esc(s.name)}</b><small>${[s.prog==="mengaji"?((s.ngaji||{})[today()]?"Sudah mengaji hari ini ✓":"Belum mengaji hari ini"):(s.records[today()]?"Sudah hafal hari ini ✓":"Belum hafal hari ini"),s.prog?progTag(s):"",isAdmin()?esc(ownerName(s.owner)):""].filter(Boolean).join(" · ")}</small></button>`).join("")+`</div>`:`<p>Belum ada pelajar. Tekan butang di bawah untuk tambah pelajar pertama.</p>`}</details>
   <button class="gold" data-act="new">+ Tambah pelajar baru</button>${isAdmin()?``:`<span class="muted">Kehadiran anda bulan ini: ${attCount(view.user,today().slice(0,7)).H} hari hadir.</span>`}</section>
   ${myAtt()}
   ${fbHomeLine()}
@@ -1524,7 +1527,7 @@ function render(){
   ${klsAllCard()}
   <section class="card"><details><summary>Simpan salinan / masukkan kod bilik</summary><p class="muted">Rekod disimpan dalam telefon ini sahaja. Salin kod ini dan simpan di WhatsApp sebagai salinan.</p><button class="alt" data-act="backup">Salin kod simpanan</button><label>Tampal kod simpanan di sini<textarea id="code" rows="3"></textarea></label><button class="alt" data-act="restore">Masukkan semula rekod</button></details></section>`;
  }else if(view.page==="notis"&&view.auth==="guru"){
-  h+=`<section class="card"><h2>Notis</h2>${remList().join("")||"<p>Tiada peringatan kelas untuk hari ini atau esok.</p>"}<span class="muted">Peringatan kelas hari ini dan esok bagi pelajar anda.</span></section>`;
+  remSeen();h+=`<section class="card"><h2>Notis</h2>${remList().join("")||"<p>Tiada peringatan kelas untuk hari ini atau esok.</p>"}<span class="muted">Peringatan kelas hari ini dan esok bagi pelajar anda.</span></section>`;
  }else if(view.page==="admin"&&isAdmin()){
   h+=adminPage();
  }else if(view.page==="latihan"){
@@ -2005,7 +2008,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v46";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v47";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
