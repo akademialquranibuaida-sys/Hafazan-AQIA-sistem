@@ -368,7 +368,7 @@ function adminPage(){
   if(sel){const c=attCount(sel.user,ym),t=waNum(sel.tel),txt=`Salam ${sel.name}. Ringkasan kehadiran ${ymName(ym)} di AQIA: hadir ${c.H} hari, cuti ${c.C} hari, tidak hadir ${c.T} hari. Terima kasih.`;
    one=`<section class="card"><h3>${esc(sel.name)}</h3>${monthNav("am",ym)}${attMonth(sel,ym,"cyc")}<button class="gold" data-attpdf="${esc(sel.user)}">Muat turun ringkasan ${esc(sel.name)} (PDF)</button>${t?`<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(txt)}">Hantar ringkasan melalui WhatsApp</a>`:""}</section>`}
   const manual=`<textarea id="attin" rows="3" placeholder="Tampal mesej atau kod kehadiran daripada guru"></textarea><button class="gold" data-act="getAtt">Masukkan kehadiran</button>`,oldT=data.users.some(x=>x.role!=="admin"&&!x.fbKey);
-  body=stat+(cloudOn()?(oldT?`<section class="card"><details><summary>Ada guru belum guna kod baharu?</summary><p class="muted">Beri guru itu kod akaun guru yang baharu. Sementara itu, kehadirannya boleh dimasukkan secara manual di sini.</p>${manual}</details></section>`:""):`<section class="card"><h3>Terima kehadiran daripada guru</h3>${manual}</section>`)+mx+pick+one;
+  body=stat+gPdfAdmin(ym)+(cloudOn()?(oldT?`<section class="card"><details><summary>Ada guru belum guna kod baharu?</summary><p class="muted">Beri guru itu kod akaun guru yang baharu. Sementara itu, kehadirannya boleh dimasukkan secara manual di sini.</p>${manual}</details></section>`:""):`<section class="card"><h3>Terima kehadiran daripada guru</h3>${manual}</section>`)+mx+pick+one;
  }else{
   const st=data.students,F=fin(wm),tot=F.tot,paid=F.paid;
   body=yuranTahun()+`<section class="card"><div class="row"><button class="alt" data-ym="-1">←</button><h3 style="flex:3;text-align:center;margin:0;align-self:center">${ymName(wm)}</h3><button class="alt" data-ym="1">→</button></div>
@@ -406,7 +406,7 @@ const hasH=st=>(st&&st.prog)!=="mengaji",hasN=st=>(st&&st.prog)!=="hafazan",prog
 const progTag=st=>st.prog==="mengaji"?"Mengaji":st.prog==="hafazan"?"Hafazan":"";
 const KS={H:"Hadir",T:"Tidak hadir",C:"Cuti / izin",X:"Kelas dibatalkan",G:"Kelas ganti"};
 const ksOpts=sel=>Object.keys(KS).map(k=>`<option value="${k}"${k===sel?" selected":""}>${KS[k]}</option>`).join("");
-const ksLine=(k,r)=>`<div class="day"><span>${nice(k)}</span><span><b>${KS[r.s]||""}</b>${r.s==="G"&&r.g?" → "+nice(r.g)+(r.gt?" jam "+esc(r.gt):""):""}${r.n?"<small> · "+esc(r.n)+"</small>":""}</span></div>`;
+const ksLine=(k,r)=>`<div class="day"><span>${nice(k.slice(0,10))}</span><span><b>${KS[r.s]||""}</b>${r.s==="G"&&r.g?" → "+nice(r.g)+(r.gt?" jam "+esc(r.gt):""):""}${r.n?"<small> · "+esc(r.n)+"</small>":""}</span></div>`;
 function klsCard(st){
  const kl=st.kls||{},ks=Object.keys(kl).sort().reverse().slice(0,10),d=today();
  return `<section class="card"><h2>Kehadiran dan nota kelas</h2><span class="muted">Ibu bapa nampak ini dalam akaun mereka.</span>
@@ -416,6 +416,74 @@ function klsCard(st){
  <button class="gold" data-act="saveKls">Simpan</button>
  ${ks.length?`<h3>Terkini</h3>${ks.map(k=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1;min-width:0">${ksLine(k,kl[k])}</div><button class="alt" data-kdel="${k}" style="flex:0 0 auto;padding:4px 10px">Padam</button></div>`).join("")}`:""}</section>`;
 }
+function gInfoCard(){
+ const u=meU();if(!u)return"";const adm=u.role==="admin",cl=cloudOn()&&u.fbKey,at=u.gpAt?new Date(u.gpAt):null;
+ return `<section class="card"><details data-hd="gi"${hd("gi",0)}><summary><b>Maklumat saya</b> <span class="muted">· ${esc(u.tel&&u.ic?"Sudah lengkap":"Sila lengkapkan")}</span></summary>
+ <label>Nama penuh<input id="gi-name" data-gi="name" maxlength="60" autocomplete="name" value="${esc(u.name||"")}"></label>
+ <label>No WhatsApp<input id="gi-tel" data-gi="tel" type="tel" inputmode="tel" maxlength="20" placeholder="01x-xxxxxxx" autocomplete="tel" value="${esc(u.tel||"")}"></label>
+ <label>No kad pengenalan (IC)<input id="gi-ic" data-gi="ic" inputmode="numeric" maxlength="14" placeholder="000000-00-0000" value="${esc(u.ic||"")}"></label>
+ <label>Alamat<input id="gi-alamat" data-gi="alamat" maxlength="200" autocomplete="street-address" value="${esc(u.alamat||"")}"></label>
+ <span id="gimsg" class="muted ${u.gpDirty?"nok":""}" role="status">${adm?"Maklumat anda disimpan.":cl?(u.gpDirty?"Belum dihantar. Akan dihantar semula apabila ada internet.":(at?"Dihantar kepada admin ✓ ("+pad2(at.getHours())+":"+pad2(at.getMinutes())+")":"Akan dihantar kepada admin secara automatik.")):"Sambungan awan belum aktif. Tekan butang di bawah untuk hantar kepada admin melalui WhatsApp."}</span>
+ ${cl||adm?"":`<a class="btn gold" id="gi-wa" target="_blank" rel="noopener" href="${esc(gInfoLink(u))}">Hantar maklumat kepada admin</a>`}</details></section>`;
+}
+const gInfoLink=u=>"https://wa.me/"+waNum(data.adminTel)+"?text="+encodeURIComponent("Maklumat guru AQIA\nNama: "+(u.name||"")+"\nNo WhatsApp: "+(u.tel||"")+"\nNo IC: "+(u.ic||"")+"\nAlamat: "+(u.alamat||"")+"\n\nTerima kasih.");
+async function pushGP(u){
+ if(!cloudOn()||!u||!u.fbKey)return;u.gpDirty=1;
+ try{const at=Date.now(),r=await fetch(cdb()+"/att/"+u.fbKey+"/_p.json",{method:"PUT",body:JSON.stringify({name:String(u.name||"").slice(0,60),tel:String(u.tel||"").slice(0,20),ic:String(u.ic||"").slice(0,14),alamat:String(u.alamat||"").slice(0,200),at})});if(!r.ok)throw 0;delete u.gpDirty;u.gpAt=at}catch(e){u.gpDirty=1}
+ save();const m=document.getElementById("gimsg");if(m){m.className="muted "+(u.gpDirty?"nok":"");m.textContent=u.gpDirty?"Belum dihantar. Akan dihantar semula apabila ada internet.":"Dihantar kepada admin ✓ ("+pad2(new Date(u.gpAt).getHours())+":"+pad2(new Date(u.gpAt).getMinutes())+")"}
+}
+let gpT=0;
+document.getElementById("app").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.gi;if(!k)return;const u=meU();if(!u)return;
+ const v=e.target.value;u[k]=k==="name"?v.slice(0,60):k==="tel"?v.slice(0,20):k==="ic"?v.slice(0,14):v.slice(0,200);u.gpAt=0;save();const a=document.getElementById("gi-wa");if(a)a.href=gInfoLink(u);
+ if(u.role==="admin")return;clearTimeout(gpT);gpT=setTimeout(()=>pushGP(u),1500)});
+function ibuCard(st){
+ if(view.role==="parent")return"";
+ return `<section class="card"><h3>Maklumat ibu bapa</h3><label>No. WhatsApp ibu bapa<input id="ibu-wa" data-ibu="ibu" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 012-345 6789" value="${esc(st.ibu||"")}"></label><label>Emel ibu bapa (tak wajib)<input id="ibu-em" data-ibu="emel" type="email" inputmode="email" autocapitalize="none" maxlength="80" placeholder="nama@gmail.com" value="${esc(st.emel||"")}"></label><span class="muted">${waNum(st.ibu)?"Nombor disimpan. Butang peringatan kelas akan terus ke nombor ini.":"Isi nombor supaya butang peringatan WhatsApp terus ke ibu bapa."}</span></section>`;
+}
+/* PDF kehadiran guru: simpan dalam telefon guru; hantar ke admin melalui awan bila aktif; boleh kongsi melalui WhatsApp */
+const APK="aqia-attpdf";
+function apGet(){try{return JSON.parse(localStorage.getItem(APK)||"{}")||{}}catch(e){return{}}}
+function apBlob(d){const b=atob(String(d).split(",")[1]||""),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"application/pdf"})}
+function apOpen(r){try{const url=URL.createObjectURL(apBlob(r.d)),l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.download=r.name||"kehadiran.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(x){}}
+function gPdfBlock(u){
+ const ym=view.apym||today().slice(0,7),all=apGet(),ks=Object.keys(all).filter(k=>k.slice(-(u.user.length+1))==="|"+u.user).sort().reverse(),cl=cloudOn()&&u.fbKey,canShare=!!(navigator.canShare&&navigator.share);
+ return `<details data-hd="ap"${hd("ap",0)}><summary>Muat naik PDF kehadiran saya</summary><span class="muted">Pilih bulan dan fail PDF. Maksimum 1.5 MB. ${cl?"PDF dihantar kepada admin secara automatik.":"Sambungan awan belum aktif, jadi tekan Kongsi untuk hantar kepada admin melalui WhatsApp."}</span>
+ <label>Bulan<input type="month" id="attym" value="${ym}"></label>
+ <label class="alt btn upl">+ Pilih fail PDF<input id="attpdf" type="file" accept="application/pdf,.pdf" hidden></label><span id="attmsg" class="muted" role="status">${esc(view.apmsg||"")}</span>
+ ${ks.length?ks.map(k=>{const r=all[k],m=k.split("|")[0];return `<div class="row" style="align-items:center;flex-wrap:wrap"><div style="flex:1 1 100%;min-width:0;overflow-wrap:anywhere"><b>${esc(ymName(m))}</b> <small>${esc(r.name)} · ${Math.max(1,Math.round(r.size/1024))} KB${r.sent?" · dihantar ✓":""}</small></div><button class="alt" data-apo="${esc(k)}">Buka</button>${canShare?`<button class="alt" data-aps="${esc(k)}">Kongsi</button>`:""}${cl?`<button class="alt" data-apr="${esc(k)}">Hantar semula</button>`:""}<button class="alt" data-apd="${esc(k)}">Padam</button></div>`}).join(""):`<span class="muted">Belum ada PDF dimuat naik.</span>`}</details>`;
+}
+let GPDF={};
+function gPdfAdmin(ym){
+ if(!isAdmin()||!cloudOn())return"";
+ const gs=users().filter(x=>x.role!=="admin"&&x.fbKey),got=GPDF[ym]||{};
+ return `<section class="card"><h3>PDF kehadiran guru · ${ymName(ym)}</h3><button class="alt" data-act="gpdfGet">Semak PDF yang dihantar</button><span id="gpmsg" class="muted" role="status">${esc(view.gpmsg||"")}</span>${gs.map(u=>{const r=got[u.user];return `<div class="day"><span>${esc(u.name)}<small>${r===undefined?"Belum disemak":r?esc(r.name)+" · "+Math.max(1,Math.round(r.size/1024))+" KB":"Belum hantar"}</small></span>${r?`<button class="alt" data-gpo="${esc(u.user)}">Buka</button>`:""}</div>`}).join("")}</section>`;
+}
+async function gPdfSend(k,quiet){
+ const all=apGet(),r=all[k];if(!r)return false;const[ym,us]=k.split("|"),u=users().find(x=>x.user===us);
+ if(!cloudOn()||!u||!u.fbKey)return false;
+ try{const x=await fetch(cdb()+"/pdf/"+u.fbKey+"/"+ym+".json",{method:"PUT",body:JSON.stringify({name:r.name,size:r.size,at:r.at,d:r.d})});if(!x.ok)throw 0;r.sent=Date.now();localStorage.setItem(APK,JSON.stringify(all));return true}catch(e){return false}
+}
+(function(){const A=document.getElementById("app");
+ A.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="attym"){view.apym=t.value;return}
+  if(t.id==="attpdf"){const f=t.files&&t.files[0];if(!f)return;const ym=(document.getElementById("attym").value||today().slice(0,7));
+   if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){view.apmsg="Fail mesti PDF.";return render()}
+   if(f.size>1.5*1024*1024){view.apmsg="Fail terlalu besar. Maksimum 1.5 MB.";return render()}
+   const fr=new FileReader();fr.onload=async()=>{const all=apGet(),u=view.user,k=ym+"|"+u;all[k]={name:f.name.slice(0,80),size:f.size,at:Date.now(),d:fr.result};
+    try{localStorage.setItem(APK,JSON.stringify(all));view.apmsg="PDF "+ymName(ym)+" disimpan."}catch(x){view.apmsg="Ruang telefon penuh. PDF tidak disimpan.";return render()}
+    render();const ok=await gPdfSend(k);view.apmsg=ok?"PDF "+ymName(ym)+" dihantar kepada admin ✓":(cloudOn()?"PDF disimpan, tapi gagal dihantar. Tekan Hantar semula bila ada internet.":"PDF disimpan dalam telefon ini.");render()};
+   fr.onerror=()=>{view.apmsg="Gagal baca fail.";render()};fr.readAsDataURL(f);return}
+  if(t.dataset&&t.dataset.ibu){const st=me();if(!st||view.role==="parent")return;if(t.dataset.ibu==="ibu")st.ibu=t.value.trim();else st.emel=t.value.trim();save();render()}});
+ A.addEventListener("click",async e=>{const o=e.target.closest("[data-apo]"),d=e.target.closest("[data-apd]"),sh=e.target.closest("[data-aps]"),rs=e.target.closest("[data-apr]"),go=e.target.closest("[data-gpo]"),gg=e.target.closest('[data-act="gpdfGet"]');
+  if(o){const r=apGet()[o.dataset.apo];if(r)apOpen(r);return}
+  if(sh){const r=apGet()[sh.dataset.aps];if(!r)return;try{const f=new File([apBlob(r.d)],r.name||"kehadiran.pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Kehadiran guru"})}catch(x){}return}
+  if(rs){const k=rs.dataset.apr;view.apmsg="Menghantar...";render();const ok=await gPdfSend(k);view.apmsg=ok?"PDF dihantar kepada admin ✓":"Gagal dihantar. Semak internet.";render();return}
+  if(d){if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent="Tekan lagi";return}const all=apGet();delete all[d.dataset.apd];try{localStorage.setItem(APK,JSON.stringify(all))}catch(x){}view.apmsg="";render();return}
+  if(gg){e.stopImmediatePropagation();const ym=(view.adate||today()).slice(0,7),got=GPDF[ym]={};view.gpmsg="Menyemak...";render();let fail=0;
+   for(const u of users().filter(x=>x.role!=="admin"&&x.fbKey)){try{const x=await fetch(cdb()+"/pdf/"+u.fbKey+"/"+ym+".json");if(!x.ok)throw 0;const j=await x.json();got[u.user]=j&&j.d?j:null}catch(z){fail++;got[u.user]=null}}
+   view.gpmsg=fail?"Ada guru yang tak dapat disemak. Semak internet dan Rules Firebase.":"Selesai disemak.";render();return}
+  if(go){const r=(GPDF[(view.adate||today()).slice(0,7)]||{})[go.dataset.gpo];if(r)apOpen(r)}},true);
+})();
 function klsAllCard(){
  const n=data.students.filter(s=>isAdmin()||s.owner===view.user).length;if(!n)return"";
  return `<section class="card"><details><summary>Batal atau ganti kelas (semua pelajar saya)</summary><span class="muted">Untuk ${n} pelajar. Ibu bapa nampak notis ini dalam akaun mereka.</span>
@@ -434,7 +502,7 @@ function klsParent(st){
 }
 function kelasBlock(st,key,title){
  const par=view.role==="parent",N=key==="clsN",ps=N?{...st,cls:st.clsN,name:st.name+" (Mengaji)"}:st,c=ps.cls||{days:[],time:"",place:""},x=N?"N":"";
- return `<section class="card"><h2>${title}</h2>${hasCls(ps)?`<p>${esc(clsText(ps))}</p><a class="btn gold" target="_blank" rel="noopener" href="${esc(calLink(ps))}">🔔 Pasang peringatan di kalendar</a>${par?"":`<a class="btn alt" target="_blank" rel="noopener" href="${esc(remindLink(ps))}">Hantar peringatan WhatsApp kepada ibu bapa</a>${okEm(st.emel)?`<a class="btn alt" href="${esc(mailKelas(ps))}">Hantar peringatan melalui emel</a>`:`<span class="muted">Isi emel ibu bapa di bahagian Hantar untuk guna emel.</span>`}`}<span class="muted">Untuk bunyi peringatan, tekan butang kalendar dan simpan dalam Google Calendar.</span>`:`<p>Jadual kelas belum diisi.</p>`}
+ return `<section class="card"><h2>${title}</h2>${hasCls(ps)?`<p>${esc(clsText(ps))}</p><a class="btn gold" target="_blank" rel="noopener" href="${esc(calLink(ps))}">🔔 Pasang peringatan di kalendar</a>${par?"":`<a class="btn alt" target="_blank" rel="noopener" href="${esc(remindLink(ps))}">Hantar peringatan WhatsApp kepada ibu bapa</a>${okEm(st.emel)?`<a class="btn alt" href="${esc(mailKelas(ps))}">Hantar peringatan melalui emel</a>`:`<span class="muted">Isi emel ibu bapa di kad Maklumat ibu bapa untuk guna emel.</span>`}`}<span class="muted">Untuk bunyi peringatan, tekan butang kalendar dan simpan dalam Google Calendar.</span>`:`<p>Jadual kelas belum diisi.</p>`}
  ${par?"":`<details><summary>Isi / ubah jadual kelas</summary><div class="days">${HARI.map((h,i)=>`<label><input type="checkbox" data-day${x}="${i}"${c.days.includes(i)?" checked":""}>${h}</label>`).join("")}</div><label>Masa<input type="time" id="ctime${x}" value="${esc(c.time)}"></label><label>Tempat / pautan (tak wajib)<input id="cplace${x}" maxlength="80" value="${esc(c.place)}"></label><button class="gold" data-act="saveCls${x}">Simpan jadual kelas</button></details>`}</section>`;
 }
 function kelas(st){return st.prog==="kedua"?kelasBlock(st,"cls","Jadual kelas hafazan")+kelasBlock(st,"clsN","Jadual kelas mengaji"):kelasBlock(st,"cls","Jadual kelas")}
@@ -722,7 +790,7 @@ async function pushAtt(u,ym){
  try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/"+ym+".json",{method:"PUT",body:JSON.stringify(Object.keys(days).length?days:null)});if(!r.ok)throw 0;delete data.attDirty[dk];data.attSync=data.attSync||{};data.attSync[u.user]=Date.now()}catch(e){data.attDirty[dk]=1}
  save();const el=document.getElementById("syncst");if(el){const dd=data.attDirty&&Object.keys(data.attDirty).length;el.className="muted "+(dd?"nok":"okt");el.textContent=dd?"Belum dihantar. Akan dihantar semula apabila ada internet.":"Kehadiran anda dihantar kepada admin secara automatik ✓ ("+new Date().toTimeString().slice(0,5)+")"}
 }
-function retryAtt(){if(!cloudOn()||!data.attDirty)return;Object.keys(data.attDirty).forEach(k=>{const[us,ym]=k.split("|"),u=users().find(x=>x.user===us);if(u)pushAtt(u,ym)})}
+function retryAtt(){try{const m=meU();if(m&&m.gpDirty)pushGP(m)}catch(e){}if(!cloudOn()||!data.attDirty)return;Object.keys(data.attDirty).forEach(k=>{const[us,ym]=k.split("|"),u=users().find(x=>x.user===us);if(u)pushAtt(u,ym)})}
 async function pullAtt(){
  if(!isAdmin()||!cloudOn())return;let got=0,fail=0;
  for(const u of users().filter(x=>x.role!=="admin"&&x.fbKey)){
@@ -730,6 +798,7 @@ async function pullAtt(){
    for(const k of Object.keys(data.attDirty||{}))if(k.startsWith(u.user+"|"))await pushAtt(u,k.split("|")[1]);
    const r=await fetch(cdb()+"/att/"+u.fbKey+".json");if(!r.ok)throw 0;const o=await r.json();if(!o||typeof o!=="object")continue;
    data.attT=data.attT||{};data.attSrc=data.attSrc||{};data.attRecv=data.attRecv||{};
+   {const p=o._p;if(p&&typeof p==="object"&&(+p.at||0)>(u.gat||0)){if(typeof p.name==="string"&&p.name.trim())u.name=p.name.trim().slice(0,60);if(typeof p.tel==="string")u.tel=p.tel.slice(0,20);if(typeof p.alamat==="string")u.alamat=p.alamat.slice(0,200);if(typeof p.ic==="string")u.ic=p.ic.slice(0,14);u.gat=+p.at}}
    Object.entries(o).forEach(([ym,days])=>{if(!/^\d{4}-\d\d$/.test(ym)||!days||typeof days!=="object")return;
     Object.keys(att()).filter(d=>d.slice(0,7)===ym).forEach(d=>{if(att()[d][u.user]&&!days[d]){delete att()[d][u.user];if(data.attT[d])delete data.attT[d][u.user];if(!Object.keys(att()[d]).length)delete att()[d]}});
     let n=0;Object.entries(days).forEach(([dk,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(dk)||dk.slice(0,7)!==ym||!Array.isArray(v)||!["H","C","T"].includes(v[0]))return;(att()[dk]=att()[dk]||{})[u.user]=v[0];if(v[0]==="H"&&/^\d\d:\d\d$/.test(v[1]||""))(data.attT[dk]=data.attT[dk]||{})[u.user]=v[1];(data.attSrc[dk]=data.attSrc[dk]||{})[u.user]="guru";n++});
@@ -819,6 +888,7 @@ function myAtt(){
  <div class="row">${[["H","Hadir"],["C","Cuti"],["T","Tidak"]].map(([k,x])=>`<button class="${r===k?"gold":"alt"}" data-myatt="${k}">${x}</button>`).join("")}</div>
  <span class="muted">${ymName(ym)}: hadir ${c.H} hari · cuti ${c.C} · tidak ${c.T}</span>${last}
  <details data-hd="aj"${hd("aj",0)}><summary>Jadual kehadiran saya (setiap hari)</summary>${monthNav("mm",(view.mm||d).slice(0,7))}${attMonth(u,(view.mm||d).slice(0,7),"mycyc")}<button class="gold" data-mypdf="1">Muat turun ringkasan saya (PDF)</button></details>
+ ${isAdmin()?"":gPdfBlock(u)}
  ${isAdmin()?"":cloudOn()&&u.fbKey?`<span id="syncst" class="muted ${(data.attDirty&&Object.keys(data.attDirty).length)?"nok":"okt"}">${(data.attDirty&&Object.keys(data.attDirty).length)?"Belum dihantar. Akan dihantar semula apabila ada internet.":((data.attSync||{})[u.user]?"Kehadiran anda dihantar kepada admin secara automatik ✓":"Kehadiran anda akan dihantar kepada admin secara automatik.")+((data.attSync||{})[u.user]?" ("+new Date(data.attSync[u.user]).toTimeString().slice(0,5)+")":"")}</span>`:`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${waNum(data.adminTel)}?text=${encodeURIComponent(attMsg(u))}">Hantar kehadiran kepada admin</a><span class="muted">Admin akan semak dan masukkan kehadiran anda.</span>`}</details></section>`;
 }
 function photoCard(st){
@@ -1521,6 +1591,7 @@ function render(){
  }else if(view.page==="home"){
   h+=`<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="color:var(--card);font-weight:800">${esc(guruName()||"Guru")}${isAdmin()?" · Admin":""}</span><button class="alt" data-act="logout" style="flex:0 0 120px;background:transparent;color:var(--card);border-color:var(--gold)">Log keluar</button></div><button class="alt" data-act="pdpaView" style="background:transparent;color:var(--card);border-color:var(--gold)">Perakuan PDPA</button><button class="alt" data-act="rateOpen" style="background:transparent;color:var(--card);border-color:var(--gold)">⭐ Beri rating app</button>`+(remNew()?`<button class="alt" data-bn="notis" style="background:#fbefc7;color:#2a2a1f;border-color:var(--gold)">🔔 ${remNew()} peringatan kelas · Buka Notis</button>`:"")+`<section class="card"><details data-hd="p"${hd("p",1)}><summary><h2 style="display:inline">Pelajar (${visible().length})</h2></summary>${visible().length?`<div class="sgrid">`+visible().map(s=>`<button class="sbox" data-go="${s.id}">${avt(s)}<b>${esc(s.name)}</b><small>${[s.prog==="mengaji"?((s.ngaji||{})[today()]?"Sudah mengaji hari ini ✓":"Belum mengaji hari ini"):(s.records[today()]?"Sudah hafal hari ini ✓":"Belum hafal hari ini"),s.prog?progTag(s):"",isAdmin()?esc(ownerName(s.owner)):""].filter(Boolean).join(" · ")}</small></button>`).join("")+`</div>`:`<p>Belum ada pelajar. Tekan butang di bawah untuk tambah pelajar pertama.</p>`}</details>
   <button class="gold" data-act="new">+ Tambah pelajar baru</button>${isAdmin()?``:`<span class="muted">Kehadiran anda bulan ini: ${attCount(view.user,today().slice(0,7)).H} hari hadir.</span>`}</section>
+  ${gInfoCard()}
   ${myAtt()}
   ${fbHomeLine()}
   ${classCard()}
@@ -1544,7 +1615,7 @@ function render(){
   const par=view.role==="parent";
   if(view.saved&&view.tab!=="rekod"){h+=pdfCard(st)}
   if(view.tab==="ngaji")h+=latihanCard()+tajCard(st);
-  if(view.tab==="hari")h+=gameCard(st)+(par?hariRumah(st):hari(st))+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+quranLink()+photoCard(st);else if(view.tab==="jadual")h+=(par?klsParent(st):klsCard(st))+kelas(st)+(hasH(st)?jadual(st):urus(st,null));else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
+  if(view.tab==="hari")h+=gameCard(st)+(par?hariRumah(st):hari(st))+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+quranLink()+photoCard(st);else if(view.tab==="jadual")h+=(par?klsParent(st):ibuCard(st)+klsCard(st))+kelas(st)+(hasH(st)?jadual(st):urus(st,null));else if(view.tab==="yuran"&&par)h+=yuranCard(st);else h+=pdfCard(st)+rekod(st);
  }
  if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined){const zs=me(),zl=zs&&(zs.photos||{})[view.date||today()];if(zl&&zl[view.zoom])h+=`<div class="zoomov"><img src="${zl[view.zoom]}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
  h+=bnav();document.body.classList.toggle("in",!!view.auth&&!["intro","login","reg","guide"].includes(view.page));
@@ -1694,7 +1765,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.fbt){if(!isAdmin()||!SY.on)return;const pw=val("fbt-"+d.fbt);if(pw.length<4){toast="Kata laluan guru sekurang-kurangnya 4 aksara.";return render()}toast="Sedang menyediakan akaun...";render();syTeacher(d.fbt,pw);return}
  if(d.akaun){if(!isAdmin())return;const u=users().find(x=>x.user===d.akaun);if(!u)return;const adm=users().find(x=>x.role==="admin"),k=cloudOn()?(u.fbKey||(u.fbKey=rkey())):"";save();const t=JSON.stringify({akaunGuru:{user:u.user,hash:u.hash,name:u.name,key:k},db:cloudOn()?data.cloud.db:"",adminTel:(adm&&adm.tel)||""}),ta=document.getElementById("ak-"+u.user);ta.hidden=false;ta.value=t;ta.focus();ta.select();try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Kod disalin ✓"},()=>{})}catch(e){}return}
  if(d.am){if(!isAdmin())return;view.adate=shiftMonth(view.adate,+d.am);return render()}
- if(d.at){if(!isAdmin())return;view.at=d.at;render();if(d.at==='hadir')pullAtt();return}
+ if(d.at){if(!isAdmin())return;view.at=d.at;render();if(d.at==='hadir'||d.at==='guru')pullAtt();return}
  if(d.ym){if(!isAdmin())return;const m=view.ym||today().slice(0,7);const x=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+d.ym),1);view.ym=iso(x).slice(0,7);return render()}
  if(d.cyc){if(!isAdmin())return;const[u,k]=d.cyc.split("|");setAtt(u,k,nextSt((att()[k]||{})[u]));const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(d.mycyc){const u=meU();if(!u||view.auth!=="guru")return;setAtt(u.user,d.mycyc,nextSt((att()[d.mycyc]||{})[u.user]));view.openMy=true;const y=window.scrollY;render();window.scrollTo(0,y);return}
@@ -1784,10 +1855,10 @@ document.getElementById("app").addEventListener("click",e=>{
   (st[key]=st[key]||{})[date]={...rec,result:res,note:val("note"),up:Date.now()};save();view.saved=true;pdfOut=null;view.result=null;toast="Latihan di rumah disimpan.";render();window.scrollTo(0,0);return}
  if(a==="delHome"||a==="delHomeNgaji"){delete st[a==="delHome"?"home":"homeNgaji"][view.date||today()];save();view.result=null;toast="Latihan rumah dipadam.";return render()}
  if(a==="saveKls"){const s0=me();if(!s0||view.role==="parent")return;const dt=val("kdate"),sv=val("kst"),g=val("kg");if(!/^\d{4}-\d\d-\d\d$/.test(dt)||!KS[sv]){b.textContent="Pilih tarikh dan keadaan";return}if(sv==="G"&&!g){b.textContent="Isi tarikh kelas ganti";return}
-  s0.kls=s0.kls||{};s0.kls[dt]={s:sv,n:val("knote").slice(0,200),...(sv==="G"?{g,gt:val("kgt")}:{}),at:Date.now(),by:guruName()||""};save();toast="Disimpan. Ibu bapa akan nampak.";return render()}
+  s0.kls=s0.kls||{};s0.kls[sv==="G"?dt+"#g":dt]={s:sv,n:val("knote").slice(0,200),...(sv==="G"?{g,gt:val("kgt")}:{}),at:Date.now(),by:guruName()||""};save();toast="Disimpan. Ibu bapa akan nampak.";return render()}
  if(a==="klsAll"){const dt=val("ka-date"),sv=val("ka-st"),g=val("ka-g"),list=data.students.filter(x=>isAdmin()||x.owner===view.user);if(!/^\d{4}-\d\d-\d\d$/.test(dt)||!KS[sv]||!list.length)return;if(sv==="G"&&!g){b.textContent="Isi tarikh kelas ganti";return}
   if(!view.sureK){view.sureK=1;b.textContent="Tekan sekali lagi untuk hantar kepada "+list.length+" pelajar";return}view.sureK=0;
-  const o={s:sv,n:val("ka-note").slice(0,200),...(sv==="G"?{g,gt:val("ka-gt")}:{}),at:Date.now(),by:guruName()||""};list.forEach(x=>{x.kls=x.kls||{};x.kls[dt]={...o}});save();toast="Notis dihantar kepada "+list.length+" pelajar.";return render()}
+  const o={s:sv,n:val("ka-note").slice(0,200),...(sv==="G"?{g,gt:val("ka-gt")}:{}),at:Date.now(),by:guruName()||""};list.forEach(x=>{x.kls=x.kls||{};x.kls[sv==="G"?dt+"#g":dt]={...o}});save();toast="Notis dihantar kepada "+list.length+" pelajar.";return render()}
  if(a==="saveClsN"){const days=[...document.querySelectorAll("[data-dayn]:checked")].map(e=>+e.dataset.dayn),time=val("ctimeN");if(!days.length||!time){b.textContent="Pilih hari dan masa dahulu";return}st.clsN={days,time,place:val("cplaceN")};save();toast="Jadual kelas mengaji disimpan.";render();window.scrollTo(0,0);return}
  if(a==="saveCls"){const days=[...document.querySelectorAll("[data-day]:checked")].map(e=>+e.dataset.day),time=val("ctime");if(!days.length||!time){b.textContent="Pilih hari dan masa dahulu";return}st.cls={days,time,place:val("cplace")};save();toast="Jadual kelas disimpan.";render();window.scrollTo(0,0);return}
  if(a==="saveNgaji"){const date=view.date||today(),old=(st.ngaji||{})[date],res=view.result||(old&&old.result),page=parseInt(val("page"));if(!res){b.textContent="Pilih dahulu: Lancar / Kurang / Ulang";return}if(!(page>0)){b.textContent="Isi muka surat";return}if(+val("book")===0&&page>604){b.textContent="Muka surat Al-Quran: 1 hingga 604";return}
@@ -2008,7 +2079,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v47";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v50";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
