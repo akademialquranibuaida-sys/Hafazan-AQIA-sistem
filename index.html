@@ -368,7 +368,7 @@ function adminPage(){
   if(sel){const c=attCount(sel.user,ym),t=waNum(sel.tel),txt=`Salam ${sel.name}. Ringkasan kehadiran ${ymName(ym)} di AQIA: hadir ${c.H} hari, cuti ${c.C} hari, tidak hadir ${c.T} hari. Terima kasih.`;
    one=`<section class="card"><h3>${esc(sel.name)}</h3>${monthNav("am",ym)}${attMonth(sel,ym,"cyc")}<button class="gold" data-attpdf="${esc(sel.user)}">Muat turun ringkasan ${esc(sel.name)} (PDF)</button>${t?`<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(txt)}">Hantar ringkasan melalui WhatsApp</a>`:""}</section>`}
   const manual=`<textarea id="attin" rows="3" placeholder="Tampal mesej atau kod kehadiran daripada guru"></textarea><button class="gold" data-act="getAtt">Masukkan kehadiran</button>`,oldT=data.users.some(x=>x.role!=="admin"&&!x.fbKey);
-  body=stat+gPdfAdmin(ym)+(cloudOn()?(oldT?`<section class="card"><details><summary>Ada guru belum guna kod baharu?</summary><p class="muted">Beri guru itu kod akaun guru yang baharu. Sementara itu, kehadirannya boleh dimasukkan secara manual di sini.</p>${manual}</details></section>`:""):`<section class="card"><h3>Terima kehadiran daripada guru</h3>${manual}</section>`)+mx+pick+one;
+  body=stat+(cloudOn()?(oldT?`<section class="card"><details><summary>Ada guru belum guna kod baharu?</summary><p class="muted">Beri guru itu kod akaun guru yang baharu. Sementara itu, kehadirannya boleh dimasukkan secara manual di sini.</p>${manual}</details></section>`:""):`<section class="card"><h3>Terima kehadiran daripada guru</h3>${manual}</section>`)+mx+pick+one;
  }else{
   const st=data.students,F=fin(wm),tot=F.tot,paid=F.paid;
   body=yuranTahun()+`<section class="card"><div class="row"><button class="alt" data-ym="-1">←</button><h3 style="flex:3;text-align:center;margin:0;align-self:center">${ymName(wm)}</h3><button class="alt" data-ym="1">→</button></div>
@@ -414,7 +414,7 @@ function klsCard(st){
  <label>Catatan atau sebab (tak wajib)<input id="knote" maxlength="200" placeholder="Contoh: guru demam"></label>
  <label>Tarikh kelas ganti (hanya untuk Kelas ganti)<input type="date" id="kg"></label><label>Jam kelas ganti<input type="time" id="kgt"></label>
  <button class="gold" data-act="saveKls">Simpan</button>
- ${ks.length?`<h3>Terkini</h3>${ks.map(k=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1;min-width:0">${ksLine(k,kl[k])}</div><button class="alt" data-kdel="${k}" style="flex:0 0 auto;padding:4px 10px">Padam</button></div>`).join("")}`:""}</section>`;
+ ${ks.length?`<h3>Terkini</h3>${ks.map(k=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1;min-width:0">${ksLine(k,kl[k])}${klsWa(st,k,kl[k])?`<a class="btn alt" target="_blank" rel="noopener" href="${esc(klsWa(st,k,kl[k]))}">Hantar peringatan WhatsApp kepada ibu bapa</a>`:""}</div><button class="alt" data-kdel="${k}" style="flex:0 0 auto;padding:4px 10px">Padam</button></div>`).join("")}`:""}</section>`;
 }
 function gInfoCard(){
  const u=meU();if(!u)return"";const adm=u.role==="admin",cl=cloudOn()&&u.fbKey,at=u.gpAt?new Date(u.gpAt):null;
@@ -440,50 +440,15 @@ function ibuCard(st){
  if(view.role==="parent")return"";
  return `<section class="card"><h3>Maklumat ibu bapa</h3><label>No. WhatsApp ibu bapa<input id="ibu-wa" data-ibu="ibu" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 012-345 6789" value="${esc(st.ibu||"")}"></label><label>Emel ibu bapa (tak wajib)<input id="ibu-em" data-ibu="emel" type="email" inputmode="email" autocapitalize="none" maxlength="80" placeholder="nama@gmail.com" value="${esc(st.emel||"")}"></label><span class="muted">${waNum(st.ibu)?"Nombor disimpan. Butang peringatan kelas akan terus ke nombor ini.":"Isi nombor supaya butang peringatan WhatsApp terus ke ibu bapa."}</span></section>`;
 }
-/* PDF kehadiran guru: simpan dalam telefon guru; hantar ke admin melalui awan bila aktif; boleh kongsi melalui WhatsApp */
-const APK="aqia-attpdf";
-function apGet(){try{return JSON.parse(localStorage.getItem(APK)||"{}")||{}}catch(e){return{}}}
-function apBlob(d){const b=atob(String(d).split(",")[1]||""),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"application/pdf"})}
-function apOpen(r){try{const url=URL.createObjectURL(apBlob(r.d)),l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.download=r.name||"kehadiran.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(x){}}
-function gPdfBlock(u){
- const ym=view.apym||today().slice(0,7),all=apGet(),ks=Object.keys(all).filter(k=>k.slice(-(u.user.length+1))==="|"+u.user).sort().reverse(),cl=cloudOn()&&u.fbKey,canShare=!!(navigator.canShare&&navigator.share);
- return `<details data-hd="ap"${hd("ap",0)}><summary>Muat naik PDF kehadiran saya</summary><span class="muted">Pilih bulan dan fail PDF. Maksimum 1.5 MB. ${cl?"PDF dihantar kepada admin secara automatik.":"Sambungan awan belum aktif, jadi tekan Kongsi untuk hantar kepada admin melalui WhatsApp."}</span>
- <label>Bulan<input type="month" id="attym" value="${ym}"></label>
- <label class="alt btn upl">+ Pilih fail PDF<input id="attpdf" type="file" accept="application/pdf,.pdf" hidden></label><span id="attmsg" class="muted" role="status">${esc(view.apmsg||"")}</span>
- ${ks.length?ks.map(k=>{const r=all[k],m=k.split("|")[0];return `<div class="row" style="align-items:center;flex-wrap:wrap"><div style="flex:1 1 100%;min-width:0;overflow-wrap:anywhere"><b>${esc(ymName(m))}</b> <small>${esc(r.name)} · ${Math.max(1,Math.round(r.size/1024))} KB${r.sent?" · dihantar ✓":""}</small></div><button class="alt" data-apo="${esc(k)}">Buka</button>${canShare?`<button class="alt" data-aps="${esc(k)}">Kongsi</button>`:""}${cl?`<button class="alt" data-apr="${esc(k)}">Hantar semula</button>`:""}<button class="alt" data-apd="${esc(k)}">Padam</button></div>`}).join(""):`<span class="muted">Belum ada PDF dimuat naik.</span>`}</details>`;
-}
-let GPDF={};
-function gPdfAdmin(ym){
- if(!isAdmin()||!cloudOn())return"";
- const gs=users().filter(x=>x.role!=="admin"&&x.fbKey),got=GPDF[ym]||{};
- return `<section class="card"><h3>PDF kehadiran guru · ${ymName(ym)}</h3><button class="alt" data-act="gpdfGet">Semak PDF yang dihantar</button><span id="gpmsg" class="muted" role="status">${esc(view.gpmsg||"")}</span>${gs.map(u=>{const r=got[u.user];return `<div class="day"><span>${esc(u.name)}<small>${r===undefined?"Belum disemak":r?esc(r.name)+" · "+Math.max(1,Math.round(r.size/1024))+" KB":"Belum hantar"}</small></span>${r?`<button class="alt" data-gpo="${esc(u.user)}">Buka</button>`:""}</div>`}).join("")}</section>`;
-}
-async function gPdfSend(k,quiet){
- const all=apGet(),r=all[k];if(!r)return false;const[ym,us]=k.split("|"),u=users().find(x=>x.user===us);
- if(!cloudOn()||!u||!u.fbKey)return false;
- try{const x=await fetch(cdb()+"/pdf/"+u.fbKey+"/"+ym+".json",{method:"PUT",body:JSON.stringify({name:r.name,size:r.size,at:r.at,d:r.d})});if(!x.ok)throw 0;r.sent=Date.now();localStorage.setItem(APK,JSON.stringify(all));return true}catch(e){return false}
-}
 (function(){const A=document.getElementById("app");
  A.addEventListener("change",e=>{const t=e.target;
-  if(t.id==="attym"){view.apym=t.value;return}
-  if(t.id==="attpdf"){const f=t.files&&t.files[0];if(!f)return;const ym=(document.getElementById("attym").value||today().slice(0,7));
-   if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){view.apmsg="Fail mesti PDF.";return render()}
-   if(f.size>1.5*1024*1024){view.apmsg="Fail terlalu besar. Maksimum 1.5 MB.";return render()}
-   const fr=new FileReader();fr.onload=async()=>{const all=apGet(),u=view.user,k=ym+"|"+u;all[k]={name:f.name.slice(0,80),size:f.size,at:Date.now(),d:fr.result};
-    try{localStorage.setItem(APK,JSON.stringify(all));view.apmsg="PDF "+ymName(ym)+" disimpan."}catch(x){view.apmsg="Ruang telefon penuh. PDF tidak disimpan.";return render()}
-    render();const ok=await gPdfSend(k);view.apmsg=ok?"PDF "+ymName(ym)+" dihantar kepada admin ✓":(cloudOn()?"PDF disimpan, tapi gagal dihantar. Tekan Hantar semula bila ada internet.":"PDF disimpan dalam telefon ini.");render()};
-   fr.onerror=()=>{view.apmsg="Gagal baca fail.";render()};fr.readAsDataURL(f);return}
   if(t.dataset&&t.dataset.ibu){const st=me();if(!st||view.role==="parent")return;if(t.dataset.ibu==="ibu")st.ibu=t.value.trim();else st.emel=t.value.trim();save();render()}});
- A.addEventListener("click",async e=>{const o=e.target.closest("[data-apo]"),d=e.target.closest("[data-apd]"),sh=e.target.closest("[data-aps]"),rs=e.target.closest("[data-apr]"),go=e.target.closest("[data-gpo]"),gg=e.target.closest('[data-act="gpdfGet"]');
-  if(o){const r=apGet()[o.dataset.apo];if(r)apOpen(r);return}
-  if(sh){const r=apGet()[sh.dataset.aps];if(!r)return;try{const f=new File([apBlob(r.d)],r.name||"kehadiran.pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Kehadiran guru"})}catch(x){}return}
-  if(rs){const k=rs.dataset.apr;view.apmsg="Menghantar...";render();const ok=await gPdfSend(k);view.apmsg=ok?"PDF dihantar kepada admin ✓":"Gagal dihantar. Semak internet.";render();return}
-  if(d){if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent="Tekan lagi";return}const all=apGet();delete all[d.dataset.apd];try{localStorage.setItem(APK,JSON.stringify(all))}catch(x){}view.apmsg="";render();return}
-  if(gg){e.stopImmediatePropagation();const ym=(view.adate||today()).slice(0,7),got=GPDF[ym]={};view.gpmsg="Menyemak...";render();let fail=0;
-   for(const u of users().filter(x=>x.role!=="admin"&&x.fbKey)){try{const x=await fetch(cdb()+"/pdf/"+u.fbKey+"/"+ym+".json");if(!x.ok)throw 0;const j=await x.json();got[u.user]=j&&j.d?j:null}catch(z){fail++;got[u.user]=null}}
-   view.gpmsg=fail?"Ada guru yang tak dapat disemak. Semak internet dan Rules Firebase.":"Selesai disemak.";render();return}
-  if(go){const r=(GPDF[(view.adate||today()).slice(0,7)]||{})[go.dataset.gpo];if(r)apOpen(r)}},true);
 })();
+const klsWa=(st,k,r)=>{const d=nice(k.slice(0,10)),why=r.n?" ("+r.n+")":"";let m="";
+ if(r.s==="X")m="Kelas pada "+d+" dibatalkan"+why+".";
+ else if(r.s==="G")m="Kelas pada "+d+" diganti pada "+(r.g?nice(r.g):"tarikh yang akan dimaklumkan")+(r.gt?" jam "+r.gt:"")+why+".";
+ else return"";
+ return "https://wa.me/"+waNum(st.ibu)+"?text="+encodeURIComponent("Assalamualaikum. Makluman kelas AQIA untuk "+st.name+".\n"+m+"\nTerima kasih."+SIGN.replace(/^\n\nTerima kasih\./,""))};
 function klsAllCard(){
  const n=data.students.filter(s=>isAdmin()||s.owner===view.user).length;if(!n)return"";
  return `<section class="card"><details><summary>Batal atau ganti kelas (semua pelajar saya)</summary><span class="muted">Untuk ${n} pelajar. Ibu bapa nampak notis ini dalam akaun mereka.</span>
@@ -887,8 +852,8 @@ function myAtt(){
  return `<section class="card" id="myatt"><details data-hd="a"${hd("a",0)}><summary><b>Kehadiran saya</b> <span class="muted">· Hari ini: ${st}</span></summary><div class="day"><span>Hari ini<small>${nice(d)}</small></span><span>${st}</span></div>
  <div class="row">${[["H","Hadir"],["C","Cuti"],["T","Tidak"]].map(([k,x])=>`<button class="${r===k?"gold":"alt"}" data-myatt="${k}">${x}</button>`).join("")}</div>
  <span class="muted">${ymName(ym)}: hadir ${c.H} hari · cuti ${c.C} · tidak ${c.T}</span>${last}
- <details data-hd="aj"${hd("aj",0)}><summary>Jadual kehadiran saya (setiap hari)</summary>${monthNav("mm",(view.mm||d).slice(0,7))}${attMonth(u,(view.mm||d).slice(0,7),"mycyc")}<button class="gold" data-mypdf="1">Muat turun ringkasan saya (PDF)</button></details>
- ${isAdmin()?"":gPdfBlock(u)}
+ <h3>Ringkasan kehadiran bulanan</h3>${monthNav("mm",(view.mm||d).slice(0,7))}${(()=>{const mc=attCount(u.user,(view.mm||d).slice(0,7));return `<div class="asum"><span>Hadir <b>${mc.H}</b></span><span>Cuti <b>${mc.C}</b></span><span>Tidak <b>${mc.T}</b></span></div>`})()}<button class="gold" data-mypdf="1">⬇ Sediakan ringkasan bulanan (PDF)</button>${slipOut&&slipOut.mine?`<div id="slipcard"><button class="gold" data-act="saveSlip">⬇ Muat turun PDF</button><div class="msg" id="slipnote" role="status">${esc(slipOut.name)}</div><img src="${slipOut.urls[0]}" alt="Ringkasan kehadiran" style="width:100%;border:1px solid var(--line)"></div>`:""}
+ <details data-hd="aj"${hd("aj",0)}><summary>Jadual kehadiran saya (setiap hari)</summary>${attMonth(u,(view.mm||d).slice(0,7),"mycyc")}</details>
  ${isAdmin()?"":cloudOn()&&u.fbKey?`<span id="syncst" class="muted ${(data.attDirty&&Object.keys(data.attDirty).length)?"nok":"okt"}">${(data.attDirty&&Object.keys(data.attDirty).length)?"Belum dihantar. Akan dihantar semula apabila ada internet.":((data.attSync||{})[u.user]?"Kehadiran anda dihantar kepada admin secara automatik ✓":"Kehadiran anda akan dihantar kepada admin secara automatik.")+((data.attSync||{})[u.user]?" ("+new Date(data.attSync[u.user]).toTimeString().slice(0,5)+")":"")}</span>`:`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${waNum(data.adminTel)}?text=${encodeURIComponent(attMsg(u))}">Hantar kehadiran kepada admin</a><span class="muted">Admin akan semak dan masukkan kehadiran anda.</span>`}</details></section>`;
 }
 function photoCard(st){
@@ -1772,8 +1737,8 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.ag){if(!isAdmin())return;view.ag=view.ag===d.ag?null:d.ag;return render()}
  if(d.attpdf){if(!isAdmin())return;const u=users().find(x=>x.user===d.attpdf);if(!u)return;b.textContent="Menyediakan…";buildAttPdf((view.adate||today()).slice(0,7),u).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
  if(d.attall){if(!isAdmin())return;b.textContent="Menyediakan…";buildAttAllPdf((view.adate||today()).slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
- if(d.mypdf){const u=meU();if(!u)return;view.openMy=true;b.textContent="Menyediakan…";buildAttPdf((view.mm||today()).slice(0,7),u).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
- if(d.mm){view.mm=shiftMonth(view.mm,+d.mm);view.openMy=true;const y=window.scrollY;render();window.scrollTo(0,y);return}
+ if(d.mypdf){const u=meU();if(!u)return;view.openMy=true;b.textContent="Menyediakan…";buildAttPdf((view.mm||today()).slice(0,7),u).then(o=>{o.mine=1;slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
+ if(d.mm){if(slipOut&&slipOut.mine)slipOut=null;view.mm=shiftMonth(view.mm,+d.mm);view.openMy=true;const y=window.scrollY;render();window.scrollTo(0,y);return}
  if(d.paid){if(!isAdmin())return;const s1=data.students.find(x=>x.id===d.paid),m=view.ym||today().slice(0,7);if(!s1)return;s1.paid=s1.paid||{};if(s1.paid[m])delete s1.paid[m];else s1.paid[m]=today();save();return render()}
  if(d.go){const s0=data.students.find(x=>x.id===d.go);if(view.auth!=="guru"||!s0||!mine(s0))return;view.id=d.go;return go({page:"room",role:null})}
  if(d.renu){if(!isAdmin())return;const old=d.renu,u=users().find(x=>x.user===old),nu=slug(val("rn-"+old)),p=val("rp-"+old);if(!u)return;if(!nu||p.length<4){b.textContent="Isi nama pengguna baru dan kata laluan (4+)";return}if(nu!==old&&taken(nu)){b.textContent="Nama pengguna ini sudah dipakai";return}
@@ -2079,7 +2044,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v50";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v51";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
