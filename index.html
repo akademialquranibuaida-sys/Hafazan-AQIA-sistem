@@ -353,7 +353,7 @@ function adminPage(){
   const fo=SY.on&&SY.role==="admin";
   body=akOutCard()+(fo?fbCard():"")+users().map(u=>{const f=(k,l,ex="")=>`<label>${l}<input data-uf="${esc(u.user)}|${k}" value="${esc(u[k]||"")}" ${ex}></label>`;
    return `<section class="card"><h3>${esc(u.name)}<small> · ${esc(u.user)}${u.role==="admin"?" · Admin":""}</small></h3><span class="muted">${data.students.filter(s=>s.owner===u.user).length} pelajar</span>
-   ${f("name","Nama penuh",'maxlength="60"')}${f("tel","No WhatsApp",'inputmode="tel" placeholder="01x-xxxxxxx"')}${f("ic","No kad pengenalan (IC)",'inputmode="numeric" maxlength="14" placeholder="000000-00-0000"')}${f("alamat","Alamat",'maxlength="200"')}${akAdm(u)}
+   ${f("name","Nama penuh",'maxlength="60"')}${f("tel","No WhatsApp",'inputmode="tel" placeholder="01x-xxxxxxx"')}${f("ic","No kad pengenalan (IC)",'inputmode="numeric" maxlength="14" placeholder="000000-00-0000"')}${f("alamat","Alamat",'maxlength="200"')}${pdAdm(u)}${akAdm(u)}
    ${u.jenis==="sesi"?`<div class="kadar"><b>Kadar setiap sesi (RM)</b><span class="muted">Isi mengikut borang aku janji guru. Kosongkan jika tiada.</span>${["30","15"].map(l=>`<div class="row">${["2","3","5"].map(f=>`<label>${l} min · ${f}×<input data-uk="${esc(u.user)}|${l}|${f}" type="number" inputmode="decimal" min="0" step="0.01" value="${esc((u.kadar||{})[l+"|"+f]||"")}"></label>`).join("")}</div>`).join("")}</div>`:`<label>Bayaran gaji (RM)<input data-uf="${esc(u.user)}|gaji" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(u.gaji||"")}"></label>`}<div class="row"><label>Kadar gaji<select data-uf="${esc(u.user)}|jenis">${opts([["bulan","Tetap sebulan"],["hari","Setiap hari hadir"],["sesi","Setiap sesi pelajar"]],u.jenis||"bulan")}</select></label></div>
    ${u.role==="admin"||fo?"":`<button class="alt" data-akaun="${esc(u.user)}">Salin kod akaun guru</button><textarea id="ak-${esc(u.user)}" rows="2" hidden readonly aria-label="Kod akaun guru"></textarea>`}${fo?"":`<details><summary>Tukar nama pengguna</summary><span class="muted">Kata laluan perlu ditetapkan semula bersama nama pengguna baru.</span><label>Nama pengguna baru<input id="rn-${esc(u.user)}" autocapitalize="none" maxlength="30"></label><label>Kata laluan baru<input id="rp-${esc(u.user)}" type="password" maxlength="40"></label><button class="gold" data-renu="${esc(u.user)}">Tukar nama pengguna</button></details>`}
    ${u.role==="admin"?"":`${fo?"":`<label>Kata laluan baru<input id="np-${esc(u.user)}" type="password" maxlength="40"></label>`}<div class="row">${fo?"":`<button class="alt" data-resetu="${esc(u.user)}">Tukar kata laluan</button>`}<button class="alt" data-delu="${esc(u.user)}">${view.sureU===u.user?"Tekan sekali lagi":"Padam akaun"}</button></div>`}</section>`}).join("")+
@@ -469,8 +469,16 @@ async function pushAK(u){
  try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/_a.json",{method:"PUT",body:JSON.stringify({at:a.at,name:a.name,ic:a.ic,tel:a.tel,alamat:a.alamat,latar:a.latar,t:a.t,sig:a.sig})});if(!r.ok)throw 0;a.ok=1}catch(e){delete a.ok}
  save();if(view.page==="home"){const y=window.scrollY;render();window.scrollTo(0,y)}
 }
+const pdClean=o=>o&&typeof o==="object"&&+o.v>0&&typeof o.at==="string"&&o.at.length<40&&!isNaN(Date.parse(o.at))?{v:+o.v,at:o.at}:null;
+async function pushPD(u){
+ if(!cloudOn()||!u||!u.fbKey||!u.pdpa)return;
+ try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/_d.json",{method:"PUT",body:JSON.stringify({v:u.pdpa.v,at:u.pdpa.at})});if(!r.ok)throw 0;u.pdpa.ok=1;save()}catch(e){}
+}
 async function pullMyAk(){
  const u=meU();if(!u||u.role==="admin"||!u.fbKey||!cloudOn())return;
+ try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/_d.json");if(r.ok){const o=pdClean(await r.json());
+  if(o&&!pdpaOk(u)&&o.v===PDPA_V){u.pdpa=Object.assign(o,{ok:1});save();if(view.page==="pdpa"){go({page:"home",id:null,role:null});return}}
+  else if(!o&&pdpaOk(u)&&!u.pdpa.ok)pushPD(u)}}catch(e){}
  try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/_a.json");if(!r.ok)return;const o=await r.json();
   if(!o){if(u.akuan&&u.akuan.ok){delete u.akuan;akOut=null;save();if(view.page==="home"&&!isTyping())render()}}
   else if(!u.akuan){const s=akClean(o);if(s){u.akuan=Object.assign(s,{ok:1});save();if(view.page==="home"&&!isTyping())render()}}
@@ -502,9 +510,38 @@ function akuanCard(){
  <button class="gold" data-act="akSend">Hantar akuan (akan dikunci)</button><div class="msg" id="akmsg" role="status" hidden></div>
  </details></section>`;
 }
+const pdAdm=u=>{const p=u.pdpa,ok=pdpaOk(u),adm=u.role==="admin";
+ return `<div class="kadar"><b>Persetujuan PDPA</b><span class="muted">${ok?"Sudah setuju pada "+esc(new Date(p.at).toLocaleString("ms-MY"))+".":(adm?"Belum setuju. Buka halaman PDPA di akaun anda.":(u.fbKey?"Belum setuju.":"Belum setuju. Guru ini belum dihidupkan Akaun internet, jadi persetujuan tidak sampai sendiri ke sini."))}</span>${ok?`<div class="row"><button class="gold" data-pdview="${esc(u.user)}">Lihat / muat turun PDF</button></div>`:""}</div>`};
+async function buildPdpaPdf(u){
+ try{await Promise.all(['700 30px Cinzel','500 22px Nunito','800 22px Nunito'].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1240,H=1754,G="#1b4a3e",GD="#c49a2c",INK="#2b3a42",MUT="#6b7780",L=88,R=W-88,CW=R-L,pages=[];let c,x,y;
+ const T=(t,px,py,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,px,py)};
+ const wrap=(t,w,f)=>{x.font=f;const o=[];let ln="";t.split(" ").forEach(wd=>{const tt=ln?ln+" "+wd:wd;if(x.measureText(tt).width>w&&ln){o.push(ln);ln=wd}else ln=tt});if(ln)o.push(ln);return o};
+ const newPage=()=>{c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");x.fillStyle="#fdfbf8";x.fillRect(0,0,W,H);pages.push(c);y=100};
+ const need=h=>{if(y+h>H-100)newPage()};
+ newPage();
+ T("PERAKUAN PDPA GURU",W/2,y,"700 40px Cinzel, serif",G,"center");y+=34;
+ T("Akademi Al Quran Ibu Aida (AQIA)",W/2,y,"500 22px Nunito, sans-serif",MUT,"center");y+=26;
+ x.fillStyle=GD;x.fillRect(L,y,CW,3);y+=40;
+ const box=document.createElement("div");box.innerHTML=pdpaText();
+ const BF="500 22px Nunito, sans-serif",BB="800 24px Nunito, sans-serif";
+ const para=(t,ind,f,col)=>{const ls=wrap(t,CW-ind,f||BF);need(ls.length*32+8);ls.forEach(l=>{T(l,L+ind,y,f||BF,col||INK);y+=32});y+=6};
+ [...box.children].forEach(e=>{const tg=e.tagName;
+  if(tg==="H3"){need(70);y+=10;T(e.textContent,L,y,BB,G);y+=36}
+  else if(tg==="P")para(e.textContent,0);
+  else if(tg==="UL"||tg==="OL")[...e.children].forEach((li,i)=>{const ls=wrap(li.textContent,CW-40,BF);need(ls.length*32+8);T(tg==="OL"?(i+1)+".":"•",L+8,y,BF,INK);ls.forEach(l=>{T(l,L+40,y,BF,INK);y+=32});y+=4})});
+ need(260);y+=20;x.fillStyle=GD;x.fillRect(L,y,CW,3);y+=44;
+ T("BUKTI PERSETUJUAN",L,y,BB,G);y+=42;
+ const row=(k,v)=>{T(k,L,y,"800 22px Nunito, sans-serif",MUT);T(v,L+260,y,"500 24px Nunito, sans-serif",INK);y+=40};
+ row("Nama guru",u.name||"-");row("Nama pengguna",u.user||"-");
+ row("Versi perakuan","v"+u.pdpa.v);row("Setuju pada",new Date(u.pdpa.at).toLocaleString("ms-MY"));
+ y+=10;para("Persetujuan ini ditekan sendiri oleh guru dalam app AQIA dan direkodkan secara digital. Admin: "+PDPA_ADM+", "+PDPA_TEL+".",0,"500 20px Nunito, sans-serif",MUT);
+ const urls=pages.map(p=>p.toDataURL("image/jpeg",.92)),blob=makePdf(urls.map(s2=>Uint8Array.from(atob(s2.split(",")[1]),ch=>ch.charCodeAt(0)))),safe=t=>t.replace(/[^\p{L}\p{N} ]+/gu,"").trim().slice(0,50);
+ return{title:"PDPA siap",heading:"Persetujuan PDPA",urls,blob,name:"Persetujuan PDPA "+safe(u.name||u.user)+".pdf",who:u.name};
+}
 const akAdm=u=>{const a=u.akuan,adm=u.role==="admin";
  return `<div class="kadar"><b>Akuan janji guru</b><span class="muted">${a?(adm?"Sudah diisi pada ":"Sudah dihantar pada ")+esc(akDate(a.at))+". Tekan Buka kunci jika perlu isi semula.":(adm?"Belum diisi. Isi di halaman utama akaun anda.":"Belum dihantar oleh guru.")}</span>${a?`<div class="row"><button class="gold" data-akview="${esc(u.user)}">Lihat / muat turun PDF</button><button class="alt" data-akreset="${esc(u.user)}">${view.sureAk===u.user?"Tekan sekali lagi":"Buka kunci"}</button></div>`:""}</div>`};
-const akOutCard=()=>akOut&&akOut.admin?`<section class="card" id="akcard"><h3>Akuan janji guru · ${esc(akOut.who)}</h3><button class="gold" data-act="akSave">⬇ Muat turun PDF</button><button class="alt" data-act="akSaveImg">🖼 Simpan sebagai gambar (Galeri)</button><button class="alt" data-act="akClose">Tutup</button><div class="msg" id="aknote" role="status">PDF sudah siap.</div>${akOut.urls.map((x,i)=>`<img src="${x}" alt="Muka ${i+1} akuan" style="width:100%;border:1px solid var(--line)">`).join("")}</section>`:"";
+const akOutCard=()=>akOut&&akOut.admin?`<section class="card" id="akcard"><h3>${esc(akOut.heading||"Akuan janji guru")} · ${esc(akOut.who)}</h3><button class="gold" data-act="akSave">⬇ Muat turun PDF</button><button class="alt" data-act="akSaveImg">🖼 Simpan sebagai gambar (Galeri)</button><button class="alt" data-act="akClose">Tutup</button><div class="msg" id="aknote" role="status">PDF sudah siap.</div>${akOut.urls.map((x,i)=>`<img src="${x}" alt="Muka ${i+1} akuan" style="width:100%;border:1px solid var(--line)">`).join("")}</section>`:"";
 (function(){const A=document.getElementById("app");let on=0,lx=0,ly=0;
  const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
  A.addEventListener("pointerdown",e=>{const c=e.target;if(!c||c.id!=="aksig")return;e.preventDefault();on=1;try{c.setPointerCapture(e.pointerId)}catch(_){}
@@ -922,6 +959,7 @@ async function pullAtt(quiet){
    const r=await fetch(cdb()+"/att/"+u.fbKey+".json");if(!r.ok)throw 0;const o=await r.json();if(!o||typeof o!=="object")continue;
    data.attT=data.attT||{};data.attSrc=data.attSrc||{};data.attRecv=data.attRecv||{};
    {const p=o._p;if(p&&typeof p==="object"&&(+p.at||0)>(u.gat||0)){if(typeof p.name==="string"&&p.name.trim())u.name=p.name.trim().slice(0,60);if(typeof p.tel==="string")u.tel=p.tel.slice(0,20);if(typeof p.alamat==="string")u.alamat=p.alamat.slice(0,200);if(typeof p.ic==="string")u.ic=p.ic.slice(0,14);u.gat=+p.at}}
+   {const d2=pdClean(o._d);if(d2&&d2.v===PDPA_V&&(!u.pdpa||u.pdpa.v!==PDPA_V))u.pdpa=Object.assign(d2,{ok:1})}
    {const a2=akClean(o._a);if(a2){if(!u.akuan||(+u.akuan.at||0)<=a2.at)u.akuan=Object.assign(a2,{ok:1})}else if(o._a==null&&u.akuan&&u.akuan.ok)delete u.akuan}
    Object.entries(o).forEach(([ym,days])=>{if(!/^\d{4}-\d\d$/.test(ym)||!days||typeof days!=="object")return;
     Object.keys(att()).filter(d=>d.slice(0,7)===ym).forEach(d=>{if(att()[d][u.user]&&!days[d]){delete att()[d][u.user];if(data.attT[d])delete data.attT[d][u.user];if(!Object.keys(att()[d]).length)delete att()[d]}});
@@ -1922,6 +1960,7 @@ document.getElementById("app").addEventListener("click",e=>{
   akSure=0;u.akuan={at:Date.now(),name:akD.name.trim().slice(0,60),ic:akD.ic.trim().slice(0,14),tel:akD.tel.trim().slice(0,20),alamat:akD.alamat.trim().slice(0,200),latar:akD.latar.trim().slice(0,100),t:akD.t.join(""),sig:akD.sig};
   akD=null;akOut=null;save();toast="Akuan dihantar dan dikunci.";render();pushAK(u);return}
  if(d.act==="akMine"){const u=meU();if(!u||!u.akuan)return;b.textContent="Menyediakan…";buildAkuanPdf(u).then(o=>{o.mine=1;akOut=o;render()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
+ if(d.pdview){if(!isAdmin())return;const u=users().find(x=>x.user===d.pdview);if(!u||!pdpaOk(u))return;b.textContent="Menyediakan…";buildPdpaPdf(u).then(o=>{o.admin=1;akOut=o;render();const e=document.getElementById("akcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
  if(d.akview){if(!isAdmin())return;const u=users().find(x=>x.user===d.akview);if(!u||!u.akuan)return;b.textContent="Menyediakan…";buildAkuanPdf(u).then(o=>{o.admin=1;akOut=o;render();const e=document.getElementById("akcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
  if(d.akreset){if(!isAdmin())return;const u=users().find(x=>x.user===d.akreset);if(!u)return;if(view.sureAk!==d.akreset){view.sureAk=d.akreset;return render()}view.sureAk=null;
   const done=()=>{delete u.akuan;akOut=null;save();toast="Akuan "+u.name+" sudah dibuka kunci. Guru boleh isi semula.";render()};
@@ -1943,7 +1982,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.res){view.result=d.res;return keepForm()}
  const a=d.act;
  if(a==="home")return view.auth==="parent"?logout():go({page:"home",id:null,role:null});
- if(a==="pdpaOk"){const u=meU();if(!u)return;const c=document.getElementById("pdpaok");if(!c||!c.checked){toast="Tandakan kotak persetujuan dahulu.";return render()}u.pdpa={v:PDPA_V,at:new Date().toISOString()};save();toast="Terima kasih. Persetujuan direkodkan.";return go({page:"home",id:null,role:null})}
+ if(a==="pdpaOk"){const u=meU();if(!u)return;const c=document.getElementById("pdpaok");if(!c||!c.checked){toast="Tandakan kotak persetujuan dahulu.";return render()}u.pdpa={v:PDPA_V,at:new Date().toISOString()};save();pushPD(u);toast="Terima kasih. Persetujuan direkodkan.";return go({page:"home",id:null,role:null})}
  if(a==="rateOpen"){rateRet=Object.assign({},view);rateN=0;rateTx="";return go({page:"rate"})}
  if(a==="rateBack"){const r=rateRet||{page:"home",id:null,role:null};rateRet=null;return go(r)}
  if(a==="rateStar"){const x=document.getElementById("rtx");if(x)rateTx=x.value;rateN=+b.dataset.n||0;return render()}
@@ -2226,7 +2265,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v58";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v59";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
