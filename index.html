@@ -226,7 +226,7 @@ body.gopen #langb{display:none}
 #hfov .hbar button{flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;background:#fff;color:#4a2e86;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 #hfov .hprog{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.4);overflow:hidden}#hfov .hprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7bd88f,#2fb35a);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
 #hfov .hcard{background:#fff;border-radius:28px;padding:18px 16px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 0 rgba(74,46,134,.18);max-width:560px;width:100%;margin:0 auto;animation:hfin .35s ease-out}
-#hfov .hcard h2{margin:0;font-size:24px;text-align:center}#hfov .hq{font-weight:800;text-align:center;color:#7a5cc7}#hfov .hlab{text-align:center;font-weight:700;color:#5c4a8a}
+#hfov .hcard h2{margin:0;font-size:24px;text-align:center}#hfov .hstairs{width:100%;max-width:340px;margin:0 auto;display:block}#hfov .hbd{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#hfov .ht{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f1ecff;border:2px solid #d8ccf5;position:relative;font-size:18px;line-height:1}#hfov .ht small{font-size:10px;color:#7a5cc7;font-weight:800}#hfov .ht.t-baca{background:#e8f4ff;border-color:#b6d9fb}#hfov .ht.t-sambung{background:#e5f9ec;border-color:#a9e3be}#hfov .ht.t-surah{background:#fff1e0;border-color:#f6c98e}#hfov .ht.t-bonus{background:#fff6c9;border-color:#f2d760}#hfov .ht.t-start,#hfov .ht.t-finish{background:#ffe3ec;border-color:#ffb2c9}#hfov .ht.cur{outline:3px solid #ff5d9e;box-shadow:0 0 0 3px #fff inset}#hfov .hk{position:absolute;top:-10px;right:-4px;font-size:22px;font-style:normal;animation:hfpop .3s ease}#hfov .hdice{font-size:72px;text-align:center;line-height:1}#hfov .hbar-ar{font-size:30px;line-height:2;text-align:center;color:#ff6a00;font-weight:700}#hfov .hbrev{background:#f6f1ff;border-radius:18px;padding:8px 12px;max-height:46vh;overflow:auto}#hfov .hbar-ay small{color:#7a5cc7;font-weight:800}#hfov .hfwrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:6px;align-items:center}#hfov .hfhud{display:flex;justify-content:space-between;width:100%;font-size:20px;color:#fff;font-weight:800}#hfov .hfay{background:#fff;border-radius:16px;padding:4px 12px;width:100%;box-sizing:border-box;font:700 22px/1.6 Amiri,serif;text-align:center;color:#1d3b5c}#hfov .hfay .ok{color:#1a9b4d}#hfov .hfslot{display:inline-block;min-width:44px;border:2px dashed #ff8fb8;border-radius:10px;color:#ff5d9e;animation:hfpulse 1.2s ease-in-out infinite}#hfov .hfc{height:calc(100dvh - 255px);max-height:640px;width:auto;max-width:100%;aspect-ratio:360/600;touch-action:none;border-radius:20px;background:#1e6fb8;display:block;box-shadow:0 8px 0 rgba(0,0,0,.15)}#hfov .hq{font-weight:800;text-align:center;color:#7a5cc7}#hfov .hlab{text-align:center;font-weight:700;color:#5c4a8a}
 #hfov .hrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}#hfov .hrow label{flex:1 1 120px}
 #hfov .ar{font-family:Amiri,"Noto Naskh Arabic",serif;font-size:30px;line-height:1.7}
 #hfov .hslot{min-width:50px;min-height:56px;padding:2px 8px;border-radius:16px;border:3px dashed #c9b8f2;display:inline-flex;align-items:center;justify-content:center;background:#f6f1ff;transition:all .25s}
@@ -1404,53 +1404,167 @@ function gOpen(st){G.o=st;const i=st.pos&&S[st.pos.s]?st.pos.s:0;G.s=i;G.a=st.po
   if(a==="next"){if(G.a>=S[G.s][3]){G.stage="pick";G.a=1;G.res=null;return gView()}G.a++;return gLoad()}});
  el.addEventListener("change",ev=>{if(ev.target.id==="gself"&&G.res&&G.res.ref){G.res.self=ev.target.checked;G.res.ref.self=ev.target.checked||undefined;save()}})}
  document.body.classList.add("gopen");gView()}
-const gameCard=st=>`<section class="card"><h3>🎮 Game hafazan</h3><span class="muted">Susun perkataan dan lengkapkan ayat. Tekan sahaja, tak perlu bercakap.</span><button class="gold" data-act="hfgame">Main game hafazan</button><button class="alt" data-act="game">🎤 Baca ayat dengan suara</button></section>`;
+const gameCard=st=>`<section class="card"><h3>🎮 Game hafazan</h3><span class="muted">Pilih satu game. Tekan sahaja, tak perlu bercakap.</span><button class="gold" data-act="hfgame" data-mode="campur">1. Susun dan lengkapkan</button><button class="gold" data-act="hfgame" data-mode="hujung">2. Sambung hujung ayat</button><button class="gold" data-act="hfgame" data-mode="papan">3. 🎲 Papan dadu (baling dadu)</button><button class="gold" data-act="hfgame" data-mode="pesawat">4. ✈️ Pesawat hafazan (tembak)</button><button class="alt" data-act="game">🎤 Baca ayat dengan suara</button></section>`;
 
 /* ===== GAME HAFAZAN CERIA: tekan perkataan ===== */
-const H={o:null,s:0,a1:1,a2:1,stage:"pick",q:[],i:0,pts:0,first:0,t:null,au:null,msg:""};
+const H={o:null,s:0,a1:1,a2:1,mode:"campur",stage:"pick",q:[],i:0,pts:0,first:0,t:null,au:null,msg:""};
+const hfMode=v=>v==="hujung"||v==="papan"||v==="pesawat"?v:"campur";
 const hfShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const hfBuzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function hfBuild(){
  const idx=H.s,no=S[idx][2],cache=G.cache[no]||[],pool=[];
  cache.forEach((_,k)=>{try{ayWords(idx,k+1).forEach(w=>pool.push(wTxt(w)))}catch(e){}});
- const ays=[];for(let a=H.a1;a<=H.a2;a++){let w=[];try{w=ayWords(idx,a).map(wTxt)}catch(e){}if(w.length>=2)ays.push({a,w})}
+ const hj=H.mode!=="campur",ays=[];for(let a=H.a1;a<=H.a2;a++){let w=[];try{w=ayWords(idx,a).map(wTxt)}catch(e){}if(w.length>=(hj?3:2))ays.push({a,w})}
  if(!ays.length)return false;
+ const ends=[];if(hj){const sn=new Set();cache.forEach((_,k)=>{try{const ww=ayWords(idx,k+1).map(wTxt),l=ww[ww.length-1],n=l&&arNorm(l);if(n&&n.length>=2&&!sn.has(n)){sn.add(n);ends.push(l)}}catch(e){}})}
  const base=hfShuf(ays),N=Math.min(8,base.length>=4?base.length:base.length*2),q=[];
- for(let k=0;k<N;k++){const ay=base[k%base.length],w=ay.w;let t=(k%2===0)?"susun":"lengkap";
-  if(t==="lengkap"){const cand=w.map((x,i)=>i).filter(i=>arNorm(w[i]).length>=3);const bi=cand.length?cand[Math.floor(Math.random()*cand.length)]:Math.floor(Math.random()*w.length),c=w[bi],cn=arNorm(c),seen=new Set([cn]),ds=[];
+ for(let k=0;k<N;k++){const ay=base[k%base.length],w=ay.w;let t=hj?"lengkap":((k%2===0)?"susun":"lengkap");
+  if(t==="lengkap"){const cand=w.map((x,i)=>i).filter(i=>arNorm(w[i]).length>=3);const bi=hj?w.length-1:(cand.length?cand[Math.floor(Math.random()*cand.length)]:Math.floor(Math.random()*w.length)),c=w[bi],cn=arNorm(c),seen=new Set([cn]),ds=[];
+   if(hj)hfShuf(ends).sort((x,y)=>Math.abs(arNorm(x).length-cn.length)-Math.abs(arNorm(y).length-cn.length)).forEach(x=>{const n=arNorm(x);if(ds.length<2&&n&&!seen.has(n)){seen.add(n);ds.push(x)}});
    hfShuf(pool).sort((x,y)=>Math.abs(arNorm(x).length-cn.length)-Math.abs(arNorm(y).length-cn.length)).slice(0,24).forEach(x=>{const n=arNorm(x);if(ds.length<2&&n&&!seen.has(n)){seen.add(n);ds.push(x)}});
-   if(ds.length>=1){q.push({t,a:ay.a,w,bi,opts:hfShuf([c,...ds]),ok:false,mis:0,bad:[]});continue}t="susun"}
+   if(ds.length>=1){q.push({t,a:ay.a,w,bi,opts:hfShuf([c,...ds]),ok:false,mis:0,bad:[],hj});continue}if(hj)continue;t="susun"}
   const n=Math.min(5,w.length),s0=Math.floor(Math.random()*(w.length-n+1)),exp=w.slice(s0,s0+n);let chips=hfShuf(exp.map((x,i)=>i));
   for(let r=0;r<6&&n>1&&chips.every((c,i)=>exp[c]===exp[i]);r++)chips=hfShuf(chips);
   q.push({t:"susun",a:ay.a,w,s0,n,exp,chips,pos:0,used:[],ok:false,mis:0})}
- H.q=q;H.i=0;H.pts=0;H.first=0;return true}
+ if(!q.length)return false;H.q=q;H.i=0;H.pts=0;H.first=0;H.pos=0;H.vis=0;return true}
 async function hfStart(){const el=document.getElementById("hfov");if(!el)return;H.stage="load";hfView();
  try{await loadSurah(H.s)}catch(e){H.stage="pick";H.msg="Tak dapat ambil ayat. Semak internet dan cuba lagi.";return hfView()}
- if(!hfBuild()){H.stage="pick";H.msg="Pilih ayat yang lebih panjang (sekurang-kurangnya 2 perkataan).";return hfView()}
+ if(H.mode==="papan")return hbStart();
+ if(H.mode==="pesawat")return hpStart();
+ if(!hfBuild()){H.stage="pick";H.msg=H.mode!=="campur"?"Pilih ayat yang lebih panjang (sekurang-kurangnya 3 perkataan).":"Pilih ayat yang lebih panjang (sekurang-kurangnya 2 perkataan).";return hfView()}
  H.stage="play";H.msg="";hfView()}
 function hfListen(){const q=H.q[H.i];if(!q)return;try{if(!H.au)H.au=new Audio();H.au.src=qUrl(H.s,q.a);H.au.play().catch(()=>{})}catch(e){}}
 function hfNext(){clearTimeout(H.t);if(H.i+1>=H.q.length){H.stage="end";try{H.au&&H.au.pause()}catch(e){}}else H.i++;hfView()}
-function hfDone(q){q.ok=true;if(!q.mis)H.first++;H.pts+=Math.max(2,10-q.mis*3);hfBuzz(25);clearTimeout(H.t);H.t=setTimeout(hfNext,1100)}
+function hfDone(q){q.ok=true;if(!q.mis)H.first++;H.pts+=Math.max(2,10-q.mis*3);hfBuzz(25);if(H.mode==="tangga")H.pos=Math.min(H.q.length,H.pos+1);clearTimeout(H.t);H.t=setTimeout(hfNext,1100)}
+function hfPos(p,n){const sw=250/n,sh=96/n,x=p<1?12:34+(p-1)*sw+sw/2,y=p<1?138:138-p*sh;return"translate("+x.toFixed(1)+"px,"+(y-1).toFixed(1)+"px)"}
+function hfStairs(){const n=H.q.length,sw=250/n,sh=96/n;let st="";
+ for(let i=1;i<=n;i++){st+=`<rect x="${(34+(i-1)*sw).toFixed(1)}" y="${(138-i*sh).toFixed(1)}" width="${(sw+0.6).toFixed(1)}" height="${(i*sh+4).toFixed(1)}" rx="3" fill="${i%2?"#ffb86b":"#ffcf8f"}" stroke="#e08a2e" stroke-width="1.5"/>`}
+ const fx=34+n*sw-8,fy=138-n*sh;
+ return `<svg class="hstairs" viewBox="0 0 320 150" role="img" aria-label="Tangga: anak tangga ${H.pos} daripada ${n}"><rect x="0" y="138" width="320" height="12" rx="6" fill="#7ed07a"/>${st}<g><rect x="${(fx-1).toFixed(1)}" y="${(fy-34).toFixed(1)}" width="2.5" height="34" fill="#8a5a2b"/><path d="M${(fx+1.5).toFixed(1)} ${(fy-34).toFixed(1)} l22 7 l-22 7z" fill="#ff5d73"/></g>
+ <g id="hchar" data-to="${hfPos(H.pos,n)}" style="transform:${hfPos(H.vis||0,n)};transition:transform .55s cubic-bezier(.3,1.5,.5,1)"><ellipse cx="0" cy="-12" rx="12" ry="12" fill="#ffd34d" stroke="#e0a800" stroke-width="1.5"/><circle cx="-4.5" cy="-15" r="2.2" fill="#2b2b2b"/><circle cx="4.5" cy="-15" r="2.2" fill="#2b2b2b"/><circle cx="-3.8" cy="-15.8" r=".7" fill="#fff"/><circle cx="5.2" cy="-15.8" r=".7" fill="#fff"/><path d="M-3 -10 L3 -10 L0 -6z" fill="#ff8a1f"/><path d="M-12 -10 q-6 4 -2 9 q4 -2 4 -6z" fill="#f5b700"/><path d="M12 -10 q6 4 2 9 q-4 -2 -4 -6z" fill="#f5b700"/><path d="M-4 0 v3 M4 0 v3" stroke="#ff8a1f" stroke-width="2" stroke-linecap="round"/><path d="M-4 -24 q1 -6 4 -3 q3 -3 4 3" fill="#ffd34d" stroke="#e0a800" stroke-width="1"/></g></svg>`}
+const HB_N=30,HB_FACE=["⚀","⚁","⚂","⚃","⚄","⚅"];
+const hbType=i=>i===1?"start":i>=HB_N?"finish":["baca","sambung","baca","surah","bonus","sambung"][(i-2)%6];
+const HB_IC={start:"🏁",finish:"🏆",baca:"📖",sambung:"➕",surah:"📜",bonus:"⭐"};
+function hbTxt(a){const t=H.ay&&H.ay[a];return t||""}
+async function hbStart(){
+ const idx=H.s,ay={};for(let a=H.a1;a<=H.a2;a++){try{const w=ayWords(idx,a).map(wTxt);if(w.length)ay[a]=w.join(" ")}catch(e){}}
+ if(!Object.keys(ay).length){H.stage="pick";H.msg="Tak dapat ambil ayat. Cuba pilih ayat lain.";return hfView()}
+ H.ay=ay;H.bp=1;H.pts=0;H.okN=0;H.totN=0;H.task=null;H.rolled=0;H.rolling=0;H.stage="board";H.msg="";hfView()}
+function hbRoll(){
+ if(H.rolling||H.stage!=="board")return;H.rolling=1;let n=0;const el=document.getElementById("hdice");
+ const iv=setInterval(()=>{n++;if(el)el.textContent=HB_FACE[Math.floor(Math.random()*6)];if(n>=9){clearInterval(iv);const d=1+Math.floor(Math.random()*6);H.rolled=d;if(el)el.textContent=HB_FACE[d-1];hfBuzz(20);setTimeout(()=>hbMove(d),450)}},85)}
+function hbMove(d){
+ let left=d;const step=()=>{if(left<=0||H.bp>=HB_N){H.rolling=0;return hbLand()}H.bp++;left--;hfView();H.t=setTimeout(step,260)};step()}
+function hbLand(){
+ if(H.bp>=HB_N){H.bp=HB_N;H.stage="end";return hfView()}
+ const t=hbType(H.bp),ks=Object.keys(H.ay).map(Number).sort((x,y)=>x-y);
+ if(t==="bonus"){H.pts+=5;H.msg="⭐ Bonus! +5 mata. Baling dadu lagi.";H.task=null;H.stage="board";return hfView()}
+ let a=ks[Math.floor(Math.random()*ks.length)],ty=t;
+ if(ty==="sambung"){const c=ks.filter(k=>H.ay[k+1]);if(!c.length)ty="baca";else a=c[Math.floor(Math.random()*c.length)]}
+ H.task={t:ty,a,show:false};H.msg="";H.stage="task";hfView()}
+function hbBoard(){
+ const rows=[];for(let r=0;r<5;r++){const row=[];for(let c=0;c<6;c++)row.push(r*6+c+1);if(r%2)row.reverse();rows.push(row)}
+ return `<div class="hbd">${rows.reverse().flat().map(i=>{const t=hbType(i);return `<div class="ht t-${t}${i===H.bp?" cur":""}"><small>${i}</small><span>${HB_IC[t]||""}</span>${i===H.bp?`<i class="hk">🐥</i>`:""}</div>`}).join("")}</div>`}
+function hbTaskView(){
+ const k=H.task,sn=S[H.s],ar=t=>`<div class="hbar-ar ar" lang="ar" dir="rtl">${esc(t)}</div>`;let h="",title="",ask="",rev="";
+ if(k.t==="baca"){title="📖 Baca ayat";ask=`Baca <b>${esc(sn[0])} ayat ${k.a}</b> sehingga habis. Cuba tanpa tengok.`;rev=ar(hbTxt(k.a))}
+ else if(k.t==="sambung"){title="➕ Sambung ayat";ask=`Ini ayat ${k.a}. Sambung dengan <b>ayat ${k.a+1}</b>.`;h+=ar(hbTxt(k.a));rev=ar(hbTxt(k.a+1))}
+ else{const ks=Object.keys(H.ay).map(Number).sort((x,y)=>x-y);title="📜 Baca surah";ask=`Baca <b>${esc(sn[0])}</b> dari ayat ${ks[0]} hingga ${ks[ks.length-1]}, tanpa tengok.`;rev=ks.map(a=>`<div class="hbar-ay"><small>${a}</small>${ar(hbTxt(a))}</div>`).join("")}
+ return `<div class="hcard"><h2>${title}</h2><div class="hlab">${ask}</div>${h}${k.show?`<div class="hbrev">${rev}</div>${k.t!=="surah"?`<button class="hplay" data-h="listen">🔊 Dengar ayat</button>`:""}<div class="hlab">Guru atau ibu bapa tekan:</div><div class="hrow"><button class="hgo" data-h="okb">✓ Betul</button><button class="halt" data-h="badb">Belum lancar</button></div>`:`<button class="hgo" data-h="reveal">Tunjuk jawapan</button>`}</div>`}
+function hbDone(ok){const k=H.task;H.totN++;if(ok){H.okN++;H.pts+=k.t==="surah"?6:k.t==="sambung"?4:3;hfBuzz(25)}H.task=null;H.stage="board";H.msg=ok?"Betul! Baling dadu lagi.":"Tidak mengapa. Baling dadu lagi.";hfView()}
+var FL=null;
+function hpEnds(idx){const o=[],sn=new Set(),cc=(G.cache&&G.cache[S[idx][2]])||[];for(let k=1;k<=cc.length;k++){try{const w=ayWords(idx,k).map(wTxt),l=w[w.length-1],n=l&&arNorm(l);if(n&&n.length>=2&&!sn.has(n)){sn.add(n);o.push(l)}}catch(e){}}return o}
+async function hpStart(){
+ const idx=H.s,qs=[];
+ for(let a=H.a1;a<=H.a2&&qs.length<6;a++){try{const w=ayWords(idx,a).map(wTxt);if(w.length>=2)qs.push({a,w})}catch(e){}}
+ if(!qs.length){H.stage="pick";H.msg="Pilih ayat yang lebih panjang (sekurang-kurangnya 2 perkataan).";return hfView()}
+ const ends=hpEnds(idx);
+ qs.forEach(q=>{const c=q.w[q.w.length-1],seen=new Set([arNorm(c)]),ds=[];
+  [...hfShuf(ends.slice()),...hfShuf(q.w.slice())].forEach(x=>{const n=arNorm(x);if(ds.length<2&&n&&!seen.has(n)){seen.add(n);ds.push(x)}});q.c=c;q.ds=ds});
+ H.fq=qs;H.stage="fly";H.msg="";hfView()}
+function hpInit(){
+ const cv=document.getElementById("hfc");if(!cv)return;
+ const W=360,HH=600,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=HH*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+ const F=FL={run:true,W,H:HH,px:W/2,py:HH-110,tx:W/2,ty:HH-110,bul:[],en:[],eb:[],par:[],boss:null,lives:3,score:0,qi:0,fire:0,inv:0,phase:"q",wt:.8,bt:0,msg:"Bersedia!",msgT:1,sea:0},qs=H.fq,$=n=>document.getElementById(n);
+ const upd=()=>{const a=$("hflv"),b=$("hfsc");if(a)a.textContent="❤️".repeat(Math.max(0,F.lives))+"🖤".repeat(Math.max(0,3-F.lives));if(b)b.textContent="⭐ "+F.score};
+ const showAyat=fill=>{const q=qs[Math.min(F.qi,qs.length-1)],e=$("hfay");if(e)e.innerHTML=q.w.slice(0,-1).map(w=>`<span>${esc(w)}</span>`).join(" ")+" "+(fill?`<span class="ok">${esc(q.c)}</span>`:`<span class="hfslot">؟</span>`)};
+ const beep=(f,d)=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;F.ac=F.ac||new AC();const o=F.ac.createOscillator(),g=F.ac.createGain();o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(F.ac.destination);o.start();o.stop(F.ac.currentTime+d)}catch(e){}};
+ const boom=(px,py,col,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=40+Math.random()*150;F.par.push({x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:.6+Math.random()*.5,m:1.1,c:col,r:2+Math.random()*3})}};
+ const over=win=>{if(F.phase==="over")return;F.phase="over";H.fl={win,score:F.score,lives:F.lives};setTimeout(()=>{if(FL===F&&F.run){H.stage="fend";hfView()}},1100)};
+ const lose=()=>{if(F.inv>0||F.phase==="over")return;F.lives--;F.inv=1.4;hfBuzz([40,40,40]);beep(120,.25);boom(F.px,F.py,"#ff5d5d",18);upd();if(F.lives<=0)over(false)};
+ const wave=()=>{const q=qs[F.qi],opts=hfShuf([{t:q.c,ok:1},...q.ds.map(t=>({t,ok:0}))]),lanes=hfShuf([0,1,2]);
+  F.en=opts.map((o,i)=>({x:62+lanes[i]*118+(Math.random()*12-6),y:-30-i*100,w:104,h:46,t:o.t,ok:o.ok,vy:46+F.qi*5}));showAyat(false)};
+ const correct=()=>{F.score+=10;beep(660,.15);showAyat(true);F.en.forEach(e=>e.dead=1);F.qi++;F.msg="Betul! ✓";F.msgT=.9;if(F.qi>=qs.length){F.phase="boss";F.bt=1.2}else F.wt=1.0;upd()};
+ const step=dt=>{
+  F.sea=(F.sea+dt*45)%60;F.px+=(F.tx-F.px)*Math.min(1,dt*14);F.py+=(F.ty-F.py)*Math.min(1,dt*14);F.inv=Math.max(0,F.inv-dt);F.msgT=Math.max(0,F.msgT-dt);
+  if(F.phase!=="over"){F.fire-=dt;if(F.fire<=0){F.fire=.17;F.bul.push({x:F.px-9,y:F.py-18},{x:F.px+9,y:F.py-18})}}
+  F.bul.forEach(b=>b.y-=560*dt);
+  if(F.phase==="q"){
+   if(F.wt>0){F.wt-=dt;if(F.wt<=0)wave()}
+   F.en.forEach(e=>{if(e.dead)return;e.y+=e.vy*dt;
+    for(const b of F.bul){if(!b.dead&&Math.abs(b.x-e.x)<e.w/2&&b.y<e.y+e.h/2&&b.y>e.y-e.h/2){b.dead=1;e.hit=1;break}}
+    if(!e.hit&&Math.abs(F.px-e.x)<e.w/2+8&&Math.abs(F.py-e.y)<e.h/2+10)e.hit=2});
+   for(const e of F.en.slice()){if(e.dead)continue;
+    if(e.hit){e.dead=1;boom(e.x,e.y,e.ok?"#4cd964":"#ff7a45",16);if(e.ok)correct();else lose()}
+    else if(e.y>F.H+30){e.dead=1;if(e.ok){lose();F.en.forEach(z=>z.dead=1);F.wt=.7}}}
+   F.en=F.en.filter(e=>!e.dead)}
+  else if(F.phase==="boss"){
+   if(!F.boss){F.bt-=dt;if(F.bt<=0){F.boss={x:F.W/2,y:-90,ty:96,w:190,h:96,hp:28,max:28,t:0,fire:1.2,fl:0};F.msg="Kapal besar muncul!";F.msgT=1.5}}
+   else{const B=F.boss;B.t+=dt;B.fl=Math.max(0,B.fl-dt);B.y+=(B.ty-B.y)*Math.min(1,dt*2);B.x=F.W/2+Math.sin(B.t*.9)*(F.W/2-B.w/2-8);
+    B.fire-=dt;if(B.fire<=0){B.fire=.95;[-34,0,34].forEach(o=>F.eb.push({x:B.x+o,y:B.y+B.h/2,vx:o*1.6,vy:165}))}
+    for(const b of F.bul){if(!b.dead&&Math.abs(b.x-B.x)<B.w/2&&b.y<B.y+B.h/2&&b.y>B.y-B.h/2){b.dead=1;B.hp--;B.fl=.08;boom(b.x,b.y,"#ffd34d",2);
+     if(B.hp<=0){boom(B.x,B.y,"#ff9d2e",60);boom(B.x,B.y,"#fff3a0",30);F.score+=50;beep(520,.4);F.boss=null;F.msg="Kapal besar tewas! 🎉";F.msgT=1.5;upd();over(true);break}}}}}
+  F.eb.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;if(!b.dead&&F.phase!=="over"&&Math.hypot(b.x-F.px,b.y-F.py)<16){b.dead=1;lose()}});
+  F.bul=F.bul.filter(b=>b.y>-20&&!b.dead);F.eb=F.eb.filter(b=>!b.dead&&b.y<F.H+20);
+  F.par.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});F.par=F.par.filter(p=>p.l>0)};
+ const lbl=(e,t)=>{x.font='700 24px Amiri,"Noto Naskh Arabic",serif';x.direction="rtl";x.textAlign="center";x.textBaseline="middle";let f=24;while(x.measureText(t).width>e.w-18&&f>12){f--;x.font='700 '+f+'px Amiri,"Noto Naskh Arabic",serif'}};
+ const draw=()=>{
+  const g=x.createLinearGradient(0,0,0,F.H);g.addColorStop(0,"#1f78c8");g.addColorStop(1,"#0f4f94");x.fillStyle=g;x.fillRect(0,0,F.W,F.H);
+  x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=2;for(let yy=-60+F.sea;yy<F.H;yy+=60){x.beginPath();for(let xx=0;xx<=F.W;xx+=20)x.lineTo(xx,yy+Math.sin(xx/22+yy)*4);x.stroke()}
+  F.en.forEach(e=>{x.save();x.translate(e.x,e.y);x.fillStyle="#6b4a2b";x.beginPath();x.moveTo(-e.w/2,-8);x.lineTo(e.w/2,-8);x.lineTo(e.w/2-10,e.h/2+4);x.lineTo(-e.w/2+10,e.h/2+4);x.closePath();x.fill();x.fillStyle="#8b9aa6";x.fillRect(-e.w/2+8,-e.h/2,e.w-16,12);
+   x.fillStyle="#fff";x.beginPath();x.roundRect?x.roundRect(-e.w/2+6,-12,e.w-12,34,10):x.rect(-e.w/2+6,-12,e.w-12,34);x.fill();x.fillStyle="#1d3b5c";lbl(e,e.t);x.fillText(e.t,0,6);x.restore()});
+  if(F.boss){const B=F.boss;x.save();x.translate(B.x,B.y);x.fillStyle=B.fl>0?"#fff":"#3a4650";x.beginPath();x.moveTo(-B.w/2,-B.h/2+10);x.lineTo(B.w/2,-B.h/2+10);x.lineTo(B.w/2-18,B.h/2);x.lineTo(-B.w/2+18,B.h/2);x.closePath();x.fill();x.fillStyle="#b5762f";x.fillRect(-B.w/2+14,-B.h/2+18,B.w-28,B.h-34);x.fillStyle="#58656f";[-50,0,50].forEach(o=>{x.beginPath();x.arc(o,0,16,0,6.28);x.fill();x.fillStyle="#2b343b";x.fillRect(o-3,0,6,26);x.fillStyle="#58656f"});
+   x.fillStyle="rgba(0,0,0,.4)";x.fillRect(-B.w/2,-B.h/2-12,B.w,8);x.fillStyle="#ff5d5d";x.fillRect(-B.w/2,-B.h/2-12,B.w*B.hp/B.max,8);x.restore()}
+  F.eb.forEach(b=>{x.fillStyle="#ff4d4d";x.beginPath();x.arc(b.x,b.y,6,0,6.28);x.fill();x.fillStyle="#ffd0d0";x.beginPath();x.arc(b.x,b.y,2.5,0,6.28);x.fill()});
+  F.bul.forEach(b=>{x.fillStyle="#ffe45c";x.fillRect(b.x-2,b.y-9,4,12)});
+  if(F.phase!=="over"||F.lives>0){if(!(F.inv>0&&Math.floor(F.inv*10)%2)){x.save();x.translate(F.px,F.py);x.fillStyle="#f4c20d";x.beginPath();x.moveTo(0,-26);x.lineTo(7,-6);x.lineTo(7,16);x.lineTo(0,22);x.lineTo(-7,16);x.lineTo(-7,-6);x.closePath();x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(-30,4);x.lineTo(-7,-8);x.lineTo(-7,6);x.closePath();x.fill();x.beginPath();x.moveTo(30,4);x.lineTo(7,-8);x.lineTo(7,6);x.closePath();x.fill();x.fillStyle="#e24b4b";x.fillRect(-14,14,28,4);x.fillStyle="#2b6cb0";x.beginPath();x.arc(0,-6,4,0,6.28);x.fill();x.restore()}}
+  F.par.forEach(p=>{x.globalAlpha=Math.max(0,p.l/p.m);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill()});x.globalAlpha=1;
+  if(F.msgT>0&&F.msg){x.globalAlpha=Math.min(1,F.msgT*2);x.font='800 26px Nunito,sans-serif';x.direction="ltr";x.textAlign="center";x.textBaseline="middle";x.lineWidth=5;x.strokeStyle="rgba(0,0,0,.35)";x.strokeText(F.msg,F.W/2,F.H/2-40);x.fillStyle="#fff";x.fillText(F.msg,F.W/2,F.H/2-40);x.globalAlpha=1}};
+ const mv=ev=>{const r=cv.getBoundingClientRect();F.tx=Math.max(24,Math.min(F.W-24,(ev.clientX-r.left)/r.width*F.W));F.ty=Math.max(F.H*.42,Math.min(F.H-48,(ev.clientY-r.top)/r.height*F.H-70));ev.preventDefault()};
+ cv.addEventListener("pointerdown",ev=>{try{cv.setPointerCapture(ev.pointerId)}catch(e){}mv(ev)});cv.addEventListener("pointermove",mv);
+ let last=performance.now();const loop=now=>{if(!F.run||FL!==F||!cv.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();requestAnimationFrame(loop)};
+ showAyat(false);upd();requestAnimationFrame(loop)}
 function hfView(){
+ if(H.stage!=="fly"&&window.FL)FL.run=false;
  const el=document.getElementById("hfov");if(!el)return;const sn=S[H.s];
  let h=`<div class="hbar"><button data-h="close" aria-label="Tutup">✕</button>`;
- if(H.stage==="play"){h+=`<div class="hprog"><i style="width:${Math.round((H.i+(H.q[H.i]&&H.q[H.i].ok?1:0))/H.q.length*100)}%"></i></div><b>⭐ ${H.pts}</b></div>`}else h+=`<b>🎮 Game Hafazan</b></div>`;
+ if(H.stage==="play"){h+=`<div class="hprog"><i style="width:${Math.round((H.i+(H.q[H.i]&&H.q[H.i].ok?1:0))/H.q.length*100)}%"></i></div><b>⭐ ${H.pts}</b></div>`}else if(H.stage==="board"||H.stage==="task"){h+=`<div class="hprog"><i style="width:${Math.round(H.bp/HB_N*100)}%"></i></div><b>⭐ ${H.pts}</b></div>`}else h+=`<b>🎮 Game Hafazan</b></div>`;
  if(H.stage==="pick"){
-  h+=`<div class="hcard"><h2>Pilih ayat</h2><label>Surah<select id="hs">${S.map((x,i)=>`<option value="${i}"${i===H.s?" selected":""}>${x[2]}. ${esc(x[0])}</option>`).join("")}</select></label><div class="hrow"><label>Dari ayat<input id="ha1" type="number" inputmode="numeric" min="1" max="${sn[3]}" value="${H.a1}"></label><label>Hingga ayat<input id="ha2" type="number" inputmode="numeric" min="1" max="${sn[3]}" value="${H.a2}"></label></div>
-  ${H.msg?`<div class="hmsg">${esc(H.msg)}</div>`:""}<button class="hgo" data-h="start">Mula main! 🚀</button><span class="hsm">Susun perkataan ayat dan lengkapkan perkataan yang hilang. Ayat diambil daripada alquran.cloud. Guru menilai bacaan.</span></div>`}
+  h+=`<div class="hcard"><h2>Pilih ayat</h2><label>Surah<select id="hs">${S.map((x,i)=>`<option value="${i}"${i===H.s?" selected":""}>${x[2]}. ${esc(x[0])}</option>`).join("")}</select></label><div class="hrow"><label>Dari ayat<input id="ha1" type="number" inputmode="numeric" min="1" max="${sn[3]}" value="${H.a1}"></label><label>Hingga ayat<input id="ha2" type="number" inputmode="numeric" min="1" max="${sn[3]}" value="${H.a2}"></label></div><label>Jenis latihan<select id="hm"><option value="campur"${H.mode==="campur"?" selected":""}>Campur: susun dan lengkapkan</option><option value="hujung"${H.mode==="hujung"?" selected":""}>Sambung hujung ayat</option><option value="papan"${H.mode==="papan"?" selected":""}>Papan dadu (baca ayat, surah, sambung)</option><option value="pesawat"${H.mode==="pesawat"?" selected":""}>Pesawat hafazan (tembak perkataan)</option></select></label>
+  ${H.msg?`<div class="hmsg">${esc(H.msg)}</div>`:""}<button class="hgo" data-h="start">Mula main! 🚀</button><span class="hsm">Sambung hujung ayat, atau susun perkataan dan lengkapkan perkataan yang hilang. Ayat diambil daripada alquran.cloud. Guru menilai bacaan.</span></div>`}
  else if(H.stage==="load"){h+=`<div class="hcard"><h2>Sebentar…</h2><div class="hspin"></div></div>`}
  else if(H.stage==="play"){const q=H.q[H.i],ar=t=>`<span lang="ar" dir="rtl">${esc(t)}</span>`;
-  h+=`<div class="hcard"><div class="hq">${esc(sn[0])} · ayat ${q.a}</div><button class="hplay" data-h="listen">🔊 Dengar ayat</button>`;
+  h+=`<div class="hcard">${H.mode==="tangga"?hfStairs():""}<div class="hq">${esc(sn[0])} · ayat ${q.a}</div>${H.mode!=="campur"&&!q.ok?"":`<button class="hplay" data-h="listen">🔊 Dengar ayat</button>`}`;
   if(q.t==="susun"){
    h+=`<div class="hlab">Susun mengikut bacaan. Tekan perkataan dari kanan ke kiri.</div><div class="hrow ar" dir="rtl">${q.s0>0?`<span class="hctx">…</span>`:""}${q.exp.map((x,i)=>`<span class="hslot${i<q.pos?" f":""}${i===q.pos&&!q.ok?" cur":""}">${i<q.pos?esc(x):""}</span>`).join("")}${q.s0+q.n<q.w.length?`<span class="hctx">…</span>`:""}</div>
    <div class="hrow ar hchips" dir="rtl">${q.chips.map((c,k)=>q.used[k]?"":`<button class="hchip" data-c="${k}" lang="ar">${esc(q.exp[c])}</button>`).join("")}</div>`}
   else{
-   h+=`<div class="hlab">Pilih perkataan yang hilang.</div><div class="hrow ar" dir="rtl">${q.w.map((x,i)=>i===q.bi?`<span class="hslot${q.ok?" f":" cur"}">${q.ok?esc(x):"؟"}</span>`:`<span class="hword">${esc(x)}</span>`).join("")}</div>
+   h+=`<div class="hlab">${q.hj?"Sambung hujung ayat. Pilih perkataan terakhir.":"Pilih perkataan yang hilang."}</div><div class="hrow ar" dir="rtl">${q.w.map((x,i)=>i===q.bi?`<span class="hslot${q.ok?" f":" cur"}">${q.ok?esc(x):"؟"}</span>`:`<span class="hword">${esc(x)}</span>`).join("")}</div>
    <div class="hrow ar hchips" dir="rtl">${q.opts.map((o,k)=>`<button class="hchip${q.bad.includes(k)?" bad":""}" data-o="${k}" lang="ar"${q.ok||q.bad.includes(k)?" disabled":""}>${esc(o)}</button>`).join("")}</div>`}
   h+=q.ok?`<div class="hmsg good">Betul! 🎉</div>`:"";h+=`</div>`}
- else if(H.stage==="end"){const n=H.q.length,p=H.first/n,stars=p>=0.8?3:p>=0.5?2:1;
-  h+=`<div class="hcard hend"><h2>${stars===3?"Hebat sekali!":stars===2?"Bagus!":"Teruskan berlatih!"}</h2><div class="hstars">${[1,2,3].map(i=>`<i class="${i<=stars?"on":""}" style="animation-delay:${i*.18}s">★</i>`).join("")}</div><div class="hsum">Betul sekali cuba: <b>${H.first}/${n}</b><br>Mata: <b>${H.pts}</b></div><button class="hgo" data-h="again">Main lagi 🔁</button><button class="halt" data-h="pick">Tukar surah atau ayat</button><button class="halt" data-h="close">Tutup</button></div>`}
- el.innerHTML=h}
+ else if(H.stage==="board"){
+  h+=`<div class="hcard"><div class="hq">${esc(S[H.s][0])} · petak ${H.bp}/${HB_N}</div>${hbBoard()}${H.msg?`<div class="hmsg good">${esc(H.msg)}</div>`:""}<div class="hdice" id="hdice" aria-live="polite">${H.rolled?HB_FACE[H.rolled-1]:"🎲"}</div><button class="hgo" data-h="roll"${H.rolling?" disabled":""}>🎲 Baling dadu</button><span class="hsm">📖 baca ayat · ➕ sambung ayat · 📜 baca surah · ⭐ bonus</span></div>`}
+ else if(H.stage==="task"){h+=hbTaskView()}
+ else if(H.stage==="fly"){h+=`<div class="hfwrap"><div class="hfhud"><b id="hflv"></b><b id="hfsc"></b></div><div id="hfay" class="hfay ar" dir="rtl"></div><canvas id="hfc" class="hfc" aria-label="Pesawat hafazan"></canvas><span class="hsm">Seret jari untuk gerakkan pesawat. Tembak perkataan yang betul.</span></div>`}
+ else if(H.stage==="fend"){const f=H.fl||{},stars=f.win?(f.lives>=3?3:f.lives===2?2:1):1;
+  h+=`<div class="hcard hend"><h2>${f.win?"Kapal besar tewas! 🎉":"Cuba lagi, ayat belum lancar"}</h2><div class="hstars">${[1,2,3].map(i=>`<i class="${i<=stars?"on":""}" style="animation-delay:${i*.18}s">★</i>`).join("")}</div><div class="hsum">Mata: <b>${f.score||0}</b><br>Nyawa tinggal: <b>${Math.max(0,f.lives||0)}/3</b></div><button class="hgo" data-h="again">Main lagi 🔁</button><button class="halt" data-h="pick">Tukar surah atau ayat</button><button class="halt" data-h="close">Tutup</button></div>`}
+ else if(H.stage==="end"&&H.mode==="papan"){const p=H.totN?H.okN/H.totN:1,stars=p>=0.8?3:p>=0.5?2:1;
+  h+=`<div class="hcard hend"><h2>🏆 Sampai garisan akhir!</h2><div class="hstars">${[1,2,3].map(i=>`<i class="${i<=stars?"on":""}" style="animation-delay:${i*.18}s">★</i>`).join("")}</div><div class="hsum">Tugasan betul: <b>${H.okN}/${H.totN}</b><br>Mata: <b>${H.pts}</b></div><button class="hgo" data-h="again">Main lagi 🔁</button><button class="halt" data-h="pick">Tukar surah atau ayat</button><button class="halt" data-h="close">Tutup</button></div>`}
+ else if(H.stage==="end"){const n=H.q.length,p=(H.mode==="tangga"?H.pos:H.first)/n,stars=p>=0.8?3:p>=0.5?2:1;
+  h+=`<div class="hcard hend"><h2>${stars===3?"Hebat sekali!":stars===2?"Bagus!":"Teruskan berlatih!"}</h2><div class="hstars">${[1,2,3].map(i=>`<i class="${i<=stars?"on":""}" style="animation-delay:${i*.18}s">★</i>`).join("")}</div><div class="hsum">${H.mode==="tangga"?`Anak tangga dicapai: <b>${H.pos}/${n}</b>${H.pos>=n?" 🏁 Sampai puncak!":""}<br>`:""}Betul sekali cuba: <b>${H.first}/${n}</b><br>Mata: <b>${H.pts}</b></div><button class="hgo" data-h="again">Main lagi 🔁</button><button class="halt" data-h="pick">Tukar surah atau ayat</button><button class="halt" data-h="close">Tutup</button></div>`}
+ el.innerHTML=h;
+ if(H.stage==="fly")hpInit();
+ if(H.mode==="tangga"&&H.stage==="play"){const g=el.querySelector("#hchar");if(g){const to=g.dataset.to;H.vis=H.pos;requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=to}))}}}
 function hfOpen(st){
  const i=st.pos&&S[st.pos.s]?st.pos.s:0,a=st.pos?Math.max(1,st.pos.a):1;H.o=st;H.s=i;H.a2=a>1?Math.min(a-1,S[i][3]):S[i][3];H.a1=1;H.stage="pick";H.msg="";
  let el=document.getElementById("hfov");if(!el){el=document.createElement("div");el.id="hfov";document.body.appendChild(el);
@@ -1460,14 +1574,18 @@ function hfOpen(st){
     q.mis++;hfBuzz([30,40,30]);b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");return}
    if(b.dataset.o!==undefined&&H.stage==="play"){const q=H.q[H.i];if(!q||q.ok||q.t!=="lengkap")return;const k=+b.dataset.o;
     if(arNorm(q.opts[k])===arNorm(q.w[q.bi])){hfDone(q);return hfView()}
-    q.mis++;q.bad.push(k);hfBuzz([30,40,30]);return hfView()}
+    q.mis++;q.bad.push(k);hfBuzz([30,40,30]);if(H.mode==="tangga"&&!q.drop){q.drop=1;H.pos=Math.max(0,H.pos-1)}return hfView()}
    const a=b.dataset.h;if(!a)return;
-   if(a==="close"){clearTimeout(H.t);try{H.au&&H.au.pause()}catch(e){}el.remove();document.body.classList.remove("gopen");return}
-   if(a==="start"){H.s=+document.getElementById("hs").value;const n=S[H.s][3];H.a1=Math.min(n,Math.max(1,+document.getElementById("ha1").value||1));H.a2=Math.min(n,Math.max(H.a1,+document.getElementById("ha2").value||H.a1));return hfStart()}
-   if(a==="listen")return hfListen();
+   if(a==="close"){if(window.FL)FL.run=false;clearTimeout(H.t);try{H.au&&H.au.pause()}catch(e){}el.remove();document.body.classList.remove("gopen");return}
+   if(a==="start"){H.s=+document.getElementById("hs").value;H.mode=hfMode(document.getElementById("hm").value);const n=S[H.s][3];H.a1=Math.min(n,Math.max(1,+document.getElementById("ha1").value||1));H.a2=Math.min(n,Math.max(H.a1,+document.getElementById("ha2").value||H.a1));return hfStart()}
+   if(a==="roll")return hbRoll();
+   if(a==="reveal"){if(H.task){H.task.show=true;hfView()}return}
+   if(a==="okb")return hbDone(true);
+   if(a==="badb")return hbDone(false);
+   if(a==="listen"){if(H.mode==="papan"&&H.task){try{if(!H.au)H.au=new Audio();H.au.src=qUrl(H.s,H.task.a);H.au.play().catch(()=>{})}catch(e){}return}return hfListen()}
    if(a==="again")return hfStart();
    if(a==="pick"){H.stage="pick";return hfView()}});
-  el.addEventListener("change",ev=>{if(ev.target.id==="hs"){H.s=+ev.target.value;H.a1=1;H.a2=S[H.s][3];hfView()}})}
+  el.addEventListener("change",ev=>{if(ev.target.id==="hm"){H.mode=hfMode(ev.target.value)}else if(ev.target.id==="hs"){const hm=document.getElementById("hm");if(hm)H.mode=hfMode(hm.value);H.s=+ev.target.value;H.a1=1;H.a2=S[H.s][3];hfView()}})}
  document.body.classList.add("gopen");hfView()}
 
 /* ===== GAME TAJWID ===== */
@@ -1907,7 +2025,7 @@ document.getElementById("app").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset,st=me();
  if(d.act==="taj"){const ts=me();if(ts)tOpen(ts);return}
  if(d.act==="game"){const gs=me();if(gs)gOpen(gs);return}
- if(d.act==="hfgame"){const gs=me();if(gs)hfOpen(gs);return}
+ if(d.act==="hfgame"){const gs=me();if(gs){H.mode=hfMode(d.mode);hfOpen(gs)}return}
  if(d.bn){const k=d.bn;if(k==="out")return logout();if(k==="home")return go({page:"home",id:null,role:null});if(k==="notis")return go({page:"notis",id:null,role:null});if(k==="myatt"){if(view.page!=="home")go({page:"home",id:null,role:null});const e=document.getElementById("myatt");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});return}if(!isAdmin())return;go({page:"admin",at:k,id:null,role:null});if(k==="hadir")pullAtt();return}
  if(d.gk){view.gk=d.gk;return render()}
  if(d.zoom!==undefined){view.zoom=+d.zoom;return render()}
@@ -2265,7 +2383,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v59";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v63";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
