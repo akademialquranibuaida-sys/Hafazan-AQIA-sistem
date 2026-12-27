@@ -25,6 +25,7 @@ header p{margin:4px 0 0}
 .payqr{width:100%;max-width:300px;align-self:center;border-radius:12px;border:2px solid var(--gold);background:#fff}
 nav button{padding-left:2px;padding-right:2px}
 .kadar{display:flex;flex-direction:column;gap:6px}.kadar label{font-size:14px}.kadar input{padding:6px 8px}
+.akt{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.akt ul{margin:6px 0 8px 20px;padding:0}.akt li{margin:4px 0;font-weight:500}.akt .chk{flex-direction:row;align-items:center;gap:10px;font-weight:800}.akt .chk input{width:26px;height:26px;min-height:0;flex:none;padding:0}#aksig{width:100%;height:auto;aspect-ratio:14/5;background:#fff;border:2px dashed var(--gold);border-radius:12px;touch-action:none;display:block;margin:6px 0}
 .okt{color:var(--ok)}.nok{color:var(--bad)}
 .arow{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}.arow button{min-height:40px;padding:4px 8px}.arow small{color:var(--soft);font-weight:600;font-size:13px;text-align:right}
 .cyc.sH{background:var(--ok);border-color:var(--ok);color:#fff}.cyc.sC{background:#f0c35c;border-color:var(--mid);color:var(--ink)}.cyc.sT{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -270,8 +271,8 @@ try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.students
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"");
 const GUIDE={
 ibu:{t:"Ibu bapa",s:[["Masuk bilik anak","Pada skrin log masuk, taip nama pengguna dan PIN 4 angka yang diberi guru, kemudian tekan Masuk. Biarkan 'Ingat saya' dipilih supaya tak perlu taip lagi."],["Lihat rekod guru","Tab Hari ini dan Rekod menunjukkan apa yang guru catat. Rekod guru bertanda 🔒 dan tidak boleh diubah atau dipadam."],["Buat latihan di rumah","Tekan Hari ini, tandakan hafazan atau mengaji yang anak sudah buat di rumah, kemudian simpan."],["Hantar kepada guru","Tekan butang hantar latihan rumah. Salin kod atau hantar melalui WhatsApp kepada guru."],["Laporan dan jadual kelas","Tab Rekod ada laporan PDF rasmi AQIA: pilih hari ini, 7 hari, bulan ini atau bulan lepas, kemudian muat turun. Tab Jadual menunjukkan hari kelas, kehadiran, dan notis jika kelas dibatalkan atau diganti."]]},
-guru:{t:"Guru",s:[["Daftar atau log masuk","Guru pertama mendaftar dan menjadi admin. Guru lain: minta admin hantar kod akaun guru, tampal pada skrin log masuk di bahagian Masukkan kod bilik atau kod akaun guru, tekan Masukkan, kemudian log masuk dengan nama pengguna dan kata laluan yang diberi."],["Tanda kehadiran","Di halaman utama, bahagian Kehadiran saya: tekan Hadir, Cuti atau Tidak setiap hari. Kehadiran masuk sendiri kepada admin jika admin sudah aktifkan Kehadiran automatik (perlu internet). Jika belum, tekan Hantar kehadiran kepada admin melalui WhatsApp. Untuk ringkasan bulanan, pilih bulan, tekan Sediakan ringkasan bulanan (PDF), kemudian Muat turun PDF."],["Maklumat saya","Di halaman utama, buka Maklumat saya dan isi nama, no WhatsApp, no kad pengenalan (IC) dan alamat. Admin akan nampak maklumat ini dalam tab Guru."],["Tambah pelajar","Tekan Tambah pelajar baru, isi nama dan PIN ibu bapa. Nama pengguna ibu bapa dijana sendiri. Beri nama pengguna dan PIN itu kepada ibu bapa."],["Catat setiap hari","Buka bilik pelajar, pilih surah atau muka surat dan keputusan, kemudian simpan. Nama anda tercatat pada rekod. Tab Mengaji untuk bacaan Iqra' dan Quran."],["Jadual dan peringatan kelas","Dalam bilik pelajar, tab Jadual: isi No. WhatsApp ibu bapa di kad Maklumat ibu bapa, kemudian isi hari dan masa kelas. Kalau kelas dibatalkan atau diganti, simpan di Kehadiran dan nota kelas, kemudian tekan Hantar peringatan WhatsApp kepada ibu bapa. Kelas ganti boleh disimpan pada tarikh yang sama dengan kelas biasa."],["Laporan bulanan","Tekan laporan untuk hantar ringkasan melalui WhatsApp, atau simpan PDF rasmi AQIA untuk diberi kepada ibu bapa."],["Simpan dan pindah data","Data disimpan dalam telefon ini. Tekan Salin kod simpanan untuk salin data, dan Pulih untuk masukkan semula atau gabungkan."]]},
-admin:{t:"Admin",s:[["Urus AQIA","Di halaman utama tekan Urus AQIA. Ada tiga tab: Guru, Kehadiran dan Kewangan."],["Maklumat guru","Tab Guru: nama, no WhatsApp, IC dan alamat guru masuk sendiri bila guru isi di Maklumat saya (perlu awan), dan admin boleh ubah. Admin juga isi bayaran gaji setiap guru. Gaji boleh tetap sebulan atau ikut hari hadir."],["Kehadiran guru","Guru tanda kehadiran sendiri, dan ia masuk sendiri atau dihantar melalui WhatsApp. Tab Kehadiran: tampal mesej itu pada Terima kehadiran daripada guru, semak tanda ditanda guru, dan betulkan kalau perlu. Tekan nama guru untuk muat turun PDF ringkasan kehadiran bulanan."],["Akaun guru","Tab Guru: tekan Salin kod akaun guru dan hantar kepada guru supaya mereka boleh log masuk di telefon sendiri."],["Yuran dan pendapatan","Tab Kewangan: isi yuran setiap pelajar dan tandakan sudah bayar. Pendapatan AQIA sebulan dikira sendiri, dan gaji guru dikira daripada kehadiran."],["Asingkan pelajar","Setiap guru hanya nampak pelajar sendiri. Admin nampak semua dan nama guru bagi setiap pelajar."],["Pindahkan pelajar","Dalam bilik pelajar, tab Jadual, bahagian Akses ibu bapa, pilih guru lain dan tekan Pindahkan pelajar."],["Kumpul data guru","Setiap telefon menyimpan data sendiri. Minta guru hantar kod simpanan, kemudian tekan Pulih di telefon admin."]]}};
+guru:{t:"Guru",s:[["Daftar atau log masuk","Guru pertama mendaftar dan menjadi admin. Guru lain: minta admin hantar kod akaun guru, tampal pada skrin log masuk di bahagian Masukkan kod bilik atau kod akaun guru, tekan Masukkan, kemudian log masuk dengan nama pengguna dan kata laluan yang diberi."],["Tanda kehadiran","Di halaman utama, bahagian Kehadiran saya: tekan Hadir, Cuti atau Tidak setiap hari. Kehadiran masuk sendiri kepada admin jika admin sudah hidupkan Kehadiran automatik (perlu internet). Jika belum, tekan Hantar kehadiran kepada admin melalui WhatsApp. Untuk ringkasan bulanan, pilih bulan, tekan Sediakan ringkasan bulanan (PDF), kemudian Muat turun PDF."],["Maklumat saya","Di halaman utama, buka Maklumat saya dan isi nama, no WhatsApp, no kad pengenalan (IC) dan alamat. Admin akan nampak maklumat ini dalam tab Guru."],["Akuan janji guru","Di halaman utama, buka Akuan janji guru. Isi maklumat, baca dan tandakan setuju setiap bahagian, tandatangan dengan jari di dalam kotak, kemudian tekan Hantar akuan. Selepas dihantar, akuan dikunci. Anda boleh muat turun PDF akuan anda."],["Tambah pelajar","Tekan Tambah pelajar baru, isi nama dan PIN ibu bapa. Nama pengguna ibu bapa dijana sendiri. Beri nama pengguna dan PIN itu kepada ibu bapa."],["Catat setiap hari","Buka bilik pelajar, pilih surah atau muka surat dan keputusan, kemudian simpan. Nama anda tercatat pada rekod. Tab Mengaji untuk bacaan Iqra' dan Quran."],["Jadual dan peringatan kelas","Dalam bilik pelajar, tab Jadual: isi No. WhatsApp ibu bapa di kad Maklumat ibu bapa, kemudian isi hari dan masa kelas. Kalau kelas dibatalkan atau diganti, simpan di Kehadiran dan nota kelas, kemudian tekan Hantar peringatan WhatsApp kepada ibu bapa. Kelas ganti boleh disimpan pada tarikh yang sama dengan kelas biasa."],["Laporan bulanan","Tekan laporan untuk hantar ringkasan melalui WhatsApp, atau simpan PDF rasmi AQIA untuk diberi kepada ibu bapa."],["Simpan dan pindah data","Data disimpan dalam telefon ini. Tekan Salin kod simpanan untuk salin data, dan Pulih untuk masukkan semula atau gabungkan."]]},
+admin:{t:"Admin",s:[["Urus AQIA","Di halaman utama tekan Urus AQIA. Ada tiga tab: Guru, Kehadiran dan Kewangan."],["Maklumat guru","Tab Guru: nama, no WhatsApp, IC dan alamat guru masuk sendiri bila guru isi di Maklumat saya (perlu internet), dan admin boleh ubah. Admin juga isi bayaran gaji setiap guru. Gaji boleh tetap sebulan atau ikut hari hadir."],["Akuan janji guru","Tab Guru: setiap guru ada kad Akuan janji guru. Tekan Lihat / muat turun PDF untuk semak akuan yang guru hantar (perlu internet dan Kehadiran automatik sudah dihidupkan). Tekan Buka kunci jika guru perlu isi semula. Admin yang juga mengajar boleh isi akuan sendiri di halaman utama."],["Kehadiran guru","Guru tanda kehadiran sendiri, dan ia masuk sendiri atau dihantar melalui WhatsApp. Tab Kehadiran: tampal mesej itu pada Terima kehadiran daripada guru, semak tanda ditanda guru, dan betulkan kalau perlu. Tekan nama guru untuk muat turun PDF ringkasan kehadiran bulanan."],["Akaun guru","Tab Guru: tekan Salin kod akaun guru dan hantar kepada guru supaya mereka boleh log masuk di telefon sendiri."],["Yuran dan pendapatan","Tab Kewangan: isi yuran setiap pelajar dan tandakan sudah bayar. Pendapatan AQIA sebulan dikira sendiri, dan gaji guru dikira daripada kehadiran."],["Asingkan pelajar","Setiap guru hanya nampak pelajar sendiri. Admin nampak semua dan nama guru bagi setiap pelajar."],["Pindahkan pelajar","Dalam bilik pelajar, tab Jadual, bahagian Akses ibu bapa, pilih guru lain dan tekan Pindahkan pelajar."],["Kumpul data guru","Setiap telefon menyimpan data sendiri. Minta guru hantar kod simpanan, kemudian tekan Pulih di telefon admin."]]}};
 function firstGuide(){try{if(localStorage.getItem("aqia-guide"))return false;localStorage.setItem("aqia-guide","1")}catch(e){return false}return true}
 const users=()=>data.users||(data.users=[]);
 const meU=()=>users().find(u=>u.user===view.user);
@@ -286,7 +287,7 @@ function pdpaText(){return `<p class="muted">Perakuan ini memastikan guru AQIA f
 <h3>Data dalam app</h3><ul><li><b>Guru:</b> nama, nama pengguna, kata laluan (disimpan sebagai kod hash), kehadiran mengajar, bahagian upah.</li><li><b>Pelajar:</b> nama, umur, program, rekod hafazan dan mengaji, kehadiran, nota kelas.</li><li><b>Ibu bapa:</b> nama pengguna dan PIN, latihan di rumah, bukti bayaran (dipadam selepas 3 bulan).</li></ul>
 <h3>Persetujuan saya</h3><p>Saya bersetuju AQIA menyimpan dan menggunakan data peribadi saya untuk mengurus akaun, merekod kehadiran mengajar dan mengira upah sahaja. Data tidak dijual atau dikongsi untuk pemasaran. Saya boleh menarik balik persetujuan dengan memberitahu admin.</p>
 <h3>Janji kerahsiaan saya</h3><ol><li>Guna data pelajar dan ibu bapa hanya untuk mengajar dan mengurus kelas AQIA.</li><li>Tidak kongsi kata laluan, PIN atau kod akaun, dan tidak tunjuk dalam screenshot atau kumpulan WhatsApp.</li><li>Tidak ambil screenshot atau hantar rekod, nama, nombor telefon atau bukti bayaran pelajar kepada orang yang tiada kaitan.</li><li>Tidak muat naik gambar atau maklumat pelajar ke laman web atau media sosial tanpa kebenaran bertulis ibu bapa.</li><li>Kunci telefon dan log keluar jika telefon dikongsi.</li><li>Beritahu admin segera jika telefon hilang atau akaun disyaki dicerobohi.</li><li>Padam data pelajar daripada telefon saya apabila berhenti mengajar. Janji ini kekal selepas itu.</li></ol>
-<h3>Simpanan data</h3><p>Data disimpan dalam telefon, dan dalam Firebase (Google) jika akaun awan aktif. Pelayan Google mungkin di luar Malaysia.</p>
+<h3>Simpanan data</h3><p>Data disimpan dalam telefon, dan dalam Firebase (Google) jika akaun internet sudah dihidupkan. Pelayan Google mungkin di luar Malaysia.</p>
 <h3>Hak guru</h3><p>Guru boleh meminta salinan data, pembetulan, atau padam akaun. Hubungi admin: <b>${PDPA_ADM}</b>, <b>${PDPA_TEL}</b>.</p>`}
 const guruName=()=>{const u=meU();return u?u.name:(data.teacher||"")};
 const ownerName=o=>{const u=users().find(x=>x.user===o);return u?u.name:(o||"-")};
@@ -350,13 +351,13 @@ function adminPage(){
  let body="";
  if(at==="guru"){
   const fo=SY.on&&SY.role==="admin";
-  body=(fo?fbCard():"")+users().map(u=>{const f=(k,l,ex="")=>`<label>${l}<input data-uf="${esc(u.user)}|${k}" value="${esc(u[k]||"")}" ${ex}></label>`;
+  body=akOutCard()+(fo?fbCard():"")+users().map(u=>{const f=(k,l,ex="")=>`<label>${l}<input data-uf="${esc(u.user)}|${k}" value="${esc(u[k]||"")}" ${ex}></label>`;
    return `<section class="card"><h3>${esc(u.name)}<small> · ${esc(u.user)}${u.role==="admin"?" · Admin":""}</small></h3><span class="muted">${data.students.filter(s=>s.owner===u.user).length} pelajar</span>
-   ${f("name","Nama penuh",'maxlength="60"')}${f("tel","No WhatsApp",'inputmode="tel" placeholder="01x-xxxxxxx"')}${f("ic","No kad pengenalan (IC)",'inputmode="numeric" maxlength="14" placeholder="000000-00-0000"')}${f("alamat","Alamat",'maxlength="200"')}
+   ${f("name","Nama penuh",'maxlength="60"')}${f("tel","No WhatsApp",'inputmode="tel" placeholder="01x-xxxxxxx"')}${f("ic","No kad pengenalan (IC)",'inputmode="numeric" maxlength="14" placeholder="000000-00-0000"')}${f("alamat","Alamat",'maxlength="200"')}${akAdm(u)}
    ${u.jenis==="sesi"?`<div class="kadar"><b>Kadar setiap sesi (RM)</b><span class="muted">Isi mengikut borang aku janji guru. Kosongkan jika tiada.</span>${["30","15"].map(l=>`<div class="row">${["2","3","5"].map(f=>`<label>${l} min · ${f}×<input data-uk="${esc(u.user)}|${l}|${f}" type="number" inputmode="decimal" min="0" step="0.01" value="${esc((u.kadar||{})[l+"|"+f]||"")}"></label>`).join("")}</div>`).join("")}</div>`:`<label>Bayaran gaji (RM)<input data-uf="${esc(u.user)}|gaji" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(u.gaji||"")}"></label>`}<div class="row"><label>Kadar gaji<select data-uf="${esc(u.user)}|jenis">${opts([["bulan","Tetap sebulan"],["hari","Setiap hari hadir"],["sesi","Setiap sesi pelajar"]],u.jenis||"bulan")}</select></label></div>
    ${u.role==="admin"||fo?"":`<button class="alt" data-akaun="${esc(u.user)}">Salin kod akaun guru</button><textarea id="ak-${esc(u.user)}" rows="2" hidden readonly aria-label="Kod akaun guru"></textarea>`}${fo?"":`<details><summary>Tukar nama pengguna</summary><span class="muted">Kata laluan perlu ditetapkan semula bersama nama pengguna baru.</span><label>Nama pengguna baru<input id="rn-${esc(u.user)}" autocapitalize="none" maxlength="30"></label><label>Kata laluan baru<input id="rp-${esc(u.user)}" type="password" maxlength="40"></label><button class="gold" data-renu="${esc(u.user)}">Tukar nama pengguna</button></details>`}
    ${u.role==="admin"?"":`${fo?"":`<label>Kata laluan baru<input id="np-${esc(u.user)}" type="password" maxlength="40"></label>`}<div class="row">${fo?"":`<button class="alt" data-resetu="${esc(u.user)}">Tukar kata laluan</button>`}<button class="alt" data-delu="${esc(u.user)}">${view.sureU===u.user?"Tekan sekali lagi":"Padam akaun"}</button></div>`}</section>`}).join("")+
-  (fo?"":`<section class="card"><h3>Kehadiran automatik guru</h3><span class="muted">${cloudOn()?"Aktif ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas aktif, salin semula kod akaun guru untuk setiap guru.":"Belum aktif. Tampal alamat Firebase Realtime Database supaya guru tidak perlu hantar WhatsApp."}</span><label>Alamat database<input id="cdb" inputmode="url" autocapitalize="none" placeholder="https://nama-projek-default-rtdb.firebaseio.com" value="${esc(cloudOn()?data.cloud.db:"")}"></label><div class="row"><button class="gold" data-act="saveCloud">Simpan</button>${cloudOn()?`<button class="alt" data-act="offCloud">Matikan</button>`:""}</div></section>`)+
+  (fo?"":`<section class="card"><h3>Kehadiran automatik guru</h3><span class="muted">${cloudOn()?"Sudah dihidupkan ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas dihidupkan, salin semula kod akaun guru untuk setiap guru.":"Belum dihidupkan. Tampal alamat database supaya guru tidak perlu hantar WhatsApp."}</span><label>Alamat database<input id="cdb" inputmode="url" autocapitalize="none" placeholder="https://nama-projek-default-rtdb.firebaseio.com" value="${esc(cloudOn()?data.cloud.db:"")}"></label><div class="row"><button class="gold" data-act="saveCloud">Simpan</button>${cloudOn()?`<button class="alt" data-act="offCloud">Matikan</button>`:""}</div></section>`)+
   (fo?"":fbCard())+(fo?`<details class="card"><summary><b>Cadangan keselamatan (salin data)</b></summary>${bkCard()}</details>`:bkCard())+
   `<section class="card"><h3>Tambah guru</h3><label>Nama guru<input id="gn" maxlength="40"></label><label>Nama pengguna<input id="gu" autocapitalize="none" maxlength="30"></label><label>Kata laluan (sekurang-kurangnya 4)<input id="gp" type="password" maxlength="40"></label><button class="gold" data-act="addGuru">Tambah guru</button><span class="muted">Beri nama pengguna dan kata laluan ini kepada guru berkenaan.</span></section>`;
  }else if(at==="hadir"){
@@ -423,7 +424,7 @@ function gInfoCard(){
  <label>No WhatsApp<input id="gi-tel" data-gi="tel" type="tel" inputmode="tel" maxlength="20" placeholder="01x-xxxxxxx" autocomplete="tel" value="${esc(u.tel||"")}"></label>
  <label>No kad pengenalan (IC)<input id="gi-ic" data-gi="ic" inputmode="numeric" maxlength="14" placeholder="000000-00-0000" value="${esc(u.ic||"")}"></label>
  <label>Alamat<input id="gi-alamat" data-gi="alamat" maxlength="200" autocomplete="street-address" value="${esc(u.alamat||"")}"></label>
- <span id="gimsg" class="muted ${u.gpDirty?"nok":""}" role="status">${adm?"Maklumat anda disimpan.":cl?(u.gpDirty?"Belum dihantar. Akan dihantar semula apabila ada internet.":(at?"Dihantar kepada admin ✓ ("+pad2(at.getHours())+":"+pad2(at.getMinutes())+")":"Akan dihantar kepada admin secara automatik.")):"Sambungan awan belum aktif. Tekan butang di bawah untuk hantar kepada admin melalui WhatsApp."}</span>
+ <span id="gimsg" class="muted ${u.gpDirty?"nok":""}" role="status">${adm?"Maklumat anda disimpan.":cl?(u.gpDirty?"Belum dihantar. Akan dihantar semula apabila ada internet.":(at?"Dihantar kepada admin ✓ ("+pad2(at.getHours())+":"+pad2(at.getMinutes())+")":"Akan dihantar kepada admin secara automatik.")):"Maklumat belum boleh dihantar sendiri. Tekan butang di bawah untuk hantar kepada admin melalui WhatsApp."}</span>
  ${cl||adm?"":`<a class="btn gold" id="gi-wa" target="_blank" rel="noopener" href="${esc(gInfoLink(u))}">Hantar maklumat kepada admin</a>`}</details></section>`;
 }
 const gInfoLink=u=>"https://wa.me/"+waNum(data.adminTel)+"?text="+encodeURIComponent("Maklumat guru AQIA\nNama: "+(u.name||"")+"\nNo WhatsApp: "+(u.tel||"")+"\nNo IC: "+(u.ic||"")+"\nAlamat: "+(u.alamat||"")+"\n\nTerima kasih.");
@@ -436,6 +437,159 @@ let gpT=0;
 document.getElementById("app").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.gi;if(!k)return;const u=meU();if(!u)return;
  const v=e.target.value;u[k]=k==="name"?v.slice(0,60):k==="tel"?v.slice(0,20):k==="ic"?v.slice(0,14):v.slice(0,200);u.gpAt=0;save();const a=document.getElementById("gi-wa");if(a)a.href=gInfoLink(u);
  if(u.role==="admin")return;clearTimeout(gpT);gpT=setTimeout(()=>pushGP(u),1500)});
+/* ---------- Akuan janji guru (borang AQIA 2027) ---------- */
+const AKJ_SIG="data:image/png;base64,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";
+const AKJ_ADM="Nurul Aida Mastura Binti Abd Rahman";
+const AKJ_INTRO="Borang aku janji ini adalah sebagai persetujuan antara Akademi Al Quran Ibu Aida dan tenaga pengajar Al-Quran online bagi memastikan kelancaran pengurusan kelas, kualiti pengajaran serta amanah dalam mendidik pelajar.";
+const AKJ_PARA="Saya yang bernama seperti di atas dengan ini bersetuju untuk menjadi Guru Al-Quran Online di bawah Akademi Al Quran Ibu Aida dan berjanji untuk mematuhi perkara-perkara berikut:";
+const AKJ_PERC="Saya mengaku telah membaca, memahami dan bersetuju dengan semua syarat serta peraturan yang ditetapkan oleh Akademi Al Quran Ibu Aida. Saya bersedia menjalankan tanggungjawab sebagai Guru Al-Quran Online dengan penuh amanah dan profesional.";
+const AKJ_RATE=[["RM6"," / 30 minit"," (3&5 kali seminggu)"],["RM4"," / 15 minit"," (3 & 5 kali seminggu)"]];
+const AKJ=[
+ {h:"1. AMANAH & TANGGUNGJAWAB SEBAGAI GURU",i:["Mengajar dengan penuh amanah, sabar dan ikhlas dalam mendidik pelajar Al-Quran.","Menjaga adab sebagai seorang pendidik serta menunjukkan contoh akhlak yang baik kepada pelajar.","Menjaga nama baik dan reputasi Akademi Al Quran Ibu Aida.","Memberikan komitmen terbaik bagi membantu pelajar meningkatkan bacaan Al-Quran dan hafazan."]},
+ {h:"2. KOMITMEN KELAS & KEHADIRAN",i:["Hadir mengikut jadual kelas yang telah ditetapkan.","Bersedia masuk kelas beberapa minit lebih awal bagi memastikan persediaan berjalan lancar.","Memaklumkan kepada pihak akademi sekiranya tidak dapat hadir mengajar.","Memberi kerjasama untuk kelas ganti sekiranya diperlukan."]},
+ {h:"3. KUALITI PENGAJARAN",i:["Mengajar mengikut tahap kemampuan setiap pelajar.","Membimbing bacaan, tajwid dan hafazan dengan kaedah yang sesuai.","Membuat semakan dan pemantauan perkembangan pelajar.","Memberikan maklum balas berkaitan perkembangan pelajar sekiranya diperlukan."]},
+ {h:"4. ETIKA KELAS ONLINE",i:["Tempat mengajar berada dalam keadaan sesuai, bersih dan kondusif.","Menggunakan pakaian yang sopan dan sesuai semasa kelas berlangsung.","Memastikan internet, audio dan kamera berada dalam keadaan baik.","Memberikan fokus sepenuhnya kepada pelajar sepanjang sesi pembelajaran."],no:["Mengajar dalam keadaan tidak sesuai seperti sambil baring atau melakukan perkara lain yang mengganggu sesi kelas."]},
+ {h:"5. HUBUNGAN DENGAN PELAJAR & IBU BAPA",i:["Semua urusan pendaftaran, yuran, jadual dan perubahan kelas adalah melalui pihak Akademi Al Quran Ibu Aida.","Saya tidak dibenarkan mengambil pelajar Akademi secara persendirian tanpa kebenaran pihak pengurusan.","Saya perlu menjaga kerahsiaan maklumat pelajar dan ibu bapa.","Sebarang komunikasi dengan ibu bapa hendaklah dilakukan secara profesional."]},
+ {h:"6. PERSETUJUAN BAYARAN GURU",pre:"Saya memahami dan bersetuju menerima bayaran mengajar mengikut kadar yang telah ditetapkan oleh Akademi Al Quran Ibu Aida:",rate:1,i:["Bayaran guru adalah berdasarkan jumlah sesi dan pelajar yang diajar.","Rekod kelas perlu dikemaskini sebagai rujukan pembayaran.","Pembayaran dibuat selepas semakan rekod kelas oleh pihak akademi.","Sebarang perubahan kadar bayaran hendaklah melalui persetujuan bersama."]},
+ {h:"7. KERAHSIAAN & AMANAH",i:["Tidak menyebarkan maklumat, rekod atau bahan pembelajaran pelajar tanpa kebenaran.","Tidak menggunakan nama, bahan atau sistem Akademi Al Quran Ibu Aida untuk kepentingan peribadi tanpa kebenaran.","Menjaga amanah yang diberikan sepanjang menjadi tenaga pengajar akademi."]}
+];
+let akD=null,akSure=0,akOut=null,akPulled=0;
+const akDate=t=>{const d=new Date(t);return d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear()};
+function akInit(u){if(!akD||akD.u!==u.user)akD={u:u.user,name:u.name||"",ic:u.ic||"",tel:u.tel||"",alamat:u.alamat||"",latar:"",t:AKJ.map(()=>0),p:0,sig:"",has:0}}
+function akClean(o){
+ if(!o||typeof o!=="object")return null;const s=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+ const at=+o.at;if(!at)return null;
+ const sig=typeof o.sig==="string"&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(o.sig)&&o.sig.length<200000?o.sig:"";
+ if(!sig)return null;
+ return{at,name:s(o.name,60),ic:s(o.ic,14),tel:s(o.tel,20),alamat:s(o.alamat,200),latar:s(o.latar,100),t:/^[01]{7}$/.test(o.t)?o.t:"1111111",sig};
+}
+async function pushAK(u){
+ if(!cloudOn()||!u||!u.fbKey||!u.akuan)return;const a=u.akuan;
+ try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/_a.json",{method:"PUT",body:JSON.stringify({at:a.at,name:a.name,ic:a.ic,tel:a.tel,alamat:a.alamat,latar:a.latar,t:a.t,sig:a.sig})});if(!r.ok)throw 0;a.ok=1}catch(e){delete a.ok}
+ save();if(view.page==="home"){const y=window.scrollY;render();window.scrollTo(0,y)}
+}
+async function pullMyAk(){
+ const u=meU();if(!u||u.role==="admin"||!u.fbKey||!cloudOn())return;
+ try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/_a.json");if(!r.ok)return;const o=await r.json();
+  if(!o){if(u.akuan&&u.akuan.ok){delete u.akuan;akOut=null;save();if(view.page==="home"&&!isTyping())render()}}
+  else if(!u.akuan){const s=akClean(o);if(s){u.akuan=Object.assign(s,{ok:1});save();if(view.page==="home"&&!isTyping())render()}}
+ }catch(e){}
+}
+function akRestore(){const c=document.getElementById("aksig");if(c&&akD&&akD.sig){const im=new Image();im.onload=()=>c.getContext("2d").drawImage(im,0,0);im.src=akD.sig}}
+function akuanCard(){
+ const u=meU();if(!u)return"";const adm=u.role==="admin",a=u.akuan,cl=cloudOn()&&u.fbKey;
+ if(!akPulled&&cl){akPulled=1;pullMyAk()}
+ if(a){
+  const mine=akOut&&akOut.mine?akOut:null;
+  return `<section class="card"><details data-hd="ak"${hd("ak",0)}><summary><b>Akuan janji guru</b> <span class="muted">· Sudah dihantar ✓</span></summary>
+  <p>Akuan anda dihantar pada <b>${esc(akDate(a.at))}</b>. Akuan sudah dikunci dan tidak boleh diubah.</p>
+  <span class="muted ${!adm&&cl&&!a.ok?"nok":""}" role="status">${adm?"Disimpan dalam app ini. Muat turun PDF untuk simpan salinan.":cl?(a.ok?"Dihantar kepada admin ✓":"Belum dihantar. Akan dihantar semula apabila ada internet."):"Akuan belum boleh dihantar sendiri. Muat turun PDF, kemudian hantar kepada admin melalui WhatsApp."}</span>
+  <button class="gold" data-act="akMine">⬇ Sediakan PDF akuan saya</button>
+  ${mine?`<button class="gold" data-act="akSave">⬇ Muat turun PDF</button><button class="alt" data-act="akSaveImg">🖼 Simpan sebagai gambar (Galeri)</button><div class="msg" id="aknote" role="status">PDF sudah siap.</div>${mine.urls.map((x,i)=>`<img src="${x}" alt="Muka ${i+1} akuan" style="width:100%;border:1px solid var(--line)">`).join("")}`:""}
+  </details></section>`;
+ }
+ akInit(u);setTimeout(akRestore,0);
+ const f=(k,l,ex="")=>`<label>${l}<input id="akf-${k}" data-ak="${k}" value="${esc(akD[k]||"")}" ${ex}></label>`;
+ return `<section class="card"><details data-hd="ak"${hd("ak",1)}><summary><b>Akuan janji guru</b> <span class="muted">· Sila isi dan hantar</span></summary>
+ <p class="muted">Baca, tandakan setuju, tandatangan dengan jari, kemudian hantar. Selepas dihantar, akuan dikunci dan tidak boleh diubah.</p>
+ ${f("name","Nama guru",'maxlength="60" autocomplete="name"')}${f("ic","No. kad pengenalan",'inputmode="numeric" maxlength="14" placeholder="000000-00-0000"')}${f("tel","No. telefon",'type="tel" inputmode="tel" maxlength="20"')}${f("alamat","Alamat",'maxlength="200"')}${f("latar","Latar belakang pengajaran (Al-Quran / Tahfiz / Pendidikan)",'maxlength="100"')}
+ <p>${esc(AKJ_PARA)}</p>
+ ${AKJ.map((s,i)=>`<div class="akt"><b>${esc(s.h)}</b>${s.pre?`<p>${esc(s.pre)}</p>`:""}${s.rate?`<ul>${AKJ_RATE.map(r=>`<li><b>${r[0]}</b>${r[1]}${r[2]}</li>`).join("")}</ul>`:""}<ul>${s.i.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${s.no?`<p style="color:#a8322a;font-weight:800;margin:4px 0">Saya tidak dibenarkan:</p><ul>${s.no.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}<label class="chk"><input type="checkbox" data-akt="${i}"${akD.t[i]?" checked":""}> Saya setuju bahagian ${i+1}</label></div>`).join("")}
+ <div class="akt"><b>8. PENGAKUAN GURU</b><p>${esc(AKJ_PERC)}</p><label class="chk"><input type="checkbox" data-akp="1"${akD.p?" checked":""}> Saya mengaku dan bersetuju</label></div>
+ <div class="akt"><b>Tandatangan guru</b><span class="muted">Tandatangan dengan jari di dalam kotak.</span><canvas id="aksig" width="560" height="200" aria-label="Kotak tandatangan"></canvas><button class="alt" data-act="akClear">Padam tandatangan</button></div>
+ <button class="gold" data-act="akSend">Hantar akuan (akan dikunci)</button><div class="msg" id="akmsg" role="status" hidden></div>
+ </details></section>`;
+}
+const akAdm=u=>{const a=u.akuan,adm=u.role==="admin";
+ return `<div class="kadar"><b>Akuan janji guru</b><span class="muted">${a?(adm?"Sudah diisi pada ":"Sudah dihantar pada ")+esc(akDate(a.at))+". Tekan Buka kunci jika perlu isi semula.":(adm?"Belum diisi. Isi di halaman utama akaun anda.":"Belum dihantar oleh guru.")}</span>${a?`<div class="row"><button class="gold" data-akview="${esc(u.user)}">Lihat / muat turun PDF</button><button class="alt" data-akreset="${esc(u.user)}">${view.sureAk===u.user?"Tekan sekali lagi":"Buka kunci"}</button></div>`:""}</div>`};
+const akOutCard=()=>akOut&&akOut.admin?`<section class="card" id="akcard"><h3>Akuan janji guru · ${esc(akOut.who)}</h3><button class="gold" data-act="akSave">⬇ Muat turun PDF</button><button class="alt" data-act="akSaveImg">🖼 Simpan sebagai gambar (Galeri)</button><button class="alt" data-act="akClose">Tutup</button><div class="msg" id="aknote" role="status">PDF sudah siap.</div>${akOut.urls.map((x,i)=>`<img src="${x}" alt="Muka ${i+1} akuan" style="width:100%;border:1px solid var(--line)">`).join("")}</section>`:"";
+(function(){const A=document.getElementById("app");let on=0,lx=0,ly=0;
+ const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ A.addEventListener("pointerdown",e=>{const c=e.target;if(!c||c.id!=="aksig")return;e.preventDefault();on=1;try{c.setPointerCapture(e.pointerId)}catch(_){}
+  [lx,ly]=pos(c,e);const x=c.getContext("2d");x.fillStyle="#18293a";x.beginPath();x.arc(lx,ly,2.4,0,7);x.fill();if(akD)akD.has=1});
+ A.addEventListener("pointermove",e=>{if(!on)return;const c=document.getElementById("aksig");if(!c)return;e.preventDefault();
+  const[px,py]=pos(c,e),x=c.getContext("2d");x.strokeStyle="#18293a";x.lineWidth=4.5;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py});
+ const end=()=>{if(!on)return;on=0;const c=document.getElementById("aksig");if(c&&akD)akD.sig=c.toDataURL("image/png")};
+ A.addEventListener("pointerup",end);A.addEventListener("pointercancel",end);
+ A.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.ak;if(!k||!akD)return;akD[k]=e.target.value.slice(0,k==="alamat"?200:k==="name"?60:k==="latar"?100:k==="ic"?14:20)});
+ A.addEventListener("change",e=>{const t=e.target.dataset;if(!t||!akD)return;if(t.akt!==undefined)akD.t[+t.akt]=e.target.checked?1:0;if(t.akp!==undefined)akD.p=e.target.checked?1:0});
+})();
+async function saveOut(out,note,okMsg){
+ if(!out)return;
+ if(downloads){try{await downloads.save({filename:out.name,data:out.blob});note(okMsg+" ✓");return}catch(e){if(e&&e.code==="declined"){note("Belum disimpan. Tekan butang sekali lagi jika mahu.");return}}}
+ try{const f=new File([out.blob],out.name,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:out.name});note("Pilih Simpan ke Fail, atau hantar melalui WhatsApp.");return}}catch(e){if(e&&e.name==="AbortError"){note("Dibatalkan. Tekan butang untuk cuba lagi.");return}}
+ try{const url=URL.createObjectURL(out.blob),l=document.createElement("a");l.href=url;l.download=out.name;l.rel="noopener";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);note("PDF dimuat turun. Semak folder Muat Turun atau aplikasi Fail.");return}catch(e){}
+ note("Tak dapat simpan. Tekan lama pada gambar di bawah, kemudian pilih Simpan.");
+}
+async function saveImgs(out,note){
+ if(!out)return;
+ try{const fs=[];for(let i=0;i<out.urls.length;i++){const bl=await (await fetch(out.urls[i])).blob(),ext=/png/.test(bl.type)?"png":"jpg";fs.push(new File([bl],out.name.replace(/\.pdf$/i,"")+(out.urls.length>1?" muka "+(i+1):"")+"."+ext,{type:bl.type||"image/jpeg"}))}
+  if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,title:out.name});note("Pilih Simpan Imej untuk masuk ke Galeri.");return}
+  fs.forEach((f,i)=>{setTimeout(()=>{const url=URL.createObjectURL(f),l=document.createElement("a");l.href=url;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)},i*400)});note("Gambar dimuat turun. Semak Galeri atau folder Muat Turun.")}
+ catch(e){note(e&&e.name==="AbortError"?"Dibatalkan.":"Tak dapat simpan gambar. Tekan lama pada gambar di bawah, kemudian pilih Simpan.")}
+}
+async function buildAkuanPdf(u){
+ try{await Promise.all(['700 30px Cinzel','500 22px Nunito','800 22px Nunito','700 56px Amiri'].map(f=>document.fonts.load(f)))}catch(e){}
+ const a=u.akuan,logo=document.querySelector("header img");try{await logo.decode()}catch(e){}
+ const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+ const[sg,ad]=await Promise.all([load(a.sig),load(AKJ_SIG)]);
+ const W=1240,H=1754,G="#1b4a3e",GD="#c49a2c",INK="#2b3a42",MUT="#6b7780",RED="#a8322a",L=88,R=W-88,CW=R-L,BF="500 20px Nunito, sans-serif",pages=[];
+ let c,x,y;
+ const T=(t,px,py,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,px,py)};
+ const wrap=(t,w,f)=>{x.font=f;const o=[];let ln="";t.split(" ").forEach(wd=>{const tt=ln?ln+" "+wd:wd;if(x.measureText(tt).width>w&&ln){o.push(ln);ln=wd}else ln=tt});if(ln)o.push(ln);return o};
+ const newPage=()=>{c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");x.fillStyle="#fdfbf8";x.fillRect(0,0,W,H);pages.push(c);y=90};
+ const ensure=h=>{if(y+h>H-92)newPage()};
+ const bar=t=>{ensure(70);x.fillStyle=G;x.beginPath();x.roundRect?x.roundRect(L,y,CW,46,6):x.rect(L,y,CW,46);x.fill();try{x.letterSpacing="3px"}catch(e){}T(t,L+18,y+32,"700 21px Nunito, sans-serif","#fff");try{x.letterSpacing="0px"}catch(e){}y+=46+18};
+ const box=(bx,by,m)=>{x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(bx,by-17,19,19);if(m){x.strokeStyle=m===2?RED:G;x.lineWidth=3.5;x.beginPath();if(m===2){x.moveTo(bx+3,by-14);x.lineTo(bx+16,by-1);x.moveTo(bx+16,by-14);x.lineTo(bx+3,by-1)}else{x.moveTo(bx+3,by-8);x.lineTo(bx+8,by-3);x.lineTo(bx+17,by-16)}x.stroke()}};
+ const item=(t,m,col)=>{const ls=wrap(t,CW-44,BF);ensure(ls.length*28+8);box(L,y,m);ls.forEach((l,i)=>T(l,L+38,y+i*28,BF,col||INK));y+=ls.length*28+5};
+ const para=(t,f,col,pad)=>{const ls=wrap(t,CW-(pad||0)*2,f);ensure(ls.length*30+10);ls.forEach((l,i)=>T(l,L+(pad||0),y+i*30,f,col));y+=ls.length*30+6};
+ const dotted=(x1,x2,yy)=>{x.strokeStyle="#8a949a";x.lineWidth=1.5;x.setLineDash([2,4]);x.beginPath();x.moveTo(x1,yy);x.lineTo(x2,yy);x.stroke();x.setLineDash([])};
+ newPage();
+ /* kepala */
+ if(logo&&logo.naturalWidth){const h=150,w=h*logo.naturalWidth/logo.naturalHeight;x.drawImage(logo,L-8,52,w,h)}
+ T("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",W/2+60,112,"700 54px Amiri, serif",G,"center");
+ let fs=30;const tt="BORANG AKU JANJI GURU AL-QURAN ONLINE";try{x.letterSpacing="4px"}catch(e){}
+ while(fs>18){x.font="700 "+fs+"px Cinzel, Georgia, serif";if(x.measureText(tt).width<860)break;fs--}
+ T(tt,W/2+60,166,"700 "+fs+"px Cinzel, Georgia, serif",G,"center");
+ let fs2=26;const t2="AKADEMI AL QURAN IBU AIDA";try{x.letterSpacing="5px"}catch(e){}T(t2,W/2+60,208,"700 "+fs2+"px Cinzel, Georgia, serif",GD,"center");try{x.letterSpacing="0px"}catch(e){}
+ x.fillStyle=G;x.fillRect(L-8,226,CW+16,4);y=254;
+ /* pengenalan */
+ {const f="500 21px Nunito, sans-serif",ls=wrap(AKJ_INTRO,CW-60,f),h=44+ls.length*32+14;x.fillStyle="#f1f5f4";x.fillRect(L,y,CW,h);x.fillStyle=G;x.fillRect(L,y,6,h);
+  T("Assalamualaikum w.b.t.",L+28,y+34,"700 21px Nunito, sans-serif",INK);ls.forEach((l,i)=>T(l,L+28,y+68+i*32,f,INK));y+=h+24}
+ bar("MAKLUMAT GURU");
+ [["Nama Guru",a.name],["No. Kad Pengenalan",a.ic],["No. Telefon",a.tel]].forEach(([k,v])=>{T(k,L+10,y,"700 22px Nunito, sans-serif",G);T(":",L+320,y,"700 22px Nunito, sans-serif",G);T(v,L+346,y-4,"700 22px Nunito, sans-serif",INK);dotted(L+340,R,y+8);y+=44});
+ {T("Alamat",L+10,y,"700 22px Nunito, sans-serif",G);T(":",L+320,y,"700 22px Nunito, sans-serif",G);const ls=wrap(a.alamat,R-L-346,"700 22px Nunito, sans-serif");ls.slice(0,2).forEach((l,i)=>{T(l,L+346,y-4+i*36,"700 22px Nunito, sans-serif",INK);dotted(L+340,R,y+8+i*36)});y+=Math.min(ls.length,2)*36+14}
+ {T("Latar belakang pengajaran",L+10,y,"700 22px Nunito, sans-serif",G);T(":",L+320,y,"700 22px Nunito, sans-serif",G);T("(Al-Quran / Tahfiz / Pendidikan)",L+10,y+30,"500 19px Nunito, sans-serif",MUT);T(a.latar,L+346,y-4,"700 22px Nunito, sans-serif",INK);dotted(L+340,R,y+8);y+=62}
+ bar("AKU JANJI GURU AL-QURAN ONLINE");
+ para(AKJ_PARA,BF,INK,6);y+=4;
+ AKJ.forEach((s,i)=>{
+  const noH=s.no?36+s.no.reduce((q,t)=>q+wrap(t,CW-44,BF).length*28+5,0):0;ensure(40+(s.pre?70:0)+(s.rate?120:0)+4*33+noH);
+  T(s.h,L+4,y,"700 22px Nunito, sans-serif",G);y+=34;
+  if(s.pre){para(s.pre,BF,INK,6);y+=2}
+  if(s.rate){const bw=(CW-60)/2-10;AKJ_RATE.forEach((r,k)=>{const bx=L+50+k*(bw+20);x.fillStyle="#fff";x.fillRect(bx,y,bw,100);x.strokeStyle=GD;x.lineWidth=2;x.strokeRect(bx,y,bw,100);x.fillStyle=GD;x.fillRect(bx,y,bw,30);
+    box(bx+22,y+74,1);x.font="700 23px Nunito, sans-serif";x.fillStyle=INK;x.textAlign="left";x.fillText(r[0],bx+54,y+74);const w0=x.measureText(r[0]).width;T(r[1],bx+54+w0,y+74,"500 23px Nunito, sans-serif",INK);x.font="500 23px Nunito, sans-serif";const w1=x.measureText(r[1]).width;T(r[2],bx+54+w0+w1,y+74,"500 20px Nunito, sans-serif",MUT)});y+=100+26}
+  const ok=a.t[i]==="1"?1:0;s.i.forEach(t=>item(t,ok));
+  if(s.no){y+=6;T("Saya tidak dibenarkan:",L+4,y,"700 22px Nunito, sans-serif",RED);y+=32;s.no.forEach(t=>item(t,2,"#7a2a24"))}
+  y+=6});
+ ensure(200);T("8. PENGAKUAN GURU",L+4,y,"700 22px Nunito, sans-serif",G);y+=38;para(AKJ_PERC,BF,INK,6);y+=22;
+ /* jadual tandatangan */
+ const bh=292;ensure(bh+22);const mid=L+CW/2;x.strokeStyle="#d8dcde";x.lineWidth=2;x.strokeRect(L,y,CW,bh);x.beginPath();x.moveTo(mid,y);x.lineTo(mid,y+bh);x.stroke();
+ const ty=y;
+ try{x.letterSpacing="2px"}catch(e){}T("PENGAKUAN GURU",L+24,ty+44,"700 21px Nunito, sans-serif",G);T("PENGESAHAN AKADEMI",mid+24,ty+44,"700 21px Nunito, sans-serif",G);try{x.letterSpacing="0px"}catch(e){}
+ x.fillStyle=G;x.fillRect(L+24,ty+56,CW/2-48,3);x.fillRect(mid+24,ty+56,CW/2-48,3);
+ const lb="500 20px Nunito, sans-serif",vf="700 20px Nunito, sans-serif";
+ T("Tandatangan:",L+24,ty+176,lb,MUT);dotted(L+170,mid-24,ty+180);
+ if(sg){const hh=96,ww=Math.min(300,hh*sg.width/sg.height),hh2=ww<hh*sg.width/sg.height?ww*sg.height/sg.width:hh;x.drawImage(sg,L+190,ty+174-hh2,ww,hh2)}
+ T("Nama Guru:",L+24,ty+224,lb,MUT);T(a.name,L+170,ty+220,vf,INK);dotted(L+170,mid-24,ty+228);
+ T("Tarikh:",L+24,ty+270,lb,MUT);T(akDate(a.at),L+170,ty+266,vf,INK);dotted(L+170,mid-24,ty+274);
+ T("AKADEMI AL QURAN IBU AIDA",mid+24,ty+90,"700 19px Nunito, sans-serif",GD);
+ T("Nama:",mid+24,ty+126,lb,MUT);T(AKJ_ADM,mid+120,ty+122,"700 18px Nunito, sans-serif",INK);dotted(mid+120,R-24,ty+130);
+ T("Tandatangan:",mid+24,ty+224,lb,MUT);dotted(mid+170,R-24,ty+228);if(ad){const hh=76,ww=hh*ad.width/ad.height;x.drawImage(ad,mid+190,ty+222-hh,ww,hh)}
+ T("Tarikh:",mid+24,ty+270,lb,MUT);dotted(mid+170,R-24,ty+274);
+ pages.forEach((p,i)=>{x=p.getContext("2d");T("Muka Surat "+(i+1)+" daripada "+pages.length,W/2,H-60,"500 19px Nunito, sans-serif","#9aa3a8","center")});
+ const urls=pages.map(p=>p.toDataURL("image/jpeg",.92)),blob=makePdf(urls.map(s=>Uint8Array.from(atob(s.split(",")[1]),ch=>ch.charCodeAt(0)))),safe=t=>t.replace(/[^\p{L}\p{N} ]+/gu,"").trim().slice(0,50);
+ return{title:"Akuan janji guru siap",urls,blob,name:"Akuan Janji Guru "+safe(a.name)+".pdf",who:u.name};
+}
 function ibuCard(st){
  if(view.role==="parent")return"";
  return `<section class="card"><h3>Maklumat ibu bapa</h3><label>No. WhatsApp ibu bapa<input id="ibu-wa" data-ibu="ibu" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 012-345 6789" value="${esc(st.ibu||"")}"></label><label>Emel ibu bapa (tak wajib)<input id="ibu-em" data-ibu="emel" type="email" inputmode="email" autocapitalize="none" maxlength="80" placeholder="nama@gmail.com" value="${esc(st.emel||"")}"></label><span class="muted">${waNum(st.ibu)?"Nombor disimpan. Butang peringatan kelas akan terus ke nombor ini.":"Isi nombor supaya butang peringatan WhatsApp terus ke ibu bapa."}</span></section>`;
@@ -635,7 +789,7 @@ const stab=o=>o===null||typeof o!=="object"?JSON.stringify(o):Array.isArray(o)?"
 const clean=o=>{if(Array.isArray(o)){const a=o.map(clean).filter(v=>v!==undefined);return a.length?a:undefined}if(o&&typeof o==="object"){const r={};Object.keys(o).forEach(k=>{const v=clean(o[k]);if(v!==undefined)r[k]=v});return Object.keys(r).length?r:undefined}if(o===null||o===undefined||(typeof o==="number"&&!isFinite(o)))return undefined;return o};
 const hsh=s=>{let a=5381,b=0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36)};
 const sh=o=>hsh(stab(clean(o)||{}));
-function fbMsg(e){const s=String(e);if(/EMAIL_EXISTS/.test(s))return"Akaun awan sudah wujud.";if(/OPERATION_NOT_ALLOWED/.test(s))return"Email/Password belum diaktifkan di Firebase.";if(/TOO_MANY/.test(s))return"Terlalu banyak cubaan. Cuba lagi sebentar.";if(/WEAK_PASSWORD/.test(s))return"Kata laluan terlalu pendek.";if(s==="401"||s==="403")return"Rules Firebase belum dikemas kini. Tampal Rules baharu dan tekan Publish.";if(s==="auth")return"Sesi awan tamat. Log keluar dan log masuk semula.";if(s==="FULL")return"Terlalu banyak penetapan semula. Hubungi pembangun.";return"Gagal. Semak internet dan cuba lagi."}
+function fbMsg(e){const s=String(e);if(/EMAIL_EXISTS/.test(s))return"Akaun internet sudah wujud.";if(/OPERATION_NOT_ALLOWED/.test(s))return"Email/Password belum dihidupkan di Firebase.";if(/TOO_MANY/.test(s))return"Terlalu banyak cubaan. Cuba lagi sebentar.";if(/WEAK_PASSWORD/.test(s))return"Kata laluan terlalu pendek.";if(s==="401"||s==="403")return"Rules Firebase belum dikemas kini. Tampal Rules baharu dan tekan Publish.";if(s==="auth")return"Sesi tamat. Log keluar dan log masuk semula.";if(s==="FULL")return"Terlalu banyak penetapan semula. Hubungi pembangun.";return"Gagal. Semak internet dan cuba lagi."}
 async function fbAuth(kind,u,p,v){const r=await fetch(FB.idt+"accounts:"+kind+"?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:fbEm(u,v),password:fbPw(p),returnSecureToken:true})});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw(j.error&&j.error.message)||"ERR";return j}
 function syPersist(){try{if(SY.on)localStorage.setItem(FBS,JSON.stringify({sid:SY.sid,ow:SY.owner,r:SY.ref,u:SY.uid,user:SY.user,role:SY.role,sn:SY.snap,ts:SY.ts}));else localStorage.removeItem(FBS)}catch(e){}}
 function fbSet(j){SY.uid=j.localId;SY.tok=j.idToken;SY.ref=j.refreshToken;SY.exp=Date.now()+(+j.expiresIn||3600)*1000}
@@ -713,7 +867,7 @@ async function syRun(manual){
  if(!SY.on||SY.busy)return;SY.busy=true;let ch=false;
  try{if(SY.role==="parent")ch=await psRun();else{await psAuto();payFill();ch=await syPull();await syPush();await bktClean()}SY.err="";SY.last=Date.now()}catch(e){SY.err=String(e)}
  SY.busy=false;syPersist();
- if(manual){toast=SY.err?fbMsg(SY.err):"Disegerak ✓";render()}
+ if(manual){toast=SY.err?fbMsg(SY.err):"Dikemas kini ✓";render()}
  else if(ch||SY.err){if(syTyping())SY.pend=true;else render()}}
 setInterval(()=>{if(!SY.on||document.hidden)return;if(SY.pend&&!syTyping()){SY.pend=false;render()}if(Date.now()-SY.last>15000)syRun(false)},5000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SY.on)syRun(false)});window.addEventListener("online",()=>{if(SY.on)syRun(false)});
@@ -723,7 +877,7 @@ async function syEnroll(pw){
   fbSet(j);SY.user=u.user;SY.role="admin";SY.snap={};SY.ts={};
   await fbDb("PUT","admins/"+j.localId,true);await fbDb("PUT","prof/"+j.localId,{user:u.user,name:u.name,role:"admin",ver:1});
   u.fuid=j.localId;u.fver=1;SY.on=true;data.cloud=Object.assign({},data.cloud||{},{db:FB.db});save();syPersist();
-  SY.busy=false;await syRun(false);toast=SY.err?fbMsg(SY.err):"Akaun awan aktif ✓ Sekarang aktifkan akaun setiap guru.";}
+  SY.busy=false;await syRun(false);toast=SY.err?fbMsg(SY.err):"Akaun internet sudah dihidupkan ✓ Sekarang hidupkan akaun setiap guru.";}
  catch(e){SY.on=false;SY.ref=null;syPersist();toast=fbMsg(e)}
  render()}
 async function syTeacher(user,pw){
@@ -732,21 +886,21 @@ async function syTeacher(user,pw){
   if(!j)throw"FULL";if(!u.fbKey&&cloudOn())u.fbKey=rkey();
   await fbDb("PUT","prof/"+j.localId,{user,name:u.name,role:"guru",fbKey:u.fbKey||"",ver});
   const old=u.fuid;if(old&&old!==j.localId){try{await fbDb("DELETE","prof/"+old)}catch(e){}}
-  u.fuid=j.localId;u.fver=ver;save();sySched();toast="Akaun awan "+u.name+" aktif. Beri nama pengguna dan kata laluan itu kepada guru.";}
+  u.fuid=j.localId;u.fver=ver;save();sySched();toast="Akaun internet "+u.name+" sudah dihidupkan. Beri nama pengguna dan kata laluan itu kepada guru.";}
  catch(e){toast=fbMsg(e)}
  render()}
 function fbCard(){
- if(!isAdmin())return"";const on=SY.on&&SY.role==="admin";let h=`<section class="card"><h3>Akaun awan (guna di banyak peranti)</h3>`;
- if(!on)return h+`<span class="muted">Data pelajar dan guru disimpan dalam awan dan dikongsi antara semua peranti. Pilih kata laluan akaun awan untuk admin (4+ aksara). Boleh sama dengan kata laluan sekarang.</span><label>Kata laluan akaun awan<input id="fbpw" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-act="fbEnroll">Aktifkan akaun awan</button></section>`;
+ if(!isAdmin())return"";const on=SY.on&&SY.role==="admin";let h=`<section class="card"><h3>Akaun internet (guna di banyak telefon)</h3>`;
+ if(!on)return h+`<span class="muted">Data pelajar dan guru disimpan di internet dan dikongsi antara semua telefon. Pilih kata laluan akaun internet untuk admin (4+ aksara). Boleh sama dengan kata laluan sekarang.</span><label>Kata laluan akaun internet<input id="fbpw" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-act="fbEnroll">Hidupkan akaun internet</button></section>`;
  const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";
- h+=`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Aktif ✓ Disegerak "+at}</span><button class="alt" data-act="fbNow">Muat semula sekarang</button>`;
- users().filter(u=>u.role!=="admin").forEach(u=>{h+=`<div class="muted" style="margin-top:10px"><b>${esc(u.name)}</b> · ${u.fuid?"akaun awan ✓":"belum ada akaun awan"}</div><label>Kata laluan ${u.fuid?"baharu":"guru"}<input id="fbt-${esc(u.user)}" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-fbt="${esc(u.user)}">${u.fuid?"Tetapkan semula":"Aktifkan akaun awan"}</button>`});
+ h+=`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Sudah hidup ✓ Dikemas kini "+at}</span><button class="alt" data-act="fbNow">Muat semula sekarang</button>`;
+ users().filter(u=>u.role!=="admin").forEach(u=>{h+=`<div class="muted" style="margin-top:10px"><b>${esc(u.name)}</b> · ${u.fuid?"akaun internet ✓":"belum ada akaun internet"}</div><label>Kata laluan ${u.fuid?"baharu":"guru"}<input id="fbt-${esc(u.user)}" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-fbt="${esc(u.user)}">${u.fuid?"Tetapkan semula":"Hidupkan akaun internet"}</button>`});
  return h+`</section>`}
-function fbHomeLine(){if(!SY.on||isAdmin())return"";const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";return`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Data awan ✓ Disegerak "+at}</span> <button class="alt" data-act="fbNow" style="padding:4px 10px;flex:0 0 auto">Muat semula</button>`}
+function fbHomeLine(){if(!SY.on||isAdmin())return"";const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";return`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Data internet ✓ Dikemas kini "+at}</span> <button class="alt" data-act="fbNow" style="padding:4px 10px;flex:0 0 auto">Muat semula</button>`}
 try{const f=JSON.parse(localStorage.getItem(FBS));if(f&&f.r&&view.auth==="guru"&&view.user===f.user&&users().some(x=>x.user===f.user)){SY.on=true;SY.ref=f.r;SY.uid=f.u;SY.user=f.user;SY.role=f.role;SY.snap=f.sn||{};SY.ts=f.ts||{};setTimeout(()=>syRun(false),800)}else if(f&&f.r&&f.role==="parent"&&view.auth==="parent"&&view.id===f.sid&&data.students.some(x=>x.id===f.sid)){SY.on=true;SY.ref=f.r;SY.uid=f.u;SY.user=f.user;SY.role="parent";SY.sid=f.sid;SY.owner=f.ow;SY.snap=f.sn||{};SY.ts={};setTimeout(()=>syRun(false),800)}else if(f)localStorage.removeItem(FBS)}catch(e){}
 function bkCard(){
  const on=bkOk(),at=on&&data.cloud.bkAt?new Date(data.cloud.bkAt).toLocaleString("ms-MY",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"belum";
- return `<section class="card"><h3>Salin data (pindah peranti / telefon rosak)</h3>`+(!cloudOn()?`<span class="muted">Aktifkan alamat Firebase di atas dahulu.</span>`:on?`<span class="muted ${data.cloud.bkErr?"nok":"okt"}">${data.cloud.bkErr==="rules"?"Gagal: Rules Firebase belum benarkan bahagian bk.":data.cloud.bkErr==="net"?"Gagal menyalin. Akan cuba lagi. (kod: "+esc(data.cloud.bkCode||"?")+")":"Aktif ✓ Salin data terakhir: "+at+". Disalin sendiri selepas setiap perubahan."}</span><div class="row"><button class="gold" data-act="bkNow">Salin data sekarang</button><button class="alt" data-act="bkCode">Salin kod pemulihan</button></div><label>Kod pemulihan<textarea id="bkbox" rows="2" readonly>${esc(bkCode())}</textarea></label><span class="muted">Simpan kod pemulihan dan kata laluan pemulihan di tempat selamat. Di peranti baharu: skrin log masuk, Pulihkan akaun admin.</span><button class="alt" data-act="bkOff">Matikan salin data</button>`:`<span class="muted">Semua data (akaun admin, guru, pelajar, tetapan) dikunci sebelum disimpan di Firebase. Hanya kata laluan pemulihan boleh membukanya, jadi simpan baik-baik. Jika hilang, data tak dapat dipulihkan.</span><label>Kata laluan pemulihan (sekurang-kurangnya 6)<input id="bkpp" type="password" autocomplete="off"></label><button class="gold" data-act="bkOn">Aktifkan salin data</button>`)+`</section>`}
+ return `<section class="card"><h3>Salin data (pindah peranti / telefon rosak)</h3>`+(!cloudOn()?`<span class="muted">Hidupkan alamat Firebase di atas dahulu.</span>`:on?`<span class="muted ${data.cloud.bkErr?"nok":"okt"}">${data.cloud.bkErr==="rules"?"Gagal: Rules Firebase belum benarkan bahagian bk.":data.cloud.bkErr==="net"?"Gagal menyalin. Akan cuba lagi. (kod: "+esc(data.cloud.bkCode||"?")+")":"Sudah hidup ✓ Salin data terakhir: "+at+". Disalin sendiri selepas setiap perubahan."}</span><div class="row"><button class="gold" data-act="bkNow">Salin data sekarang</button><button class="alt" data-act="bkCode">Salin kod pemulihan</button></div><label>Kod pemulihan<textarea id="bkbox" rows="2" readonly>${esc(bkCode())}</textarea></label><span class="muted">Simpan kod pemulihan dan kata laluan pemulihan di tempat selamat. Di peranti baharu: skrin log masuk, Pulihkan akaun admin.</span><button class="alt" data-act="bkOff">Matikan salin data</button>`:`<span class="muted">Semua data (akaun admin, guru, pelajar, tetapan) dikunci sebelum disimpan di Firebase. Hanya kata laluan pemulihan boleh membukanya, jadi simpan baik-baik. Jika hilang, data tak dapat dipulihkan.</span><label>Kata laluan pemulihan (sekurang-kurangnya 6)<input id="bkpp" type="password" autocomplete="off"></label><button class="gold" data-act="bkOn">Hidupkan salin data</button>`)+`</section>`}
 const rkey=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")};
 const cdb=()=>data.cloud.db.replace(/\/+$/,"");
 async function pushAtt(u,ym){
@@ -755,15 +909,18 @@ async function pushAtt(u,ym){
  try{const r=await fetch(cdb()+"/att/"+u.fbKey+"/"+ym+".json",{method:"PUT",body:JSON.stringify(Object.keys(days).length?days:null)});if(!r.ok)throw 0;delete data.attDirty[dk];data.attSync=data.attSync||{};data.attSync[u.user]=Date.now()}catch(e){data.attDirty[dk]=1}
  save();const el=document.getElementById("syncst");if(el){const dd=data.attDirty&&Object.keys(data.attDirty).length;el.className="muted "+(dd?"nok":"okt");el.textContent=dd?"Belum dihantar. Akan dihantar semula apabila ada internet.":"Kehadiran anda dihantar kepada admin secara automatik ✓ ("+new Date().toTimeString().slice(0,5)+")"}
 }
-function retryAtt(){try{const m=meU();if(m&&m.gpDirty)pushGP(m)}catch(e){}if(!cloudOn()||!data.attDirty)return;Object.keys(data.attDirty).forEach(k=>{const[us,ym]=k.split("|"),u=users().find(x=>x.user===us);if(u)pushAtt(u,ym)})}
-async function pullAtt(){
- if(!isAdmin()||!cloudOn())return;let got=0,fail=0;
+function retryAtt(){try{const m=meU();if(m&&m.gpDirty)pushGP(m);if(m&&m.akuan&&!m.akuan.ok)pushAK(m)}catch(e){}if(!cloudOn()||!data.attDirty)return;Object.keys(data.attDirty).forEach(k=>{const[us,ym]=k.split("|"),u=users().find(x=>x.user===us);if(u)pushAtt(u,ym)})}
+const isTyping=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+const pullSig=()=>JSON.stringify([users().map(u=>[u.user,u.name,u.tel,u.ic,u.alamat,u.akuan&&u.akuan.at]),data.att,data.attT]);
+async function pullAtt(quiet){
+ if(!isAdmin()||!cloudOn())return;let got=0,fail=0;const s0=pullSig();
  for(const u of users().filter(x=>x.role!=="admin"&&x.fbKey)){
   try{
    for(const k of Object.keys(data.attDirty||{}))if(k.startsWith(u.user+"|"))await pushAtt(u,k.split("|")[1]);
    const r=await fetch(cdb()+"/att/"+u.fbKey+".json");if(!r.ok)throw 0;const o=await r.json();if(!o||typeof o!=="object")continue;
    data.attT=data.attT||{};data.attSrc=data.attSrc||{};data.attRecv=data.attRecv||{};
    {const p=o._p;if(p&&typeof p==="object"&&(+p.at||0)>(u.gat||0)){if(typeof p.name==="string"&&p.name.trim())u.name=p.name.trim().slice(0,60);if(typeof p.tel==="string")u.tel=p.tel.slice(0,20);if(typeof p.alamat==="string")u.alamat=p.alamat.slice(0,200);if(typeof p.ic==="string")u.ic=p.ic.slice(0,14);u.gat=+p.at}}
+   {const a2=akClean(o._a);if(a2){if(!u.akuan||(+u.akuan.at||0)<=a2.at)u.akuan=Object.assign(a2,{ok:1})}else if(o._a==null&&u.akuan&&u.akuan.ok)delete u.akuan}
    Object.entries(o).forEach(([ym,days])=>{if(!/^\d{4}-\d\d$/.test(ym)||!days||typeof days!=="object")return;
     Object.keys(att()).filter(d=>d.slice(0,7)===ym).forEach(d=>{if(att()[d][u.user]&&!days[d]){delete att()[d][u.user];if(data.attT[d])delete data.attT[d][u.user];if(!Object.keys(att()[d]).length)delete att()[d]}});
     let n=0;Object.entries(days).forEach(([dk,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(dk)||dk.slice(0,7)!==ym||!Array.isArray(v)||!["H","C","T"].includes(v[0]))return;(att()[dk]=att()[dk]||{})[u.user]=v[0];if(v[0]==="H"&&/^\d\d:\d\d$/.test(v[1]||""))(data.attT[dk]=data.attT[dk]||{})[u.user]=v[1];(data.attSrc[dk]=data.attSrc[dk]||{})[u.user]="guru";n++});
@@ -771,7 +928,7 @@ async function pullAtt(){
    })
   }catch(e){fail++}
  }
- data.attPull=Date.now();data.attPullFail=fail;save();render()
+ data.attPull=Date.now();data.attPullFail=fail;save();if(!quiet||(pullSig()!==s0&&!isTyping()))render()
 }
 function setAtt(u,k,v){const r=att()[k]||(att()[k]={});data.attT=data.attT||{};const tm=data.attT[k]||(data.attT[k]={});if(!v){delete r[u];delete tm[u]}else{r[u]=v;if(v==="H"&&k===today())tm[u]=nowT();else delete tm[u]}if(!Object.keys(r).length)delete att()[k];if(!Object.keys(tm).length)delete data.attT[k];if(data.attSrc&&data.attSrc[k]){delete data.attSrc[k][u];if(!Object.keys(data.attSrc[k]).length)delete data.attSrc[k]}save();const uo=users().find(x=>x.user===u);if(uo&&cloudOn())pushAtt(uo,k.slice(0,7))}
 const nextSt=v=>({"":"H",H:"C",C:"T",T:""})[v||""];
@@ -1538,7 +1695,7 @@ function render(){
  if(!view.auth&&view.page!=="reg"&&view.page!=="guide"&&view.page!=="intro")view.page="login";
  if(view.auth==="guru"&&meU()&&!pdpaOk(meU())&&view.page!=="intro")view.page="pdpa";
  const kodBilik=`<section class="card"><details><summary>Masukkan kod bilik atau kod akaun guru</summary><p class="muted">Tampal kod yang guru hantar melalui WhatsApp, kemudian log masuk dengan nama pengguna dan PIN daripada guru.</p><label>Tampal kod di sini<textarea id="code" rows="3"></textarea></label><button class="alt" data-act="restore">Masukkan kod</button></details></section>`;
- const pulihCard=`<section class="card"><details><summary>Pulihkan akaun admin (telefon baharu atau rosak)</summary><p class="muted">Admin sahaja. Masukkan kod pemulihan dan kata laluan pemulihan yang disimpan semasa mengaktifkan salin data. Semua akaun, guru, pelajar dan tetapan akan dipulihkan, dan data dalam peranti ini diganti.</p><label>Kod pemulihan<textarea id="pcode" rows="2"></textarea></label><label>Kata laluan pemulihan<input id="ppw" type="password" autocomplete="off"></label><button class="alt" data-act="bkRestore">Pulihkan semua</button></details></section>`;
+ const pulihCard=`<section class="card"><details><summary>Pulihkan akaun admin (telefon baharu atau rosak)</summary><p class="muted">Admin sahaja. Masukkan kod pemulihan dan kata laluan pemulihan yang disimpan semasa menghidupkan salin data. Semua akaun, guru, pelajar dan tetapan akan dipulihkan, dan data dalam peranti ini diganti.</p><label>Kod pemulihan<textarea id="pcode" rows="2"></textarea></label><label>Kata laluan pemulihan<input id="ppw" type="password" autocomplete="off"></label><button class="alt" data-act="bkRestore">Pulihkan semua</button></details></section>`;
  if(view.page==="intro"){
   h+=`<button class="splash" data-act="toLogin" aria-label="Masuk ke apps"><span class="sp-frame"></span><svg class="cn tl" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="cn tr" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="cn bl" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="cn br" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 54V20Q3 3 20 3h34" fill="none" stroke="#e6c375" stroke-width="2"/><path d="M11 54V26Q11 11 26 11h28" fill="none" stroke="#e6c375" stroke-width="1" opacity=".7"/><path d="M3 3l9 9" stroke="#e6c375" stroke-width="1.4"/><circle cx="13" cy="13" r="3" fill="#f6dc98"/></svg><svg class="orn" viewBox="0 0 220 16" width="200" height="16" aria-hidden="true"><path d="M0 8h88M132 8h88" stroke="#e6c375" stroke-width="1.4"/><path d="M110 1l7 7-7 7-7-7z" fill="#f6dc98"/><circle cx="76" cy="8" r="2" fill="#e6c375"/><circle cx="144" cy="8" r="2" fill="#e6c375"/></svg><span class="sp-wrap"><span class="sp-halo"></span><img class="sp-logo" src="${document.querySelector("header img").src}" alt="Logo AQIA, Academy Al Quran Ibu Aida"></span><svg class="orn" viewBox="0 0 220 16" width="200" height="16" aria-hidden="true"><path d="M0 8h88M132 8h88" stroke="#e6c375" stroke-width="1.4"/><path d="M110 1l7 7-7 7-7-7z" fill="#f6dc98"/><circle cx="76" cy="8" r="2" fill="#e6c375"/><circle cx="144" cy="8" r="2" fill="#e6c375"/></svg><span class="sp-bar"></span></button>`;
  }else if(view.page==="login"){
@@ -1557,6 +1714,7 @@ function render(){
   h+=`<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="color:var(--card);font-weight:800">${esc(guruName()||"Guru")}${isAdmin()?" · Admin":""}</span><button class="alt" data-act="logout" style="flex:0 0 120px;background:transparent;color:var(--card);border-color:var(--gold)">Log keluar</button></div><button class="alt" data-act="pdpaView" style="background:transparent;color:var(--card);border-color:var(--gold)">Perakuan PDPA</button><button class="alt" data-act="rateOpen" style="background:transparent;color:var(--card);border-color:var(--gold)">⭐ Beri rating app</button>`+(remNew()?`<button class="alt" data-bn="notis" style="background:#fbefc7;color:#2a2a1f;border-color:var(--gold)">🔔 ${remNew()} peringatan kelas · Buka Notis</button>`:"")+`<section class="card"><details data-hd="p"${hd("p",1)}><summary><h2 style="display:inline">Pelajar (${visible().length})</h2></summary>${visible().length?`<div class="sgrid">`+visible().map(s=>`<button class="sbox" data-go="${s.id}">${avt(s)}<b>${esc(s.name)}</b><small>${[s.prog==="mengaji"?((s.ngaji||{})[today()]?"Sudah mengaji hari ini ✓":"Belum mengaji hari ini"):(s.records[today()]?"Sudah hafal hari ini ✓":"Belum hafal hari ini"),s.prog?progTag(s):"",isAdmin()?esc(ownerName(s.owner)):""].filter(Boolean).join(" · ")}</small></button>`).join("")+`</div>`:`<p>Belum ada pelajar. Tekan butang di bawah untuk tambah pelajar pertama.</p>`}</details>
   <button class="gold" data-act="new">+ Tambah pelajar baru</button>${isAdmin()?``:`<span class="muted">Kehadiran anda bulan ini: ${attCount(view.user,today().slice(0,7)).H} hari hadir.</span>`}</section>
   ${gInfoCard()}
+  ${akuanCard()}
   ${myAtt()}
   ${fbHomeLine()}
   ${classCard()}
@@ -1702,7 +1860,7 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():""};
 function copy(t,ok,box){const fail=()=>{const b=document.getElementById(box);if(box==="code")b.value=t;b.focus();b.select()};
  try{navigator.clipboard.writeText(t).then(()=>{if(box==="code"){const t2=document.getElementById(box);t2.value=t;toast="";const m=document.createElement("div");m.className="msg";m.textContent=ok;t2.after(m)}else alertIn(ok)},fail)}catch(e){fail()}}
 function alertIn(t){const b=document.querySelector("[data-act=report],[data-act=copyClass]");if(b)b.textContent=t}
-function go(o){pdfOut=null;slipOut=null;view=Object.assign({page:"room",tab:"hari",id:view.id,role:view.role,auth:view.auth,user:view.user},o);tap=0;render();window.scrollTo(0,0)}
+function go(o){if(o&&o.page==="home")setTimeout(()=>window._ap&&window._ap(),500);pdfOut=null;slipOut=null;akOut=null;view=Object.assign({page:"room",tab:"hari",id:view.id,role:view.role,auth:view.auth,user:view.user},o);tap=0;render();window.scrollTo(0,0)}
 document.getElementById("app").addEventListener("keydown",e=>{const q=e.target.dataset&&e.target.dataset.enter;if(e.key==="Enter"&&q){e.preventDefault();document.querySelector(q).click()}});
 const a0=d=>d.act==="copyClass";
 document.getElementById("app").addEventListener("click",e=>{
@@ -1713,10 +1871,10 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.bn){const k=d.bn;if(k==="out")return logout();if(k==="home")return go({page:"home",id:null,role:null});if(k==="notis")return go({page:"notis",id:null,role:null});if(k==="myatt"){if(view.page!=="home")go({page:"home",id:null,role:null});const e=document.getElementById("myatt");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});return}if(!isAdmin())return;go({page:"admin",at:k,id:null,role:null});if(k==="hadir")pullAtt();return}
  if(d.gk){view.gk=d.gk;return render()}
  if(d.zoom!==undefined){view.zoom=+d.zoom;return render()}
- if(d.bkv){if(!isAdmin())return;const[i1,m1]=d.bkv.split("|"),s1=data.students.find(x=>x.id===i1);if(!s1)return;if(!SY.on){toast="Perlu akaun awan aktif.";return render()}
+ if(d.bkv){if(!isAdmin())return;const[i1,m1]=d.bkv.split("|"),s1=data.students.find(x=>x.id===i1);if(!s1)return;if(!SY.on){toast="Perlu akaun internet yang sudah dihidupkan.";return render()}
   bkRaw(s1.owner,s1.id,m1).then(u=>{if(u)BKC[bxKey(s1,m1)]=u;else toast="Gambar tidak dijumpai. Mungkin sudah dipadam.";render()}).catch(()=>{toast="Tak dapat ambil gambar. Semak internet.";render()});return}
  if(d.bkdel){if(!isAdmin())return;const[i3,m3]=d.bkdel.split("|"),s3=data.students.find(x=>x.id===i3);if(!s3||!/^\d{4}-\d\d$/.test(m3))return;if(view.sureB!==d.bkdel){view.sureB=d.bkdel;return render()}view.sureB=null;
-  if(!SY.on){toast="Perlu akaun awan aktif.";return render()}
+  if(!SY.on){toast="Perlu akaun internet yang sudah dihidupkan.";return render()}
   Promise.all([fbDb("DELETE","bkt/"+s3.owner+"/"+s3.id+"/"+m3),fbDb("DELETE","par/"+s3.owner+"/"+s3.id+"/bukti/"+m3)]).then(()=>fbDb("PUT","ts/"+s3.owner,Date.now())).then(()=>{if(s3.bukti)delete s3.bukti[m3];if(s3.bkOk)delete s3.bkOk[m3];delete BKC[bxKey(s3,m3)];save();toast="Bukti dipadam.";render()}).catch(()=>{toast="Tak dapat padam. Semak internet.";render()});return}
  if(d.bkpay){if(!isAdmin())return;const[i2,m2]=d.bkpay.split("|"),s2=data.students.find(x=>x.id===i2);if(!s2||!/^\d{4}-\d\d$/.test(m2))return;s2.paid=s2.paid||{};s2.paid[m2]=today();s2.bkOk=s2.bkOk||{};s2.bkOk[m2]=Date.now();save();toast="Disahkan. "+s2.name+" sudah bayar "+ymName(m2)+".";return render()}
  if(d.yy){view.yy=(view.yy||new Date().getFullYear())+ +d.yy;return render()}
@@ -1747,6 +1905,28 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.delu){const u=users().find(x=>x.user===d.delu);if(!isAdmin()||!u||u.role==="admin")return;if(view.sureU!==d.delu){view.sureU=d.delu;return render()}data.students.forEach(x=>{if(x.owner===d.delu)x.owner=view.user});if(SY.on&&u.fuid){try{fbDb("DELETE","prof/"+u.fuid).catch(()=>{})}catch(e){}}data.users=users().filter(x=>x!==u);save();view.sureU=null;toast="Akaun guru dipadam. Pelajarnya dipindahkan kepada anda.";return render()}
  if(d.span){view.span=+d.span;return keepForm()}
  if(d.pdf){b.textContent="Menyediakan…";buildPdf(st,d.pdf).then(o=>{pdfOut=o;keepForm();document.getElementById("pdfcard").scrollIntoView()}).catch(()=>{b.textContent="Gagal, cuba lagi"});return}
+ if(d.act==="akClear"){const c=document.getElementById("aksig");if(c)c.getContext("2d").clearRect(0,0,c.width,c.height);if(akD){akD.sig="";akD.has=0}return}
+ if(d.act==="akSend"){const u=meU();if(!u||u.akuan||!akD)return;
+  const msg=t=>{const e=document.getElementById("akmsg");if(e){e.hidden=false;e.className="msg";e.textContent=t;e.scrollIntoView({block:"center"})}};
+  if(akD.name.trim().length<3)return msg("Isi nama guru.");
+  if(akD.ic.trim().length<6)return msg("Isi no. kad pengenalan.");
+  if(akD.tel.replace(/\D/g,"").length<9)return msg("Isi no. telefon.");
+  if(akD.alamat.trim().length<5)return msg("Isi alamat.");
+  if(akD.latar.trim().length<2)return msg("Isi latar belakang pengajaran.");
+  if(!akD.t.every(Boolean))return msg("Tandakan setuju untuk semua bahagian 1 hingga 7.");
+  if(!akD.p)return msg("Tandakan Saya mengaku dan bersetuju pada bahagian 8.");
+  if(!akD.has||!akD.sig)return msg("Sila tandatangan dengan jari di dalam kotak.");
+  if(!akSure){akSure=1;b.textContent="Tekan sekali lagi untuk hantar. Selepas ini tidak boleh diubah.";setTimeout(()=>{akSure=0;const bb=document.querySelector('[data-act="akSend"]');if(bb)bb.textContent="Hantar akuan (akan dikunci)"},7000);return}
+  akSure=0;u.akuan={at:Date.now(),name:akD.name.trim().slice(0,60),ic:akD.ic.trim().slice(0,14),tel:akD.tel.trim().slice(0,20),alamat:akD.alamat.trim().slice(0,200),latar:akD.latar.trim().slice(0,100),t:akD.t.join(""),sig:akD.sig};
+  akD=null;akOut=null;save();toast="Akuan dihantar dan dikunci.";render();pushAK(u);return}
+ if(d.act==="akMine"){const u=meU();if(!u||!u.akuan)return;b.textContent="Menyediakan…";buildAkuanPdf(u).then(o=>{o.mine=1;akOut=o;render()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
+ if(d.akview){if(!isAdmin())return;const u=users().find(x=>x.user===d.akview);if(!u||!u.akuan)return;b.textContent="Menyediakan…";buildAkuanPdf(u).then(o=>{o.admin=1;akOut=o;render();const e=document.getElementById("akcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="PDF gagal disediakan. Cuba lagi."});return}
+ if(d.akreset){if(!isAdmin())return;const u=users().find(x=>x.user===d.akreset);if(!u)return;if(view.sureAk!==d.akreset){view.sureAk=d.akreset;return render()}view.sureAk=null;
+  const done=()=>{delete u.akuan;akOut=null;save();toast="Akuan "+u.name+" sudah dibuka kunci. Guru boleh isi semula.";render()};
+  if(cloudOn()&&u.fbKey)fetch(cdb()+"/att/"+u.fbKey+"/_a.json",{method:"DELETE"}).then(r=>{if(!r.ok)throw 0;done()}).catch(()=>{toast="Tak dapat buka kunci. Semak internet.";render()});else done();return}
+ if(d.act==="akSave")return saveOut(akOut,t=>{const e=document.getElementById("aknote");if(e)e.textContent=t},"PDF disimpan");
+ if(d.act==="akSaveImg")return saveImgs(akOut,t=>{const e=document.getElementById("aknote");if(e)e.textContent=t});
+ if(d.act==="akClose"){akOut=null;return render()}
  if(d.act==="savePdf")return savePdf();
  if(d.hal){view.hal=+d.hal;render();window.scrollTo(0,0);return}
  if(d.act==="mad")return go({page:"mad"});
@@ -1774,10 +1954,10 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="saveSlip")return saveSlip();
  if(a==="closeZoom"){view.zoom=null;return render()}
  if(a==="copyAcc"){const t=(document.getElementById("pacc")||{}).textContent||"";try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Disalin ✓"},()=>{b.textContent=t})}catch(e){b.textContent=t}return}
- if(a==="fbEnroll"){if(!isAdmin())return;const pw=val("fbpw");if(pw.length<4){toast="Kata laluan sekurang-kurangnya 4 aksara.";return render()}toast="Sedang mengaktifkan...";render();syEnroll(pw);return}
+ if(a==="fbEnroll"){if(!isAdmin())return;const pw=val("fbpw");if(pw.length<4){toast="Kata laluan sekurang-kurangnya 4 aksara.";return render()}toast="Sedang menghidupkan...";render();syEnroll(pw);return}
  if(a==="fbNow"){syRun(true);return}
  if(a==="saveCloud"){if(!isAdmin())return;const v=val("cdb").replace(/\/+$/,"");if(!/^(https:\/\/[\w.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(v)){toast="Alamat tidak sah. Contoh: https://nama-projek-default-rtdb.firebaseio.com";return render()}data.cloud=Object.assign({},data.cloud||{},{db:v});users().forEach(u=>{if(u.role!=="admin"&&!u.fbKey)u.fbKey=rkey()});save();toast="Disimpan. Sekarang salin kod akaun setiap guru dan hantar semula kepada mereka.";render();pullAtt();return}
- if(a==="bkOn"){if(!isAdmin()||!cloudOn())return;const pp=val("bkpp");if(pp.length<6){toast="Kata laluan pemulihan sekurang-kurangnya 6 aksara.";return render()}data.cloud.bk={id:rkey()+rkey()};data.cloud.pp=pp;save();toast="Salin data diaktifkan. Sedang menyalin...";render();bkPush(true);return}
+ if(a==="bkOn"){if(!isAdmin()||!cloudOn())return;const pp=val("bkpp");if(pp.length<6){toast="Kata laluan pemulihan sekurang-kurangnya 6 aksara.";return render()}data.cloud.bk={id:rkey()+rkey()};data.cloud.pp=pp;save();toast="Salin data sudah dihidupkan. Sedang menyalin...";render();bkPush(true);return}
  if(a==="bkNow"){if(!isAdmin())return;bkPush(true);return}
  if(a==="bkCode"){if(!isAdmin()||!bkOk())return;{const t=bkCode(),bx=document.getElementById("bkbox");try{navigator.clipboard.writeText(t).then(()=>{toast="Kod pemulihan disalin. Simpan di tempat selamat.";render()},()=>{bx.focus();bx.select()})}catch(e){bx.focus();bx.select()}return}}
  if(a==="bkOff"){if(!isAdmin())return;if(data.cloud){delete data.cloud.bk;delete data.cloud.pp;delete data.cloud.bkAt}save();toast="Salin data dimatikan. Salinan lama di internet masih ada.";return render()}
@@ -1795,7 +1975,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="guide")return go({page:"guide",gk:"ibu",id:null,role:null});
  if(a==="login"){const u=slug(val("lu")),p=val("lp"),keep=document.getElementById("lr").checked;if(!u||!p){b.textContent="Isi nama pengguna dan kata laluan";return}
   (async()=>{let fr=null;try{if(navigator.onLine!==false&&!(!users().some(x=>x.user===u)&&data.students.some(x=>x.user===u&&x.ppin)))fr=await fbLogin(u,p)}catch(e){if(/TOO_MANY/.test(String(e))){b.textContent=fbMsg(e);return}}
-  if(fr&&fr.pr.role==="parent"){if(users().length||SY.on)fr=null;else{try{await fbEnter(fr)}catch(e){syOut();b.textContent=e==="nodata"?"Data pelajar belum sampai ke awan. Minta guru buka app dahulu, kemudian cuba lagi.":fbMsg(e);return}
+  if(fr&&fr.pr.role==="parent"){if(users().length||SY.on)fr=null;else{try{await fbEnter(fr)}catch(e){syOut();b.textContent=e==="nodata"?"Data pelajar belum sampai ke internet. Minta guru buka app dahulu, kemudian cuba lagi.":fbMsg(e);return}
    remember(keep?{a:"parent",id:SY.sid}:null);view.id=SY.sid;return go({page:"room",tab:"rekod",auth:"parent",role:"parent"})}}
   if(fr){await fbEnter(fr);remember(keep?{a:"guru",u}:null);go({page:"home",auth:"guru",user:u,id:null,role:null});syRun(false);return}
   const ac=users().find(x=>x.user===u);if(ac&&await hashPw(u,p)===ac.hash){remember(keep?{a:"guru",u}:null);return go({page:"home",auth:"guru",user:u,id:null,role:null})}
@@ -1944,8 +2124,8 @@ const EN={
 "Nama penuh":"Full name","No WhatsApp":"WhatsApp no.","No kad pengenalan (IC)":"Identity card no. (IC)","Alamat":"Address","Bayaran gaji (RM)":"Salary (RM)","Kadar gaji":"Salary type","Tetap sebulan":"Fixed monthly","Setiap hari hadir":"Per day present","Setiap sesi pelajar":"Per student session",
 "Kadar setiap sesi (RM)":"Rate per session (RM)","Isi mengikut borang aku janji guru. Kosongkan jika tiada.":"Fill in according to the teacher's undertaking form. Leave blank if none.",
 "Tukar nama pengguna":"Change username","Kata laluan perlu ditetapkan semula bersama nama pengguna baru.":"The password must be set again together with the new username.","Nama pengguna baru":"New username","Kata laluan baru":"New password","Salin kod akaun guru":"Copy teacher account code","Kod akaun guru":"Teacher account code","Tukar kata laluan":"Change password","Padam akaun":"Delete account","Tekan sekali lagi":"Tap once more",
-"Kehadiran automatik guru":"Automatic teacher attendance","Aktif ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas aktif, salin semula kod akaun guru untuk setiap guru.":"Active ✓ Teachers' attendance will arrive on the admin's phone by itself. After activating, copy the teacher account code again for each teacher.",
-"Belum aktif. Tampal alamat Firebase Realtime Database supaya guru tidak perlu hantar WhatsApp.":"Not active. Paste the Firebase Realtime Database address so teachers do not need to send by WhatsApp.","Alamat database":"Database address","Simpan":"Save","Matikan":"Turn off",
+"Kehadiran automatik guru":"Automatic teacher attendance","Sudah dihidupkan ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas dihidupkan, salin semula kod akaun guru untuk setiap guru.":"Active ✓ Teachers' attendance will arrive on the admin's phone by itself. After activating, copy the teacher account code again for each teacher.",
+"Belum dihidupkan. Tampal alamat database supaya guru tidak perlu hantar WhatsApp.":"Not active. Paste the Firebase Realtime Database address so teachers do not need to send by WhatsApp.","Alamat database":"Database address","Simpan":"Save","Matikan":"Turn off",
 "Tambah guru":"Add teacher","Kata laluan (sekurang-kurangnya 4)":"Password (at least 4)","Beri nama pengguna dan kata laluan ini kepada guru berkenaan.":"Give this username and password to the teacher concerned.","01x-xxxxxxx":"01x-xxxxxxx",
 "Pendapatan AQIA sebulan":"AQIA monthly income","daripada yuran yang sudah dibayar":"from fees already paid","yuran dibayar tolak bahagian guru":"fees paid minus teachers' share","Bahagian guru":"Teachers' share","Bahagian AQIA":"AQIA's share","Yuran sudah dibayar":"Fees paid","Yuran belum dibayar":"Fees unpaid",
 "Isi bayaran gaji di tab Guru. Kehadiran di tab Kehadiran. Gaji setiap sesi dikira daripada rekod pelajar (satu hari rekod = satu sesi). Ia masuk ke bahagian guru bila yuran pelajar itu ditanda sudah bayar.":"Enter salaries in the Teacher tab and attendance in the Attendance tab. Per-session pay is calculated from student records (one day of records = one session). It goes into the teacher's share when that student's fee is marked as paid.",
@@ -2044,7 +2224,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v52";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v56";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
@@ -2055,6 +2235,8 @@ function langInit(){document.documentElement.lang=LANG==="en"?"en":"ms";langPill
 
 langInit();render();
 retryAtt();
+(function(){let last=0;const ap=()=>{if(document.hidden||!cloudOn())return;try{if(!meU())return;if(Date.now()-last<8000)return;last=Date.now();if(isAdmin())pullAtt(1);else{retryAtt();pullMyAk()}}catch(e){}};
+ setInterval(ap,30000);document.addEventListener("visibilitychange",ap);window.addEventListener("online",ap);window.addEventListener("focus",ap);setTimeout(ap,2000);window._ap=ap})();
 </script>
 
 </body>
