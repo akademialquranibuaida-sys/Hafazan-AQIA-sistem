@@ -103,7 +103,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 label{font-weight:700;font-size:14px;color:#33484a;gap:5px}
 .door{background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
 .arch{border:0;background:linear-gradient(180deg,#1d4a45,var(--navy));box-shadow:0 0 0 2px #fff,0 0 0 3px var(--gold)}
-.day{border-bottom:1px solid #efe6cc}.day:last-child{border-bottom:0}
+.day{border-bottom:1px solid #efe6cc}.day:last-child{border-bottom:0}button.histrow{width:100%;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;text-align:left;font:inherit;font-weight:400;min-height:0;margin:0}button.histrow.cur{background:#0000000d}button.histrow span:first-child{font-weight:400}
 .msg{border-radius:14px;box-shadow:var(--sh)}
 nav button{background:#ffffff1f;border:1px solid #ffffff44;box-shadow:none;color:#f4ead0}
 nav button[aria-current=true]{background:linear-gradient(180deg,#e8c677,var(--gold));color:#2a1f08;border-color:var(--golddk)}
@@ -666,10 +666,10 @@ function kelasBlock(st,key,title){
 function kelas(st){return st.prog==="kedua"?kelasBlock(st,"cls","Jadual kelas hafazan")+kelasBlock(st,"clsN","Jadual kelas mengaji"):kelasBlock(st,"cls","Jadual kelas")}
 function mengaji(st){
  const date=view.date||today(),all=st.ngaji||{},r=all[date],last=Object.keys(all).filter(k=>k<=date).sort().pop(),lp=last&&all[last],sug=!r&&lp?{book:lp.book,page:lp.result==="ulang"?lp.page:Math.min(lp.book===0?604:999,lp.page+1),again:lp.result==="ulang"}:null,p=r||sug||lp||{book:1,page:1},pick=view.result||(r&&r.result);
- const hist=Object.keys(all).sort().reverse().slice(0,10).map(k=>`<div class="day"><span>${nice(k)}</span><span>${esc(ngajiText(all[k]))}</span></div>`).join("");
+ const hist=Object.keys(all).sort().reverse().slice(0,10).map(k=>`<button class="day histrow${k===date?" cur":""}" data-nd="${k}"><span>${nice(k)}</span><span>${esc(ngajiText(all[k]))}</span></button>`).join("");
  return `<section class="card"><h2>Mengaji</h2>${sug?`<div class="msg">Sabaq hari ini (1 muka surat): <b>${BUKU[sug.book]}${sug.book===0?", juz "+juzPage(sug.page):""}, muka surat ${sug.page}</b>.<br>${sug.again?"Bacaan terakhir perlu diulang, jadi muka surat sama.":"Sambungan daripada "+nice(last)+"."}</div>`:""}<label>Tarikh<input type="date" id="ndate" max="${today()}" value="${date}"></label><label>Bacaan<select id="book">${opts(BUKU.map((b,i)=>[i,b]),p.book)}</select></label><label>Muka surat<input id="page" inputmode="numeric" maxlength="3" value="${esc(p.page)}"></label>
- <div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div>${byField(st,r)}${gredField(r)}<label>Catatan (tak wajib)<input id="note" maxlength="160" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveNgaji">Simpan mengaji</button></section>
- <section class="card"><h3>Rekod mengaji terkini</h3><div>${hist||"Belum ada rekod."}</div></section>${send(st)}`;
+ <div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div>${byField(st,r)}${gredField(r)}<label>Catatan (tak wajib)<input id="note" maxlength="160" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveNgaji">Simpan mengaji</button>${r?`<span class="muted">Sudah disimpan. Boleh tukar dan simpan semula.</span><button class="alt" data-act="delNgaji">${view.sureN===date?"Tekan sekali lagi untuk padam":"Padam rekod mengaji ini"}</button>`:""}</section>
+ <section class="card"><h3>Rekod mengaji terkini</h3>${hist?`<span class="muted">Tekan satu rekod untuk ubah atau padam.</span>`:""}<div>${hist||"Belum ada rekod."}</div></section>${send(st)}`;
 }
 function keepForm(){
  const v=[...document.querySelectorAll("#app input[id],#app select[id]")].map(e=>[e.id,e.type==="checkbox"?e.checked:e.value]);
@@ -1929,7 +1929,7 @@ function hari(st){
  return `<section class="card today"><span class="muted">${date===today()?"Hari ini · ":""}${nice(date)}</span>${head}</section>${l.type==="baru"&&st.perDay===0?`<section class="card"><label>Ayat akhir muka surat ini<input id="toAyat" inputmode="numeric" maxlength="3" value="${l.to}"></label><span class="muted">Sabaq 1 muka surat. Semak mushaf pelajar dan tetapkan ayat terakhir. ${S[l.s][0]} ada ${S[l.s][3]} ayat. Jika muka surat bersambung ke surah lain, simpan dahulu, sesi seterusnya mula di surah itu.</span></section>`:""}${murCard(st,l,r)}
  <section class="card today"><div class="step"><b>1</b>Baca ${st.repeat} kali. Tekan bulatan setiap kali habis baca.</div><button class="count" data-act="tap" aria-label="Tambah kiraan bacaan">${tap}</button><span class="muted">${tap>=st.repeat?"Cukup! Teruskan ke langkah 2.":"daripada "+st.repeat}</span></section>
  <section class="card"><div class="step"><b>2</b>Tutup mushaf, baca tanpa tengok.</div><div class="step"><b>3</b>Macam mana bacaan tadi?</div><div class="row res">${Object.keys(LBL).map(k=>`<button class="alt ${pick===k?"on-"+k:""}" data-res="${k}" aria-pressed="${pick===k}">${pick===k?"✓ ":""}${LBL[k]}</button>`).join("")}</div>
- <label class="chk"><input type="checkbox" id="parent"${r&&r.parent?" checked":""}>Ibu bapa / guru sudah dengar</label>${byField(st,r)}${gredField(r)}<label>Catatan (tak wajib)<input id="note" maxlength="160" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveDay">Simpan hafazan</button>${r?`<span class="muted">Sudah disimpan. Boleh tukar dan simpan semula.</span><button class="alt" data-act="delDay">Padam rekod hari ini</button>`:""}</section>${r&&date===today()?send(st):""}`;
+ <label class="chk"><input type="checkbox" id="parent"${r&&r.parent?" checked":""}>Ibu bapa / guru sudah dengar</label>${byField(st,r)}${gredField(r)}<label>Catatan (tak wajib)<input id="note" maxlength="160" value="${esc(r&&r.note||"")}"></label><button class="gold" data-act="saveDay">Simpan hafazan</button>${r?`<span class="muted">Sudah disimpan. Boleh tukar dan simpan semula.</span><button class="alt" data-act="delDay">${view.sureD===(view.date||today())?"Tekan sekali lagi untuk padam":"Padam rekod hari ini"}</button>`:""}</section>${r&&date===today()?send(st):""}`;
 }
 function jadual(st){
  let p=posBefore(st,today()),rows="",d=new Date();
@@ -2038,6 +2038,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.yy){view.yy=(view.yy||new Date().getFullYear())+ +d.yy;return render()}
  if(d.bkok){if(!isAdmin())return;const[i0,m0]=d.bkok.split("|"),s0=data.students.find(x=>x.id===i0);if(!s0||!/^\d{4}-\d\d$/.test(m0))return;s0.bkOk=s0.bkOk||{};s0.bkOk[m0]=Date.now();save();return render()}
  if(d.km){const t0=view.km||today().slice(0,7);view.km=shiftMonth(t0,+d.km).slice(0,7);return render()}
+ if(d.nd){if(view.role==="parent")return;view.date=d.nd;view.result=null;view.sureN=null;render();window.scrollTo(0,0);return}
  if(d.kdel!==undefined){const s0=me();if(!s0||view.role==="parent")return;if(s0.kls){delete s0.kls[d.kdel];save()}return render()}
  if(d.pdel!==undefined){if(view.role==="parent")return;const k=(view.date||today())+"|"+d.pdel;if(view.sureP!==k){view.sureP=k;return render()}const dd=view.date||today(),a2=(st.photos||{})[dd]||[];a2.splice(+d.pdel,1);if(!a2.length)delete st.photos[dd];view.sureP=null;save();toast="Gambar dibuang.";return render()}
  if(d.rcpt){if(!isAdmin())return;const s1=data.students.find(x=>x.id===d.rcpt);if(!s1)return;b.textContent="Menyediakan…";buildReceipt(s1,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Resit gagal disediakan. Cuba lagi."});return}
@@ -2170,7 +2171,8 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="saveDay"){const date=view.date||today(),old=st.records[date],res=view.result||(old&&old.result);if(!res){b.textContent="Pilih dahulu: Lancar / Kurang / Ulang";return}
   const l=lesson(st,date),ti=document.getElementById("toAyat"),to=l.type==="baru"&&ti?Math.min(S[l.s][3],Math.max(l.from,parseInt(ti.value)||l.to)):l.to;const mf=document.getElementById("murFrom")?Math.min(+val("murFrom"),+val("murTo")):null,mt=document.getElementById("murFrom")?Math.max(+val("murFrom"),+val("murTo")):null;if(mf!=null){st.murFrom=mf;st.murTo=mt}st.records[date]={mur:!!(document.getElementById("mur")&&document.getElementById("mur").checked),murFrom:mf,murTo:mt,gred:val("gred"),type:l.type,s:l.s,from:l.from,to,result:res,parent:document.getElementById("parent").checked,note:val("note"),by:val("by"),at:old?old.at:Date.now(),up:Date.now()};st.lastBy=val("by");
   save();view.saved=true;pdfOut=null;view.result=null;toast="Alhamdulillah, sudah disimpan.";render();window.scrollTo(0,0);return}
- if(a==="delDay"){delete st.records[view.date||today()];save();view.result=null;toast="Rekod dipadam.";return render()}
+ if(a==="delDay"){const dk=view.date||today();if(view.sureD!==dk){view.sureD=dk;return render()}view.sureD=null;delete st.records[dk];save();view.result=null;toast="Rekod dipadam.";return render()}
+ if(a==="delNgaji"){if(view.role==="parent")return;const dk=view.date||today();if(view.sureN!==dk){view.sureN=dk;return render()}view.sureN=null;if(st.ngaji)delete st.ngaji[dk];save();view.result=null;toast="Rekod mengaji dipadam.";return render()}
  if(a==="saveSet"){const s=+val("start"),ay=Math.min(S[s][3],Math.max(1,parseInt(val("ayah"))||1));st.perDay=+val("perDay");st.mur=val("murOn")!=="0";st.repeat=+val("repeat");st.reviewDay=+val("reviewDay");st.dir=val("dir");
   const t=st.records[today()];st.pos={s,a:ay};st.posAt=Date.now();save();toast=t?"Disimpan. Jadual baru bermula selepas rekod hari ini.":"Jadual disimpan.";
   if(t){st.pos={s,a:ay}}return go({tab:"jadual"})}
@@ -2383,7 +2385,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v64";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v65";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
