@@ -369,7 +369,7 @@ function remCalLink(){const c=remCfg(),d0=Math.max(20,Math.min(31,+c.day||30)),n
 const sentOf=ym=>((data.rsent||{})[ym])||{};
 const waQueue=ym=>unpaidFor(ym).filter(s=>waNum(s.ibu));
 function waNext(ym){const q=waQueue(ym).filter(s=>!sentOf(ym)[s.id]);if(!q.length)return;const s=q[0];data.rsent=data.rsent||{};data.rsent[ym]=data.rsent[ym]||{};data.rsent[ym][s.id]=1;save();const u="https://wa.me/"+waNum(s.ibu)+"?text="+encodeURIComponent(remMsg(s,ym));render();window.open(u,"_blank")}
-const defWm=()=>{if(view.ym)return view.ym;const r=remState();return(view.kw||"dash")!=="urus"&&r&&r.phase==="ingat"?r.ym:today().slice(0,7)};
+const defWm=()=>{if(view.ym)return view.ym;const c=remCfg(),n=new Date(),dom=n.getDate(),early=Math.max(20,(+c.day||30)-5);return(view.kw||"dash")!=="urus"&&c.on&&dom>=early?iso(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7):today().slice(0,7)};
 const kwNav=()=>`<nav class="kwn">${[["dash","Dashboard"],["urus","Yuran dan gaji"],["set","Tetapan"]].map(([k,t])=>`<button class="${(view.kw||"dash")===k?"gold":"alt"}" data-kw="${k}">${t}</button>`).join("")}</nav>`;
 function dashHtml(wm){
  const Y=view.yy||new Date().getFullYear(),st=data.students,F=fin(wm),pct=F.tot?Math.round(F.paid/F.tot*100):0,wf=st.filter(s=>(+s.fee||0)>0),nPaid=wf.filter(s=>(s.paid||{})[wm]).length,now=today().slice(0,7);
@@ -2435,7 +2435,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v81";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v82";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
