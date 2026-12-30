@@ -383,6 +383,7 @@ function dashHtml(wm){
  <div class="dprog"><i style="width:${pct}%"></i></div>
  <div class="day"><span>Jumlah yuran</span><span>${rm(F.tot)}</span></div><div class="day"><span>Sudah dibayar</span><span>${rm(F.paid)}</span></div><div class="day"><span>Belum dibayar</span><span>${rm(F.tot-F.paid)}</span></div><div class="day"><span>Bahagian guru</span><span>${rm(F.guru)}</span></div><div class="day"><span>Bahagian AQIA<small>sebelum gaji tetap admin</small></span><span>${rm(F.aqia)}</span></div></section>
  ${r?`<section class="card"><h3>Peringatan yuran</h3><div class="msg">${esc(remText(r))}</div><span class="muted">${unpaidFor(r.ym).length} pelajar belum bayar untuk ${ymName(r.ym)}.</span></section>`:""}
+ ${(()=>{const nf=data.students.filter(s=>!feeOf(s,wm));return nf.length?`<section class="card"><h3>Yuran belum diisi (${nf.length})</h3>${nf.map(s=>`<div class="day"><span>${esc(s.name)}<small>${esc(ownerName(s.owner)||"Tiada guru")}</small></span><span><button class="alt" data-nofee="${esc(s.id)}">Isi yuran</button></span></div>`).join("")}<span class="muted">Pelajar ini belum ada yuran, jadi belum masuk senarai kutipan. Tekan Isi yuran untuk tetapkan.</span></section>`:""})()}
  <section class="card"><h3>Belum bayar ${ymName(wm)} (${un.length})</h3>${(()=>{const q=waQueue(wm),left=q.filter(s=>!sentOf(wm)[s.id]).length;return q.length?`<button class="gold" data-wanext="${wm}"${left?"":" disabled"}>${left?`Hantar peringatan seterusnya (${left} tinggal)`:"Semua sudah dihantar"}</button>${left<q.length?`<button class="alt" data-wareset="${wm}">Mula semula senarai</button>`:""}<span class="muted">Tekan sekali: WhatsApp terbuka dengan mesej siap. Tekan Hantar, kembali ke app, tekan butang ini lagi untuk pelajar seterusnya.</span>`:""})()}${un.length?unRows+`<span class="muted">Tekan WhatsApp untuk hantar peringatan kepada ibu bapa. Ubah mesej di tab Tetapan.</span>`:`<span class="muted">Semua pelajar sudah bayar.</span>`}</section>
  <section class="card"><h3>Statistik tahunan ${Y}</h3><div class="row"><button class="alt" data-yy="-1">←</button><b style="flex:3;text-align:center;align-self:center">${Y}</b><button class="alt" data-yy="1">→</button></div>
  <div class="dchart">${bars}</div><span class="muted"><b class="dl g"></b> dibayar <b class="dl r"></b> belum bayar. Bulan yang belum tiba pudar.</span>
@@ -962,9 +963,10 @@ async function syPull(){
    SY.ts._adm=ts._adm;continue}
   if(SY.ts[o]===ts[o])continue;
   const t=await fbDb("GET","stu/"+o)||{};
+  {const dl=t._del||{};delete t._del;for(const id of Object.keys(dl)){data.tomb=data.tomb||{};if(!data.tomb[id])data.tomb[id]={o,t:+dl[id]||1,p:1};if(t[id]){try{await fbDb("DELETE","stu/"+o+"/"+id)}catch(e){}delete t[id]}const li=data.students.findIndex(x=>x.id===id);if(li>=0){data.students.splice(li,1);ch=true}delete SY.snap[o+"/"+id]}}
   if(t._nt){if(!A){const L=t._nt.list;data.ntf=Array.isArray(L)?L:Object.values(L||{});ch=true}delete t._nt}
   Object.keys(t).forEach(id=>{const rk=o+"/"+id,rr=t[id];if(!rr||typeof rr!=="object")return;rr.id=rr.id||id;const rh=sh(rr),li=data.students.findIndex(x=>x.id===id),sn=SY.snap[rk];
-   if(li<0){if(sn===undefined){data.students.push(syDefaults(rr));SY.snap[rk]=rh;ch=true}}
+   if(li<0){if(sn===undefined&&!(data.tomb&&data.tomb[id])){data.students.push(syDefaults(rr));SY.snap[rk]=rh;ch=true}}
    else{const lh=sh(data.students[li]);if(sn===undefined){if(lh!==rh){data.students[li]=syDefaults(rr);ch=true}SY.snap[rk]=rh}else if(lh===sn&&rh!==sn){data.students[li]=syDefaults(rr);SY.snap[rk]=rh;ch=true}}});
   for(let i=data.students.length-1;i>=0;i--){const s=data.students[i],rk=o+"/"+s.id;if(s.owner===o&&!t[s.id]&&SY.snap[rk]!==undefined){data.students.splice(i,1);delete SY.snap[rk];ch=true}}
   {const pr=await fbDb("GET","par/"+o)||{};Object.keys(pr).forEach(id=>{const l=data.students.find(x=>x.id===id&&x.owner===o),p=pr[id];if(!l||!p||typeof p!=="object")return;const nh={home:p.home||{},homeNgaji:p.homeNgaji||{},bukti:cleanBukti(p.bukti)};if(sh({home:l.home||{},homeNgaji:l.homeNgaji||{},bukti:cleanBukti(l.bukti)})!==sh(nh)){l.home=nh.home;l.homeNgaji=nh.homeNgaji;l.bukti=nh.bukti;ch=true}})}
@@ -973,7 +975,8 @@ async function syPull(){
   if(ch&&A)try{ntRebase()}catch(e){}
  if(ch)save();return ch}
 async function syPush(){
- const A=SY.role==="admin",mine=A?data.students:data.students.filter(s=>s.owner===SY.user),cur={};mine.forEach(s=>{cur[(s.owner||"_")+"/"+s.id]=s});const touched=new Set();
+ const A=SY.role==="admin",T=data.tomb||{},mine=(A?data.students:data.students.filter(s=>s.owner===SY.user)).filter(s=>!T[s.id]),cur={};mine.forEach(s=>{cur[(s.owner||"_")+"/"+s.id]=s});const touched=new Set();
+ for(const id of Object.keys(T)){const e=T[id];if(e.p)continue;if(!A&&e.o!==SY.user)continue;await fbDb("DELETE","stu/"+e.o+"/"+id);await fbDb("PUT","stu/"+e.o+"/_del/"+id,e.t);e.p=1;delete SY.snap[e.o+"/"+id];touched.add(e.o)}
  for(const k of Object.keys(cur)){const h=sh(cur[k]);if(SY.snap[k]!==h){await fbDb("PUT","stu/"+k,clean(cur[k])||{});SY.snap[k]=h;touched.add(k.split("/")[0])}}
  for(const k of Object.keys(SY.snap)){if(k[0]==="_"||cur[k])continue;if(!A&&k.split("/")[0]!==SY.user)continue;await fbDb("DELETE","stu/"+k);delete SY.snap[k];touched.add(k.split("/")[0])}
  if(A){const uh=sh(syUsersObj()),mh=sh(syMetaObj());let adm=false;
@@ -1187,7 +1190,7 @@ function buktiBox(st,ym){
  return `${paid?`<div class="msg">Bayaran bulan ini sudah diterima ✓</div>`:""}${b?`<div class="msg">📎 Bukti bayaran dihantar${ok?" dan sudah dilihat ✓":". Menunggu semakan admin."}</div>${BKC[bxKey(st,ym)]?`<img class="payqr" alt="Bukti bayaran" src="${esc(BKC[bxKey(st,ym)])}">`:""}`:""}<label class="alt btn upl">📎 ${b?"Hantar bukti baharu":"Upload bukti bayaran"}<input id="bukti" type="file" accept="image/*" hidden></label><span class="muted">Ambil tangkap layar bayaran, kemudian pilih gambar itu. Admin akan dimaklumkan.</span>`}
 const BS3=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
 function yuranTahun(){
- const y=view.yy||new Date().getFullYear(),st=data.students.filter(s=>feeOf(s,y+"-12")>0||Object.keys(s.paid||{}).some(k=>k.startsWith(y+"-"))),now=today().slice(0,7);
+ const y=view.yy||new Date().getFullYear(),st=data.students,now=today().slice(0,7);
  const rows=st.map(s=>{let n=0;const c=BS3.map((_,i)=>{const m=y+"-"+String(i+1).padStart(2,"0"),p=(s.paid||{})[m];if(p)n++;return `<td class="${p?"yh":m<=now?"yn":""}">${p?"✓":m<=now&&feeOf(s,m)?"–":""}</td>`}).join("");return `<tr><th>${esc(s.name)}</th>${c}<td><b>${n}/12</b></td></tr>`}).join("");
  return `<section class="card"><h3>Yuran setahun ${y}</h3><div class="row"><button class="alt" data-yy="-1">←</button><b style="flex:3;text-align:center;align-self:center">${y}</b><button class="alt" data-yy="1">→</button></div>${st.length?`<div class="amx"><table class="ytab"><thead><tr><th>Nama</th>${BS3.map(m=>`<th>${m}</th>`).join("")}<th>Jumlah</th></tr></thead><tbody>${rows}</tbody></table></div><span class="muted">✓ sudah bayar · – belum bayar. Tanda bayar di bawah, pada bulan yang dipilih.</span>`:`<span class="muted">Belum ada yuran ditetapkan.</span>`}</section>`}
 function yuranCard(st){
@@ -2129,6 +2132,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.bkok){if(!isAdmin())return;const[i0,m0]=d.bkok.split("|"),s0=data.students.find(x=>x.id===i0);if(!s0||!/^\d{4}-\d\d$/.test(m0))return;s0.bkOk=s0.bkOk||{};s0.bkOk[m0]=Date.now();save();return render()}
  if(d.km){const t0=view.km||today().slice(0,7);view.km=shiftMonth(t0,+d.km).slice(0,7);return render()}
  if(d.remadd){if(!isAdmin())return;data.rem=Object.assign(remCfg(),data.rem||{});if(!/\{qr\}/.test(data.rem.msg))data.rem.msg=String(data.rem.msg).replace(/\s+$/,"")+"\n\nBayaran: {akaun}\nQR bayaran: {qr}";save();render();return}
+ if(d.nofee){if(!isAdmin())return;view.kw="urus";view.fo=d.nofee;render();return}
  if(d.wanext){if(isAdmin())waNext(d.wanext);return}
  if(d.wareset){if(isAdmin()){(data.rsent=data.rsent||{})[d.wareset]={};save();render()}return}
  if(d.ntf!==undefined){if(!isAdmin())return;view.ntf=d.ntf;render();return}
@@ -2276,7 +2280,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(a==="saveSet"){const s=+val("start"),ay=Math.min(S[s][3],Math.max(1,parseInt(val("ayah"))||1));st.perDay=+val("perDay");st.mur=val("murOn")!=="0";st.repeat=+val("repeat");st.reviewDay=+val("reviewDay");st.dir=val("dir");
   const t=st.records[today()];st.pos={s,a:ay};st.posAt=Date.now();save();toast=t?"Disimpan. Jadual baru bermula selepas rekod hari ini.":"Jadual disimpan.";
   if(t){st.pos={s,a:ay}}return go({tab:"jadual"})}
- if(a==="remove"){if(!view.sure){view.sure=true;b.textContent="Tekan sekali lagi untuk padam";return}data.students=data.students.filter(x=>x!==st);save();toast="Bilik dipadam.";return go({page:"home",id:null})}
+ if(a==="remove"){if(!view.sure){view.sure=true;b.textContent="Tekan sekali lagi untuk padam";return}data.tomb=data.tomb||{};data.tomb[st.id]={o:st.owner||"_",t:Date.now()};{const ks=Object.keys(data.tomb);if(ks.length>300)ks.sort((x,y)=>data.tomb[x].t-data.tomb[y].t).slice(0,ks.length-300).forEach(k=>delete data.tomb[k])}data.students=data.students.filter(x=>x!==st);save();toast="Bilik dipadam.";return go({page:"home",id:null})}
  if(a==="report")return copy(report(st),"Sudah disalin ✓","rep");
  if(a==="backup")return copy(JSON.stringify({students:visible().map(s=>{const o={...s};delete o.pin;delete o.photos;return o})}),"Kod sudah disalin. Tampal dan simpan di WhatsApp.","code");
  if(a==="restore"){try{const x=JSON.parse(val("code")),day=/^\d{4}-\d\d-\d\d$/;
@@ -2485,7 +2489,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v84";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v85";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
