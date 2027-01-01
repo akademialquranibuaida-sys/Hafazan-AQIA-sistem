@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="ms">
 <head>
@@ -278,6 +279,8 @@ function firstGuide(){try{if(localStorage.getItem("aqia-guide"))return false;loc
 const users=()=>data.users||(data.users=[]);
 const meU=()=>users().find(u=>u.user===view.user);
 const isAdmin=()=>view.auth==="guru"&&!!(meU()&&meU().role==="admin");
+const HS={},hs=k=>`data-hs="${esc(k)}"${HS[k]?" open":""}`;
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.hs)HS[d.dataset.hs]=d.open},true);
 const hd=(k,def)=>{let v;try{v=localStorage.getItem("aqia-hd-"+k)}catch(e){}return(v===null||v===undefined?def:v==="1")?" open":""};
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.hd){try{localStorage.setItem("aqia-hd-"+d.dataset.hd,d.open?"1":"0")}catch(x){}}},true);
 const PDPA_V=1,PDPA_ADM="NURUL AIDA MASTURA BINTI ABD RAHMAN",PDPA_TEL="01155582832",pdpaOk=u=>!!(u&&u.pdpa&&u.pdpa.v===PDPA_V);
@@ -466,14 +469,14 @@ function adminPage(){
  if(at==="guru"){
   const fo=SY.on&&SY.role==="admin";
   body=akOutCard()+(fo?fbCard():"")+users().map(u=>{const f=(k,l,ex="")=>`<label>${l}<input data-uf="${esc(u.user)}|${k}" value="${esc(u[k]||"")}" ${ex}></label>`;
-   return `<section class="card"><h3>${esc(u.name)}<small> · ${esc(u.user)}${u.role==="admin"?" · Admin":""}</small></h3><span class="muted">${data.students.filter(s=>s.owner===u.user).length} pelajar</span>
+   return `<section class="card"><details ${hs("g-"+u.user)}><summary><b>${esc(u.name)}</b><small> · ${esc(u.user)}${u.role==="admin"?" · Admin":""}</small> <span class="muted">${data.students.filter(s=>s.owner===u.user).length} pelajar</span></summary>
    ${f("name","Nama penuh",'maxlength="60"')}${f("tel","No WhatsApp",'inputmode="tel" placeholder="01x-xxxxxxx"')}${f("ic","No kad pengenalan (IC)",'inputmode="numeric" maxlength="14" placeholder="000000-00-0000"')}${f("alamat","Alamat",'maxlength="200"')}${pdAdm(u)}${akAdm(u)}
    ${u.jenis==="sesi"?`<div class="kadar"><b>Gaji setiap sesi</b><span class="muted">Isi kadar sesi bagi setiap pelajar di tab Kewangan (boleh berbeza, contoh RM6, RM4, RM7).</span><details><summary>Kadar lama ikut masa dan kekerapan (tak perlu jika kadar sudah diisi pada pelajar)</summary>${["30","15"].map(l=>`<div class="row">${["2","3","5"].map(f=>`<label>${l} min · ${f}×<input data-uk="${esc(u.user)}|${l}|${f}" type="number" inputmode="decimal" min="0" step="0.01" value="${esc((u.kadar||{})[l+"|"+f]||"")}"></label>`).join("")}</div>`).join("")}</details></div>`:`<label>Bayaran gaji (RM)<input data-uf="${esc(u.user)}|gaji" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(u.gaji||"")}"></label>`}<div class="row"><label>Kadar gaji<select data-uf="${esc(u.user)}|jenis">${opts([["bulan","Tetap sebulan"],["hari","Setiap hari hadir"],["sesi","Setiap sesi pelajar"]],u.jenis||"bulan")}</select></label></div>
    ${u.role==="admin"||fo?"":`<button class="alt" data-akaun="${esc(u.user)}">Salin kod akaun guru</button><textarea id="ak-${esc(u.user)}" rows="2" hidden readonly aria-label="Kod akaun guru"></textarea>`}${fo?"":`<details><summary>Tukar nama pengguna</summary><span class="muted">Kata laluan perlu ditetapkan semula bersama nama pengguna baru.</span><label>Nama pengguna baru<input id="rn-${esc(u.user)}" autocapitalize="none" maxlength="30"></label><label>Kata laluan baru<input id="rp-${esc(u.user)}" type="password" maxlength="40"></label><button class="gold" data-renu="${esc(u.user)}">Tukar nama pengguna</button></details>`}
-   ${u.role==="admin"?"":`${fo?"":`<label>Kata laluan baru<input id="np-${esc(u.user)}" type="password" maxlength="40"></label>`}<div class="row">${fo?"":`<button class="alt" data-resetu="${esc(u.user)}">Tukar kata laluan</button>`}<button class="alt" data-delu="${esc(u.user)}">${view.sureU===u.user?"Tekan sekali lagi":"Padam akaun"}</button></div>`}</section>`}).join("")+
+   ${u.role==="admin"?"":`${fo?"":`<label>Kata laluan baru<input id="np-${esc(u.user)}" type="password" maxlength="40"></label>`}<div class="row">${fo?"":`<button class="alt" data-resetu="${esc(u.user)}">Tukar kata laluan</button>`}<button class="alt" data-delu="${esc(u.user)}">${view.sureU===u.user?"Tekan sekali lagi":"Padam akaun"}</button></div>`}</details></section>`}).join("")+
   (fo?"":`<section class="card"><h3>Kehadiran automatik guru</h3><span class="muted">${cloudOn()?"Sudah dihidupkan ✓ Kehadiran guru akan masuk sendiri ke telefon admin. Selepas dihidupkan, salin semula kod akaun guru untuk setiap guru.":"Belum dihidupkan. Tampal alamat database supaya guru tidak perlu hantar WhatsApp."}</span><label>Alamat database<input id="cdb" inputmode="url" autocapitalize="none" placeholder="https://nama-projek-default-rtdb.firebaseio.com" value="${esc(cloudOn()?data.cloud.db:"")}"></label><div class="row"><button class="gold" data-act="saveCloud">Simpan</button>${cloudOn()?`<button class="alt" data-act="offCloud">Matikan</button>`:""}</div></section>`)+
   (fo?"":fbCard())+(fo?`<details class="card"><summary><b>Cadangan keselamatan (salin data)</b></summary>${bkCard()}</details>`:bkCard())+
-  `<section class="card"><h3>Tambah guru</h3><label>Nama guru<input id="gn" maxlength="40"></label><label>Nama pengguna<input id="gu" autocapitalize="none" maxlength="30"></label><label>Kata laluan (sekurang-kurangnya 4)<input id="gp" type="password" maxlength="40"></label><button class="gold" data-act="addGuru">Tambah guru</button><span class="muted">Beri nama pengguna dan kata laluan ini kepada guru berkenaan.</span></section>`;
+  `<section class="card"><details ${hs("add")}><summary><b>Tambah guru</b></summary><label>Nama guru<input id="gn" maxlength="40"></label><label>Nama pengguna<input id="gu" autocapitalize="none" maxlength="30"></label><label>Kata laluan (sekurang-kurangnya 4)<input id="gp" type="password" maxlength="40"></label><button class="gold" data-act="addGuru">Tambah guru</button><span class="muted">Beri nama pengguna dan kata laluan ini kepada guru berkenaan.</span></details></section>`;
  }else if(at==="hadir"){
   const sel=users().find(u=>u.user===view.ag),us=users();
   const stat=`<section class="card"><h3>Status kehadiran diterima ${ymName(ym)}</h3>${us.filter(u=>u.role!=="admin").map(u=>{const r=((data.attRecv||{})[ym]||{})[u.user],t=r?new Date(r.at):null;return `<div class="day"><span>${esc(u.name)}<small>${r?"Diterima "+t.getDate()+" "+BLN[t.getMonth()].slice(0,3)+" "+pad2(t.getHours())+":"+pad2(t.getMinutes()):"Belum hantar"}</small></span><span class="${r?"okt":"nok"}">${r?"✓ "+r.n+" hari":"✗ Belum"}</span></div>`}).join("")||`<span class="muted">Belum ada guru lain.</span>`}<span class="muted">✓ bermakna kod kehadiran guru itu sudah dimasukkan. ${cloudOn()?`Kehadiran guru masuk sendiri. Terakhir disemak: ${data.attPull?new Date(data.attPull).toTimeString().slice(0,5):"belum"}${data.attPullFail?" (ada guru gagal disemak, cuba lagi)":""}.`:"Kalau ✗, minta guru tekan Hantar kehadiran kepada admin."}</span>${cloudOn()?`<button class="gold" data-act="pullAtt">Muat semula kehadiran guru</button>`:""}</section>`;
@@ -1066,12 +1069,12 @@ async function syTeacher(user,pw){
  catch(e){toast=fbMsg(e)}
  render()}
 function fbCard(){
- if(!isAdmin())return"";const on=SY.on&&SY.role==="admin";let h=`<section class="card"><h3>Akaun internet (guna di banyak telefon)</h3>`;
- if(!on)return h+`<span class="muted">Data pelajar dan guru disimpan di internet dan dikongsi antara semua telefon. Pilih kata laluan akaun internet untuk admin (4+ aksara). Boleh sama dengan kata laluan sekarang.</span><label>Kata laluan akaun internet<input id="fbpw" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-act="fbEnroll">Hidupkan akaun internet</button></section>`;
+ if(!isAdmin())return"";const on=SY.on&&SY.role==="admin";let h=`<section class="card">`;
+ if(!on)return h+`<h3>Akaun internet (guna di banyak telefon)</h3><span class="muted">Data pelajar dan guru disimpan di internet dan dikongsi antara semua telefon. Pilih kata laluan akaun internet untuk admin (4+ aksara). Boleh sama dengan kata laluan sekarang.</span><label>Kata laluan akaun internet<input id="fbpw" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-act="fbEnroll">Hidupkan akaun internet</button></section>`;
  const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";
- h+=`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Sudah hidup ✓ Dikemas kini "+at}</span><button class="alt" data-act="fbNow">Muat semula sekarang</button>`;
- users().filter(u=>u.role!=="admin").forEach(u=>{h+=`<div class="muted" style="margin-top:10px"><b>${esc(u.name)}</b> · ${u.fuid?"akaun internet ✓":"belum ada akaun internet"}</div><label>Kata laluan ${u.fuid?"baharu":"guru"}<input id="fbt-${esc(u.user)}" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-fbt="${esc(u.user)}">${u.fuid?"Tetapkan semula":"Hidupkan akaun internet"}</button>`});
- return h+`</section>`}
+ h+=`<details ${hs("fb")}><summary><b>Akaun internet (guna di banyak telefon)</b>${SY.err?` <span class="muted nok">${esc(fbMsg(SY.err))}</span>`:""}</summary><span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Sudah hidup ✓ Dikemas kini "+at}</span><button class="alt" data-act="fbNow">Muat semula sekarang</button>`;
+ users().filter(u=>u.role!=="admin").forEach(u=>{h+=`<details ${hs("fb-"+u.user)}><summary><b>${esc(u.name)}</b><span class="muted">${u.fuid?"akaun internet ✓":"belum ada akaun internet"}</span></summary><label>Kata laluan ${u.fuid?"baharu":"guru"}<input id="fbt-${esc(u.user)}" type="password" maxlength="40" autocomplete="new-password"></label><button class="gold" data-fbt="${esc(u.user)}">${u.fuid?"Tetapkan semula":"Hidupkan akaun internet"}</button></details>`});
+ return h+`</details></section>`}
 function fbHomeLine(){if(!SY.on||isAdmin())return"";const at=SY.last?new Date(SY.last).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"}):"belum";return`<span class="muted ${SY.err?"nok":"okt"}">${SY.err?esc(fbMsg(SY.err)):"Data internet ✓ Dikemas kini "+at}</span> <button class="alt" data-act="fbNow" style="padding:4px 10px;flex:0 0 auto">Muat semula</button>`}
 try{const f=JSON.parse(localStorage.getItem(FBS));if(f&&f.r&&view.auth==="guru"&&view.user===f.user&&users().some(x=>x.user===f.user)){SY.on=true;SY.ref=f.r;SY.uid=f.u;SY.user=f.user;SY.role=f.role;SY.snap=f.sn||{};SY.ts=f.ts||{};setTimeout(()=>syRun(false),800)}else if(f&&f.r&&f.role==="parent"&&view.auth==="parent"&&view.id===f.sid&&data.students.some(x=>x.id===f.sid)){SY.on=true;SY.ref=f.r;SY.uid=f.u;SY.user=f.user;SY.role="parent";SY.sid=f.sid;SY.owner=f.ow;SY.snap=f.sn||{};SY.ts={};setTimeout(()=>syRun(false),800)}else if(f)localStorage.removeItem(FBS)}catch(e){}
 function bkCard(){
@@ -2527,7 +2530,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v95";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v96";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
@@ -2544,3 +2547,5 @@ retryAtt();
 
 </body>
 </html>
+
+</body></html>
