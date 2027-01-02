@@ -1210,12 +1210,14 @@ function myAtt(){
  <details data-hd="aj"${hd("aj",0)}><summary>Jadual kehadiran saya (setiap hari)</summary>${attMonth(u,(view.mm||d).slice(0,7),"mycyc")}</details>
  ${isAdmin()?"":cloudOn()&&u.fbKey?`<span id="syncst" class="muted ${(data.attDirty&&Object.keys(data.attDirty).length)?"nok":"okt"}">${(data.attDirty&&Object.keys(data.attDirty).length)?"Belum dihantar. Akan dihantar semula apabila ada internet.":((data.attSync||{})[u.user]?"Kehadiran anda dihantar kepada admin secara automatik ✓":"Kehadiran anda akan dihantar kepada admin secara automatik.")+((data.attSync||{})[u.user]?" ("+new Date(data.attSync[u.user]).toTimeString().slice(0,5)+")":"")}</span>`:`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${waNum(data.adminTel)}?text=${encodeURIComponent(attMsg(u))}">Hantar kehadiran kepada admin</a><span class="muted">Admin akan semak dan masukkan kehadiran anda.</span>`}</details></section>`;
 }
+function clearOldPhotos(){const cm=today().slice(0,7);let c=false;(data.students||[]).forEach(s=>{if(!s.photos)return;Object.keys(s.photos).forEach(k=>{if(k.slice(0,7)<cm){delete s.photos[k];c=true}});if(!Object.keys(s.photos).length)delete s.photos});if(c)save()}
 function photoCard(st){
- const par=view.role==="parent",d=view.date||today(),list=(st.photos||{})[d]||[];
- if(par&&!list.length)return "";
- return `<section class="card" id="photocard"><h3>Gambar aktiviti bacaan</h3><span class="muted">${nice(d)} ${d.slice(0,4)}</span>
- ${list.length?`<div class="photos">${list.map((u,i)=>`<div class="ph"><button class="phb" data-zoom="${i}" aria-label="Besarkan gambar ${i+1}"><img src="${u}" alt="Gambar aktiviti ${i+1}"></button>${par?"":`<button class="alt phx" data-pdel="${i}">${view.sureP===d+"|"+i?"Sahkan":"Buang"}</button>`}</div>`).join("")}</div>`:`<span class="muted">Belum ada gambar untuk tarikh ini.</span>`}
- ${par?"":list.length>=6?`<span class="muted">Had 6 gambar sehari.</span>`:`<label class="alt btn upl">+ Tambah gambar<input id="photo" type="file" accept="image/*" multiple hidden></label><span class="muted">Gambar disimpan dalam telefon ini sahaja dan tidak termasuk dalam kod bilik atau kod simpanan.</span>`}</section>`;
+ const par=view.role==="parent",d=view.date||today(),mo=d.slice(0,7),P=st.photos||{},today1=(P[d]||[]).length,all=[];
+ Object.keys(P).filter(k=>k.slice(0,7)===mo).sort().reverse().forEach(k=>(P[k]||[]).forEach((u,i)=>all.push({k,i,u})));
+ if(par&&!all.length)return "";
+ return `<section class="card" id="photocard"><details class="lall" ${hs("photo")}><summary>Gambar aktiviti bacaan (${all.length})</summary><span class="muted">Bulan ${esc(ymName(mo))} · gambar bulan lepas dipadam sendiri apabila masuk bulan baru</span>
+ ${all.length?`<div class="photos">${all.map(p=>`<div class="ph"><button class="phb" data-zoom="${esc(p.k)}|${p.i}" aria-label="Besarkan gambar ${esc(nice(p.k))}"><img src="${p.u}" alt="Gambar aktiviti ${esc(nice(p.k))}"></button><span class="muted">${esc(nice(p.k))}</span>${par?"":`<button class="alt phx" data-pdel="${esc(p.k)}|${p.i}">${view.sureP===p.k+"|"+p.i?"Sahkan":"Buang"}</button>`}</div>`).join("")}</div>`:`<span class="muted">Belum ada gambar bulan ini.</span>`}
+ ${par?"":today1>=6?`<span class="muted">Had 6 gambar sehari (${esc(nice(d))}).</span>`:`<label class="alt btn upl">+ Tambah gambar untuk ${esc(nice(d))}<input id="photo" type="file" accept="image/*" multiple hidden></label><span class="muted">Gambar disimpan dalam telefon ini sahaja dan tidak termasuk dalam kod bilik atau kod simpanan.</span>`}</details></section>`;
 }
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.65))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 async function addPhotos(files){
@@ -2029,7 +2031,7 @@ function tOpen(st){T.o=st;T.g="menu";let el=document.getElementById("tajov");if(
  document.body.classList.add("gopen");tView()}
 const tajCard=st=>`<section class="card"><h3>📚 Game tajwid</h3><span class="muted">100 soalan tentang mad, nun sakinah, mim sakinah, tanda-tanda Al-Quran dan waqaf, dalam 5 jenis game.</span><button class="gold" data-act="taj">Main game tajwid</button></section>`;
 
-function render(){
+function render(){try{clearOldPhotos()}catch(e){}
  const A=document.getElementById("app"),st=me();let h="";
  if(!storeOk)h+=`<div class="msg">Telefon ini tidak membenarkan simpanan. Rekod akan hilang bila ditutup. Cuba buka dalam Chrome atau Safari biasa, bukan mod peribadi.</div>`;
  if(toast){h+=`<div class="msg" role="status">${esc(toast)}</div>`;toast=""}
@@ -2084,7 +2086,7 @@ function render(){
   if(view.tab==="ngaji")h+=latihanCard()+tajCard(st);
   if(view.tab==="hari")h+=(par?remParent(st):"")+gameCard(st)+(par?hariRumah(st):hari(st))+photoCard(st);else if(view.tab==="ngaji")h+=(par?mengajiRumah(st):mengaji(st)+listCard("Latihan mengaji di rumah",st.homeNgaji,ngajiText))+quranLink()+photoCard(st);else if(view.tab==="jadual")h+=(par?klsParent(st):ibuCard(st)+klsCard(st))+kelas(st)+(hasH(st)?jadual(st):urus(st,null));else if(view.tab==="yuran"&&par)h+=remParent(st)+yuranCard(st)+ypayCard(st)+ssmCard();else h+=pdfCard(st)+rekod(st);
  }
- if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined){const zs=me(),zl=zs&&(zs.photos||{})[view.date||today()];if(zl&&zl[view.zoom])h+=`<div class="zoomov"><img src="${zl[view.zoom]}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
+ if(view.page==="room"&&view.zoom!=null&&view.zoom!==undefined&&view.zoom!==""){const zs=me(),zk=String(view.zoom).split("|"),zl=zs&&(zs.photos||{})[zk[0]],zu=zl&&zl[+zk[1]];if(zu)h+=`<div class="zoomov"><img src="${zu}" alt="Gambar besar"><button class="gold" data-act="closeZoom">Tutup</button></div>`}
  h+=bnav();document.body.classList.toggle("in",!!view.auth&&!["intro","login","reg","guide"].includes(view.page));
  A.innerHTML=h;tabTheme();
 }
@@ -2215,7 +2217,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.act==="hfgame"){const gs=me();if(gs){H.mode=hfMode(d.mode);hfOpen(gs)}return}
  if(d.bn){const k=d.bn;if(k==="out")return logout();if(k==="home")return go({page:"home",id:null,role:null});if(k==="notis")return go({page:"notis",id:null,role:null});if(k==="myatt"){if(view.page!=="home")go({page:"home",id:null,role:null});const e=document.getElementById("myatt");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});return}if(!isAdmin())return;go({page:"admin",at:k,id:null,role:null});if(k==="hadir")pullAtt();return}
  if(d.gk){view.gk=d.gk;return render()}
- if(d.zoom!==undefined){view.zoom=+d.zoom;return render()}
+ if(d.zoom!==undefined){view.zoom=d.zoom;return render()}
  if(d.bkv){if(!isAdmin())return;const[i1,m1]=d.bkv.split("|"),s1=data.students.find(x=>x.id===i1);if(!s1)return;if(!SY.on){toast="Perlu akaun internet yang sudah dihidupkan.";return render()}
   bkRaw(s1.owner,s1.id,m1).then(u=>{if(u)BKC[bxKey(s1,m1)]=u;else toast="Gambar tidak dijumpai. Mungkin sudah dipadam.";render()}).catch(()=>{toast="Tak dapat ambil gambar. Semak internet.";render()});return}
  if(d.bkdel){if(!isAdmin())return;const[i3,m3]=d.bkdel.split("|"),s3=data.students.find(x=>x.id===i3);if(!s3||!/^\d{4}-\d\d$/.test(m3))return;if(view.sureB!==d.bkdel){view.sureB=d.bkdel;return render()}view.sureB=null;
@@ -2239,7 +2241,7 @@ document.getElementById("app").addEventListener("click",e=>{
  if(d.lc){const t=d.lt,ks=(LCK[t]||[]),cur=LC[t]||ks[0]||"";const asc=ks.slice().sort();if(d.lc==="prev"){const x=asc.filter(k=>k<cur).pop();if(x)LC[t]=x}else{const x=asc.find(k=>k>cur);if(x)LC[t]=x}render();return}
  if(d.nd){if(view.role==="parent")return;view.date=d.nd;view.result=null;view.sureN=null;render();window.scrollTo(0,0);return}
  if(d.kdel!==undefined){const s0=me();if(!s0||view.role==="parent")return;if(s0.kls){delete s0.kls[d.kdel];save()}return render()}
- if(d.pdel!==undefined){if(view.role==="parent")return;const k=(view.date||today())+"|"+d.pdel;if(view.sureP!==k){view.sureP=k;return render()}const dd=view.date||today(),a2=(st.photos||{})[dd]||[];a2.splice(+d.pdel,1);if(!a2.length)delete st.photos[dd];view.sureP=null;save();toast="Gambar dibuang.";return render()}
+ if(d.pdel!==undefined){if(view.role==="parent")return;const k=d.pdel;if(view.sureP!==k){view.sureP=k;return render()}const pz=k.split("|"),dd=pz[0],a2=(st.photos||{})[dd]||[];a2.splice(+pz[1],1);if(!a2.length)delete st.photos[dd];view.sureP=null;save();toast="Gambar dibuang.";return render()}
  if(d.rcpt){if(!isAdmin())return;const s1=data.students.find(x=>x.id===d.rcpt);if(!s1)return;b.textContent="Menyediakan…";buildReceipt(s1,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Resit gagal disediakan. Cuba lagi."});return}
  if(d.slip){if(!isAdmin())return;const u=users().find(x=>x.user===d.slip);if(!u)return;b.textContent="Menyediakan…";buildSlip(u,view.ym||today().slice(0,7)).then(o=>{slipOut=o;render();const e=document.getElementById("slipcard");if(e)e.scrollIntoView()}).catch(()=>{b.textContent="Slip gagal disediakan. Cuba lagi."});return}
  if(d.myatt){const u=meU();if(!u||view.auth!=="guru")return;const k=today(),r=att()[k]||(att()[k]={});data.attT=data.attT||{};const tm=data.attT[k]||(data.attT[k]={});if(r[u.user]===d.myatt){delete r[u.user];delete tm[u.user]}else{r[u.user]=d.myatt;if(d.myatt==="H")tm[u.user]=nowT();else delete tm[u.user]}if(!Object.keys(r).length)delete att()[k];if(data.attSrc&&data.attSrc[k])delete data.attSrc[k][u.user];save();pushAtt(u,k.slice(0,7));return render()}
@@ -2586,7 +2588,7 @@ const x=document.createElement("button");x.textContent="✕";x.setAttribute("ari
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(b){b.remove();b=null}show()});
 window.addEventListener("appinstalled",()=>hide(true));
 setTimeout(show,4000)})();
-(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v111";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
+(function(){const t=document.createElement("div");t.id="vtag";t.textContent="v113";t.style.cssText="position:fixed;left:8px;bottom:4px;font:600 10px/1 sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none";document.body.appendChild(t)})();
 function langPill(){let p=document.getElementById("langb");if(!p){p=document.createElement("div");p.id="langb";p.innerHTML='<button data-lang="ms">BM</button><button data-lang="en">EN</button>';document.body.appendChild(p);
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)})}
  p.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));p.title=LANG==="en"?"Language":"Bahasa / Language"}
